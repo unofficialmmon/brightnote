@@ -1,0 +1,206 @@
+"""임시 홈에서 Pi의 실제 명령 등록과 모델 호출 직전의 입력만 검사한다."""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PI = shutil.which('pi')
+QUESTION = '바뀐 주문 화면에서 택배 주문을 직접 비교해 줘'
+
+# Pi가 Skill과 템플릿을 확장한 다음, 공급자 요청 전에 중단한다. 답변을 흉내 내지 않는다.
+OBSERVER = '''
+export default function (pi) {
+  pi.on('before_agent_start', (event, ctx) => {
+    ctx.abort();
+    ctx.ui.notify(JSON.stringify({prompt: event.prompt, system: event.systemPrompt}), 'info');
+  });
+}
+'''
+
+
+@unittest.skipUnless(PI, 'Pi CLI가 필요합니다.')
+class PiTest(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.home = Path(scratch.name)
+        self.project = self.home / '주문 화면'
+        shutil.copytree(ROOT / 'examples/orders/project', self.project)
+        self.agent = self.home / '.pi/agent'
+        self.agent.mkdir(parents=True)
+        (self.home / 'observe.ts').write_text(OBSERVER)
+        # 실수로 중단에 실패하더라도 실제 모델이나 인증 정보를 사용할 수 없다.
+        (self.agent / 'models.json').write_text(json.dumps({'providers': {'fixture': {
+            'baseUrl': 'http://127.0.0.1:1/v1', 'api': 'openai-completions',
+            'apiKey': 'unused', 'models': [{'id': 'no-server'}],
+        }}}))
+
+    def personal(self):
+        """설정에서 확장을 한 번만 불러오고 Pi 기본 탐색에 개인 묶음을 맡긴다."""
+        self.project = self.home / '문서 팀'
+        (self.project / '.git').mkdir(parents=True)
+        bundle = self.home / '.agents/skills/brightnote'
+        bundle.parent.mkdir(parents=True)
+        subprocess.run([ROOT / 'brightnote', 'bundle', '--namespaced', '--out', bundle],
+                       check=True, capture_output=True)
+        (self.agent / 'settings.json').write_text(json.dumps({
+            'extensions': [str(ROOT / 'pi/brightnote.ts')],
+        }))
+        shutil.copyfile(ROOT / 'instructions/global.md', self.agent / 'AGENTS.md')
+        return bundle
+
+    def session(self, prompt, *options, personal=False):
+        activation = [] if personal else ['--no-extensions', '--no-skills', '-e', ROOT / 'pi/brightnote.ts']
+        requests = [{'type': 'get_state'}, {'type': 'get_commands'}, {'type': 'prompt', 'message': prompt}]
+        result = subprocess.run([
+            PI, '--mode', 'rpc', '--offline', '--no-session', '--no-mcp',
+            '--no-themes', '--approve', '--provider', 'fixture', '--model', 'no-server',
+            *options, *activation, '-e', self.home / 'observe.ts',
+        ], cwd=self.project, capture_output=True, timeout=15, env={
+            'HOME': str(self.home), 'PI_CODING_AGENT_DIR': str(self.agent),
+            'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8', 'PI_OFFLINE': '1',
+        }, input=b''.join(json.dumps(req).encode() + b'\n' for req in requests))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        events = [json.loads(line) for line in result.stdout.split(b'\n') if line]
+        self.assertFalse([e for e in events if e['type'] == 'extension_error' or e.get('success') is False])
+        replies = {e['command']: e['data'] for e in events if e['type'] == 'response'}
+        self.assertEqual(replies['get_state']['messageCount'], 0)
+        commands = replies['get_commands']['commands']
+        self.assertEqual(len(commands), len({cmd['name'] for cmd in commands}))
+        self.assertFalse([e for e in events if e['type'] == 'tool_execution_start'])
+        notifications = [e for e in events if e.get('method') == 'notify']
+        warnings = [e['message'] for e in notifications if e['notifyType'] == 'warning']
+        snapshots = [json.loads(e['message']) for e in notifications if e['notifyType'] == 'info']
+        self.assertEqual(len(snapshots), 1, result.stderr)
+        self.assertIn('agent_settled', [e['type'] for e in events])
+        return {cmd['name']: cmd for cmd in commands}, snapshots[0], '\n'.join(warnings)
+
+    def test_fresh_natural_input_and_explicit_qa(self):
+        original = {p.name: p.read_bytes() for p in self.project.iterdir()}
+        commands, natural, warnings = self.session(QUESTION)
+        self.assertEqual(warnings, '')
+        self.assertEqual({k for k in commands if not k.startswith('skill:')},
+                         {'plan', 'design', 'review', 'qa', 'write', 'handoff'})
+        self.assertEqual(len(commands), 17)
+        qa = ROOT / 'skills/user-qa/SKILL.md'
+        self.assertEqual(commands['skill:user-qa']['sourceInfo']['path'], str(qa))
+        self.assertEqual(natural['prompt'], QUESTION)
+        self.assertIn(str(qa), natural['system'])
+        self.assertIn('주문을 비교할 수 있는지 확인해 줘', natural['system'])
+        self.assertIn('Brightnote', natural['system'])
+        self.assertIn('이 예제의 프로젝트 결정', natural['system'])
+        self.assertNotIn('송장 일괄 발행', natural['system'])
+        _, direct, _ = self.session('/qa')
+        self.assertIn(str(qa), direct['prompt'])
+        self.assertIn(qa.read_text().split('---', 2)[2].strip(), direct['prompt'])
+        self.assertEqual(original, {p.name: p.read_bytes() for p in self.project.iterdir()})
+
+    def test_expansion_and_arguments(self):
+        args = '"두 단어" $1 $@\n/qa를 인용한 문장'
+        for name, role in [('plan', 'change-plan'), ('design', 'ui-benchmark'), ('review', 'lean-code'),
+                           ('handoff', 'tech-docs'), ('qa', 'user-qa')]:
+            with self.subTest(name=name):
+                _, snapshot, _ = self.session(f'/{name} {args}')
+                body = (ROOT / 'skills' / role / 'SKILL.md').read_text().split('---', 2)[2].strip()
+                self.assertIn(body, snapshot['prompt'])
+                self.assertTrue(snapshot['prompt'].endswith(args))
+                if name == 'handoff':
+                    self.assertIn('다음 세션 인계문', snapshot['prompt'].split('</skill>')[-1])
+        _, write, _ = self.session('/write ' + args)
+        self.assertIn('tech-docs', write['prompt'])
+        self.assertIn('natural-writing', write['prompt'])
+        self.assertTrue(write['prompt'].endswith(args))
+
+    def test_personal_aliases_reuse_only_loaded_roles(self):
+        bundle = self.personal()
+        question = '이 문서 인계해 줘.'
+        commands, natural, warning = self.session(question, personal=True)
+        self.assertEqual(warning, '')
+        expected = {f'skill:{p.name}' for p in bundle.iterdir() if p.is_dir()}
+        self.assertEqual({k for k in commands if k.startswith('skill:')}, expected)
+        self.assertTrue({'plan', 'design', 'review', 'qa', 'write', 'handoff'} <= commands.keys())
+        self.assertEqual(natural['prompt'], question)
+        self.assertIn((self.agent / 'AGENTS.md').read_text().strip(), natural['system'])
+        self.assertNotIn('요청이 Brightnote Skill 설명과 맞으면', natural['system'])
+        doc = bundle / 'brightnote-tech-docs/SKILL.md'
+        self.assertEqual(commands['skill:brightnote-tech-docs']['sourceInfo']['path'], str(doc))
+        _, native, _ = self.session('/skill:brightnote-tech-docs ' + question, personal=True)
+        _, short, _ = self.session('/handoff ' + question, personal=True)
+        self.assertEqual(native['prompt'].split('</skill>')[0], short['prompt'].split('</skill>')[0])
+        self.assertIn(doc.read_text().split('---', 2)[2].strip(), short['prompt'])
+        self.assertIn('다음 세션 인계문', short['prompt'].split('</skill>')[-1])
+        args = '"tech-docs" $@\nnatural-writing'
+        _, write, _ = self.session('/write ' + args, personal=True)
+        self.assertIn('brightnote-tech-docs', write['prompt'])
+        self.assertIn('brightnote-natural-writing', write['prompt'])
+        self.assertTrue(write['prompt'].endswith(args))
+
+    def test_personal_alias_rejects_foreign_role_and_keeps_existing_prompt(self):
+        bundle = self.personal()
+        local = self.project / '.pi/skills/brightnote-lean-code'
+        local.parent.mkdir(parents=True)
+        (bundle / local.name).rename(local)
+        prompt = self.project / '.pi/prompts/plan.md'
+        prompt.parent.mkdir()
+        prompt.write_text('팀의 계획: $@')
+        commands, snapshot, warning = self.session('/plan 인계', personal=True)
+        self.assertEqual(snapshot['prompt'], '팀의 계획: 인계')
+        self.assertEqual(commands['skill:brightnote-lean-code']['sourceInfo']['path'], str(local / 'SKILL.md'))
+        self.assertNotIn('review', commands)
+        self.assertNotIn('skill:lean-code', commands)
+        self.assertIn('handoff', commands)
+        self.assertIn('/review', warning)
+        self.assertIn('/plan', warning)
+
+    def test_personal_disabled_skills_are_not_reactivated(self):
+        self.personal()
+        commands, _, warning = self.session('어떤 문서가 있어?', '--no-skills', personal=True)
+        self.assertFalse([k for k in commands if k.startswith('skill:')])
+        self.assertFalse({'plan', 'design', 'review', 'qa', 'write', 'handoff'} & commands.keys())
+        self.assertIn('/handoff', warning)
+
+    def test_one_off_does_not_duplicate_a_namespaced_role_elsewhere(self):
+        bundle = self.home / '다른 경로'
+        subprocess.run([ROOT / 'brightnote', 'bundle', '--namespaced', '--out', bundle],
+                       check=True, capture_output=True)
+        commands, _, warning = self.session('등록 확인', '--skill', bundle)
+        self.assertEqual({k for k in commands if k.startswith('skill:')},
+                         {f'skill:{p.name}' for p in bundle.iterdir() if p.is_dir()})
+        self.assertNotIn('review', commands)
+        self.assertIn('/review', warning)
+
+    def test_prompt_added_by_another_extension_keeps_priority(self):
+        prompt = self.home / 'qa.md'
+        prompt.write_text('기존 동적 명령: $@')
+        peer = self.home / 'peer.ts'
+        peer.write_text('export default pi => { pi.on("resources_discover", () => '
+                        '({promptPaths: [' + json.dumps(str(prompt)) + ']})); }')
+        commands, snapshot, warning = self.session('/qa 요청', '-e', peer)
+        self.assertEqual(commands['qa']['sourceInfo']['path'], str(prompt))
+        self.assertIn('/qa', warning)
+        self.assertEqual(snapshot['prompt'], '기존 동적 명령: 요청')
+
+    def test_conflicting_commands_keep_their_owners(self):
+        original = self.project / '.pi/prompts/qa.md'
+        original.parent.mkdir(parents=True)
+        original.write_text('기존 QA: $@')
+        extension = self.home / 'other.ts'
+        extension.write_text('export default pi => { pi.registerCommand("plan", { handler() {} }); }')
+        skill = self.home / 'lean-code/SKILL.md'
+        skill.parent.mkdir()
+        skill.write_text('---\nname: lean-code\ndescription: 기존 검토\n---\n기존 본문')
+        commands, snapshot, warning = self.session('/qa 요청', '-e', extension, '--skill', skill)
+        for name, path in [('qa', original), ('plan', extension), ('skill:lean-code', skill)]:
+            self.assertEqual(commands[name]['sourceInfo']['path'], str(path))
+            self.assertIn('/' + name, warning)
+        self.assertEqual(snapshot['prompt'], '기존 QA: 요청')
+        self.assertNotIn('review', commands)
+        self.assertIn('/review', warning)
+        self.assertIn('design', commands)
+        self.assertEqual(original.read_text(), '기존 QA: $@')

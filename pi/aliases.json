@@ -1,0 +1,8 @@
+{
+  "/plan": ["change-plan"],
+  "/design": ["ui-benchmark"],
+  "/review": ["lean-code"],
+  "/qa": ["user-qa"],
+  "/write": ["tech-docs", "natural-writing"],
+  "/handoff": ["tech-docs"]
+}

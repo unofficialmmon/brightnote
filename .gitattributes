@@ -1,0 +1,4 @@
+# Preserve vendored source bytes (including upstream CRLF) across checkouts.
+library/** -text linguist-vendored
+library/*.md text eol=lf -linguist-vendored
+library/catalog.json text eol=lf -linguist-vendored

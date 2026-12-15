@@ -1,0 +1,896 @@
+{
+  "source": "veyrix",
+  "revision": "ad033bccbff0a2425318f98b5bfd321da9a436af",
+  "entries": {
+    "accessibility-react-native": {
+      "group": "mobile",
+      "repository": "https://github.com/ucdavis/ai-skills-registry.git",
+      "revision": "c0b2e4b0289836a8db9cebf996869c7cc4344c41",
+      "path": "skills/accessibility-react-native",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 8,
+      "sha256": "6961ad619daf4c15e1aef2ddbc4dbc288b323d6a58d41863767300cff984ab0e",
+      "capabilities": [
+        "scripts"
+      ]
+    },
+    "android-clean-architecture": {
+      "group": "mobile",
+      "repository": "https://github.com/affaan-m/ECC",
+      "revision": "9b081280bc52ee6f22a2e0463761b318936dd980",
+      "path": "skills/android-clean-architecture",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "2c21cd1a0dab58659dc7d22cb8ced64c0d4a3111b06a78c79fc4008175f27543"
+    },
+    "animate-expo": {
+      "group": "mobile",
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "path": "skills/animate-expo",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 3,
+      "sha256": "640bd98d7c59c41ef7e1a6cd553dbbd01f0892e60e2ace56aef7d204e5f46ea7",
+      "limitations": [
+        "Catalog deployment preserves source bytes. It does not run imported scripts, install packages, register hooks/MCPs/agents, grant tool access, or prove host/model/browser/device behavior.",
+        "Reanimated, Gesture Handler, Expo Router, and haptics remain application-owned dependencies. Check the installed versions; real-device animation and accessibility validation are NOT_RUN.",
+        "Veyrix distributes all resources as non-executable mode 100644. Original executable modes remain in intake provenance for upstream tree reconstruction; file bytes are unchanged."
+      ]
+    },
+    "api-contract": {
+      "group": "tools",
+      "repository": "OMP/CODEGEN-derived",
+      "revision": "agent-reference-2026-08-28",
+      "path": "skills/core/api-contract",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "17299740425c707370e82be064ca006b746f3046825fc2dbc7018d482f20dbd9",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/core/api-contract",
+        "repository": "unofficialmmon/agent-reference"
+      },
+      "adapted_from": [
+        {
+          "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+          "path": "skills/api-and-interface-design/SKILL.md",
+          "repository": "addyosmani/agent-skills",
+          "scope": "ideas only, no text copied (MIT): Hyrum's law (observable behavior is part of the contract), one consistent error format, prefer addition, honouring an idempotency key (intent-derived key, atomic claim, payload guard, in-flight duplicates, unknown outcomes, retention)"
+        }
+      ],
+      "limitations": [
+        "Rewritten 2026-12-12 to the own-Skill standard (docs/SKILL_STANDARD.md) without a NOTICE file: this registration holds only SKILL.md and LICENSE.source.txt, so the sources are recorded in adaptation_sources and docs/CATALOG.md (owner decision 2026-12-12). original_files keeps the hash of the agent-reference SKILL.md; adapted_files records the hash of the deployed SKILL.md."
+      ]
+    },
+    "archunit": {
+      "group": "jvm",
+      "repository": "unofficialmmon/veyrix",
+      "revision": "local-authored-2026-12-01",
+      "path": "skills/archunit",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 4,
+      "sha256": "b6e130a990601c035b78b6880515eb94ac8f6fc7b7e080b64918079bbaf01c59"
+    },
+    "capacitor-expert": {
+      "group": "mobile",
+      "repository": "https://github.com/capawesome-team/skills.git",
+      "revision": "e2b659c5bc42323f3362999abb69bb62655a87da",
+      "path": "skills/capacitor-expert",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 3,
+      "sha256": "b167e325020e45c49a808caf71ced8aa83656d6ed0bb76857243b032a6ad5876"
+    },
+    "capacitor-react": {
+      "group": "mobile",
+      "repository": "https://github.com/capawesome-team/skills.git",
+      "revision": "e2b659c5bc42323f3362999abb69bb62655a87da",
+      "path": "skills/capacitor-react",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 4,
+      "sha256": "4a409dfa73c3fc20b0f241e28e5da38d6b6cd30cba40aa8f698193ba5c191080"
+    },
+    "compose-multiplatform-patterns": {
+      "group": "mobile",
+      "repository": "https://github.com/affaan-m/ECC",
+      "revision": "9b081280bc52ee6f22a2e0463761b318936dd980",
+      "path": "skills/compose-multiplatform-patterns",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "5ff7657618825ce123a6a22fb2cdf420ecaf98a6f0b38e42824d3f08ad6b6a46"
+    },
+    "compose-ui-testing-patterns": {
+      "group": "mobile",
+      "repository": "https://github.com/chrisbanes/skills",
+      "revision": "9427b3a293dbb1f8c8331099020e0c419dbd1481",
+      "path": "skills/compose-ui-testing-patterns",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.source.txt",
+      "files": 3,
+      "sha256": "d1f5dde8b7f0d618fc62f334f6c03fd0e1cc68145cf187a319d23e4e83c7e44c",
+      "limitations": [
+        "Compose UI test seam guidance. Its optional link to ../compose-focus-navigation/SKILL.md resolves only if that sibling Skill is installed separately; Veyrix does not bundle it. Screenshot-test tooling and device runs are not installed or executed.",
+        "The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ]
+    },
+    "edge-to-edge": {
+      "group": "mobile",
+      "repository": "https://github.com/android/skills",
+      "revision": "1e5e7ae6138bebd0835d0d5854b0b9adfeed3181",
+      "path": "system/edge-to-edge",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "f3d9dea9c5c654a1ccba8de361abe0292f8c9aece460c8c03e77699cdf1c1383"
+    },
+    "expo-data-fetching": {
+      "group": "mobile",
+      "repository": "https://github.com/expo/skills.git",
+      "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
+      "path": "plugins/expo/skills/expo-data-fetching",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 5,
+      "sha256": "2873562741187b77baa2fa0fcd331fa95e0fb3c8fee5974b09b2078147192565",
+      "capabilities": [
+        "network"
+      ]
+    },
+    "expo-design-system": {
+      "group": "mobile",
+      "repository": "https://github.com/expo/skills.git",
+      "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
+      "path": "plugins/expo/skills/expo-design-system",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 5,
+      "sha256": "fe5b4c567b68fb6ce97b0146820a9ffc09ca32c8c352f8be12fdac3409eda2de"
+    },
+    "expo-native-ui": {
+      "group": "mobile",
+      "repository": "https://github.com/expo/skills.git",
+      "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
+      "path": "plugins/expo/skills/expo-native-ui",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 10,
+      "sha256": "62a09c96b9185e64d2e4248ac30a39c6195e72fc341f18b9d2136cfa5b40e97b"
+    },
+    "expo-overview": {
+      "group": "mobile",
+      "repository": "https://github.com/expo/skills.git",
+      "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
+      "path": "plugins/expo/skills/expo-overview",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 4,
+      "sha256": "bbf2f4c2101dc7097c71f9c15db2be9cb0076d8184293e10c098c323e69570d5"
+    },
+    "expo-router": {
+      "group": "mobile",
+      "repository": "https://github.com/expo/skills.git",
+      "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
+      "path": "plugins/expo/skills/expo-router",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 9,
+      "sha256": "87fefed04dc8b9a33a3836b497856b457d7e277fb24edfd0448fd7b08697f2a5"
+    },
+    "fastify-best-practices": {
+      "group": "node",
+      "repository": "https://github.com/mcollina/skills.git",
+      "revision": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
+      "path": "skills/fastify",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 22,
+      "sha256": "278ad50242e653de4ca6cd7498ce17a9577c37edfb0f239c72e4a9b23b136f59",
+      "capabilities": [
+        "network"
+      ]
+    },
+    "flutter-add-widget-test": {
+      "group": "mobile",
+      "repository": "https://github.com/flutter/agent-plugins",
+      "revision": "66b6d25a38a4bd2affc8f125562330c41bd46555",
+      "path": "skills/flutter-add-widget-test",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "c3c0cd62c3ef5441d8310a31d5d769c32c054c603cb29eb73c2de0f5630695a0"
+    },
+    "flutter-build-responsive-layout": {
+      "group": "mobile",
+      "repository": "https://github.com/flutter/agent-plugins",
+      "revision": "66b6d25a38a4bd2affc8f125562330c41bd46555",
+      "path": "skills/flutter-build-responsive-layout",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "2d8441d14c037cc5087ece6c2bd3e2f2b06a29d337c65b61fd8a60a65ec5d05c"
+    },
+    "flutter-setup-declarative-routing": {
+      "group": "mobile",
+      "repository": "https://github.com/flutter/agent-plugins",
+      "revision": "66b6d25a38a4bd2affc8f125562330c41bd46555",
+      "path": "skills/flutter-setup-declarative-routing",
+      "license": "BSD-3-Clause",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "e710ffa3914f8e3e73bb039622ddc85d771d56064363d33bc4da1604bd1003c4"
+    },
+    "generated-code": {
+      "group": "tools",
+      "repository": "CODEGEN-derived",
+      "revision": "agent-reference-2026-08-28",
+      "path": "skills/core/generated-code",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "cf728f9bc9409540b47e24973748dfe0efdc299fc941cb2715bff6d5c4b0489c",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/core/generated-code",
+        "repository": "unofficialmmon/agent-reference"
+      }
+    },
+    "i18next": {
+      "group": "web",
+      "repository": "https://github.com/TerminalSkills/skills.git",
+      "revision": "33b765f0904561257112a98d21df5383a6e77113",
+      "path": "skills/i18next",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.source.txt",
+      "files": 3,
+      "sha256": "65e1ffc810ef642f173c6a5298791f9375242ab54003584a9e929e9b572c7602"
+    },
+    "java-style": {
+      "group": "jvm",
+      "repository": "agent-reference java-style plus selected java-coding-standards conventions",
+      "revision": "agent-reference-2026-08-31",
+      "path": "skills/java-spring/java-style",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "6072c939e1d6157c1450bc34fec1f242384f3f2a30eb1ca78df574735546a548",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/java-spring/java-style",
+        "repository": "unofficialmmon/agent-reference"
+      },
+      "adapted_from": [
+        {
+          "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+          "path": "skills/java-spring/java-coding-standards/SKILL.md",
+          "repository": "unofficialmmon/agent-reference",
+          "scope": "naming, immutability, Optional, generics/type safety, null handling, code smells"
+        }
+      ],
+      "limitations": [
+        "Runtime discovery was observed once in OpenCode 1.18.24 with OMO Slim 2.2.17; this is a discovery/non-interference smoke, not comprehensive style-behavior certification."
+      ]
+    },
+    "jetpack-compose-performance": {
+      "group": "mobile",
+      "repository": "https://github.com/android/skills",
+      "revision": "3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9",
+      "path": "jetpack-compose/jetpack-compose-performance",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.source.txt",
+      "files": 11,
+      "sha256": "5921d2970ff55852431398727143d7934038d9e9387cb399e3cd77dc94cf6699",
+      "limitations": [
+        "Official Compose performance audit guidance. Some rules are version-gated (for example computedStateOf requires Compose 1.13+); keep the project's pinned Compose/Kotlin versions and confirm changes with release-build benchmarks instead of recomposition counts alone.",
+        "The repository root LICENSE.txt is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ]
+    },
+    "jpa-patterns": {
+      "group": "jvm",
+      "repository": "https://github.com/affaan-m/ECC",
+      "revision": "4da6deac1888690e7fb8572d097ee23db630f7a0",
+      "path": "skills/jpa-patterns",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "baf5f87df9c7e5f30a586fa72d7c11b7ec072086df3ef7a08462677b193832ac"
+    },
+    "kakao-maps": {
+      "group": "web",
+      "repository": "unofficialmmon/veyrix",
+      "revision": "local-authored-2026-12-01",
+      "path": "skills/kakao-maps",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 4,
+      "sha256": "ac43b50b35a31360bf50e2a417ff6ff47180ac5e460f82550e1b01491d7befde"
+    },
+    "kotlin-patterns": {
+      "group": "jvm",
+      "repository": "https://github.com/affaan-m/ECC",
+      "revision": "9b081280bc52ee6f22a2e0463761b318936dd980",
+      "path": "skills/kotlin-patterns",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "0f6e39b869deeb25c623d286fe3248f2977525f549e64dd61174b91082d3d8d2"
+    },
+    "mariadb-features": {
+      "group": "data",
+      "repository": "https://github.com/MariaDB/skills",
+      "revision": "86623494f8051e766c973d35c1f07368c3b4c267",
+      "path": "mariadb-features",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "bd50cbb226f1ea79e2efe7e77965a9304adb17d34675cfad1b4113e733c62c41"
+    },
+    "mariadb-query-optimization": {
+      "group": "data",
+      "repository": "https://github.com/MariaDB/skills",
+      "revision": "86623494f8051e766c973d35c1f07368c3b4c267",
+      "path": "mariadb-query-optimization",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "2383815c6e8f459221d65a038dc156fb9d6599adfe65be9cd680a8dd2b1c6721"
+    },
+    "markdown": {
+      "group": "tools",
+      "repository": "https://github.com/quatico-solutions/agent-skills.git",
+      "revision": "eccdad1b3d1d01b983b228328946ca088ab9842e",
+      "path": "skills/markdown",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 3,
+      "sha256": "2f803a21e1bd0149d542c4468fb8231736b9a7543a2e1bb765905d0c56bc9f39"
+    },
+    "maven-build": {
+      "group": "jvm",
+      "repository": "pi-dev-kit:official-doc-derived",
+      "revision": "curated-2026-08-21",
+      "path": "skills/java-spring/maven-build",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "035afdc296f4f50eb4b7d761c1ab72f873e3af868d61058a651e2b8e3858c132",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/java-spring/maven-build",
+        "repository": "unofficialmmon/agent-reference"
+      }
+    },
+    "mermaid-diagrams": {
+      "group": "tools",
+      "repository": "https://github.com/softaworks/agent-toolkit.git",
+      "revision": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+      "path": "skills/mermaid-diagrams",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 10,
+      "sha256": "27bf6b1453620a11e00712f536e75f3b0725104928f9aedee2b138095413bfb2"
+    },
+    "mobile-android-design": {
+      "group": "mobile",
+      "repository": "https://github.com/wshobson/agents",
+      "revision": "c4b82b0ad771190355eb8e204b1329732a18449a",
+      "path": "plugins/ui-design/skills/mobile-android-design",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 6,
+      "sha256": "31e6a5ea3b2a8a93f78327bab49cd718a1f6b3f700fd7c91e70e7b52532529a8"
+    },
+    "mobile-ios-design": {
+      "group": "mobile",
+      "repository": "https://github.com/wshobson/agents",
+      "revision": "c4b82b0ad771190355eb8e204b1329732a18449a",
+      "path": "plugins/ui-design/skills/mobile-ios-design",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 5,
+      "sha256": "d7c90c632ed73bfc7bf106b031a2607af9a06e2711abb6a42b466ff48ab8f74c"
+    },
+    "mobile-native": {
+      "group": "web",
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "path": "skills/mobile-native",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "929e85ab7d60497599378ae6a632fd4b64eefef0b6872753c504ea458f0dc3f6",
+      "limitations": [
+        "mobile-platform: Mobile web/PWA guidance is not a React Native or Expo replacement. Real-device checks remain NOT RUN until exercised on the relevant devices; desktop emulation is not equivalent evidence.",
+        "mobile-companions: animate-expo is not included. Do not invent or automatically install that handoff; preserve the existing mobile platform and project accessibility requirements."
+      ]
+    },
+    "mybatis": {
+      "group": "jvm",
+      "repository": "pi-dev-kit:official-doc-derived",
+      "revision": "curated-2026-08-21",
+      "path": "skills/java-spring/mybatis",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "9abc54848179c3547e5787e75d77033f6064997a4f536412951542d527dd8462",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/java-spring/mybatis",
+        "repository": "unofficialmmon/agent-reference"
+      }
+    },
+    "mybatis-dynamic-sql": {
+      "group": "jvm",
+      "repository": "pi-dev-kit:official-doc-derived",
+      "revision": "curated-2026-08-21",
+      "path": "skills/java-spring/mybatis-dynamic-sql",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "37cfe7e38eef3cab6a9c346ec1986644118873e383ce911368e9217bc1537b50",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/java-spring/mybatis-dynamic-sql",
+        "repository": "unofficialmmon/agent-reference"
+      }
+    },
+    "mybatis-generator": {
+      "group": "jvm",
+      "repository": "pi-dev-kit:official-doc-derived",
+      "revision": "curated-2026-08-21",
+      "path": "skills/java-spring/mybatis-generator",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "b4c9d4b3c76e8daaa5e467afb4cdf41147c893b95a6157945a4bc625aa0da53f",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/java-spring/mybatis-generator",
+        "repository": "unofficialmmon/agent-reference"
+      }
+    },
+    "navigation-3": {
+      "group": "mobile",
+      "repository": "https://github.com/android/skills",
+      "revision": "7f7b21730a605d112ca9f79b6e40105ce7b670ee",
+      "path": "navigation/navigation-3",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.source.txt",
+      "files": 29,
+      "sha256": "e76368f5d8747c5be4592f2031151d85b9767abe892f24d830bb37b1e016cbe1",
+      "limitations": [
+        "Official Android Navigation 3 guidance; adopt or migrate only when the project explicitly chooses Navigation 3. Verify recipe APIs against the project's pinned Navigation 3, Compose and Material 3 Adaptive versions.",
+        "The upstream frontmatter names LICENSE.txt; the repository root LICENSE.txt is preserved as LICENSE.source.txt. The `android skills add` command in the migration guide is upstream install text, not a Veyrix action. Real host loading and outcome evaluation NOT_RUN."
+      ]
+    },
+    "nestjs-best-practices": {
+      "group": "node",
+      "repository": "https://github.com/Kadajett/agent-nestjs-skills",
+      "revision": "3986e0cede33958e000f959031cbee0cd83c2941",
+      "path": "skills/nestjs-best-practices",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 44,
+      "sha256": "89616449ed6b2bc80267993203b2ff8230f512e1dcea7cf921bc625879477392",
+      "conditional": true,
+      "limitations": [
+        "The upstream repository has no LICENSE file; MIT is declared only in SKILL.md frontmatter and retained as a provenance notice."
+      ]
+    },
+    "nodejs-backend-patterns": {
+      "group": "node",
+      "repository": "https://github.com/sickn33/agentic-awesome-skills",
+      "revision": "a71166d97698d91aae29e943af2bbb7bb15add2c",
+      "path": "skills/nodejs-backend-patterns",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 3,
+      "sha256": "3fd34410a54621ec2d5865edfaba376c70d83676d58152e7333a69d5b0e9252d"
+    },
+    "playwright-cli": {
+      "group": "tools",
+      "repository": "microsoft/playwright",
+      "revision": "2fd57cbd300fac9e4a07dc056c233c5fccce015d",
+      "path": "packages/playwright-core/src/tools/skills/playwright-cli",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.source.txt",
+      "files": 12,
+      "sha256": "2eb891fe52c8a01320dfa4b9737d1fbd7d0f5bab86589d24e9cd2107263558d5",
+      "limitations": [
+        "Requires an installed and permitted playwright-cli; this skill does not install the binary or grant Bash permissions.",
+        "Host-specific allowed-tools in vendor frontmatter are not automatically granted by OpenCode/OMO Slim. Browser and actual E2E evidence NOT_RUN."
+      ]
+    },
+    "pnpm": {
+      "group": "node",
+      "repository": "https://github.com/antfu/skills",
+      "revision": "a74f281a27dadc02397bc1a174b0f2c97531b6ae",
+      "path": "skills/pnpm",
+      "license": "MIT",
+      "license_file": "LICENSE.md",
+      "files": 19,
+      "sha256": "0b90ff9f9cd50ad023277938aabb095c896a6c2018fb72c192afb24aacfc331f"
+    },
+    "prisma-client-api": {
+      "group": "data",
+      "repository": "prisma/skills",
+      "revision": "be16a8740d01363d13552b317042431ee8dfc581",
+      "path": "prisma-client-api",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 10,
+      "sha256": "4e0508d0d4bd296b6ca4fa958277b67eef1500ee5654f45b46b06a10db8fb8d5",
+      "limitations": [
+        "Prisma Client API guidance; preserve project Prisma 7 pin and verify source examples against installed release.",
+        "Official upstream snapshot is vendored verbatim with root LICENSE copied separately as LICENSE.source.txt. Real OpenCode/OMO loading and outcome evaluation NOT_RUN."
+      ]
+    },
+    "python-code-style": {
+      "group": "languages",
+      "repository": "https://github.com/wshobson/agents",
+      "revision": "156b7a5e7a8b93642628a339ee4039c925b34c7f",
+      "path": "plugins/python-development/skills/python-code-style",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "2a1974007bac5ba998aef55ec7c1df6a43cf03ed042371e51d89b32ed5e0692c",
+      "limitations": [
+        "The 120-column, Google-docstring, absolute-import and strict-checker preferences are upstream conventions, not universal Python requirements. Select only for compatible work; do not migrate an existing toolchain or format unrelated files by loading this Skill.",
+        "The Quick Start bash fence mixes a pip command with TOML configuration and is not one executable shell script. Other examples omit application types/imports. Ruff/mypy/pyright execution was NOT RUN during intake; tool installs and --fix examples require separate task scope.",
+        "The illustrative error message includes response.text[:100]; response bodies may contain sensitive data. This is not a safe default logging policy for private payloads."
+      ]
+    },
+    "python-type-safety": {
+      "group": "languages",
+      "repository": "https://github.com/wshobson/agents",
+      "revision": "156b7a5e7a8b93642628a339ee4039c925b34c7f",
+      "path": "plugins/python-development/skills/python-type-safety",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 3,
+      "sha256": "afb56e008679a6c05b482967b20491e5eb9bd3a9da3762e3751523a22313b566",
+      "limitations": [
+        "The Result example uses None as its unset sentinel, rejects a successful None value, and uses type: ignore in unwrap methods. It is a non-null example, not a fully general or independently type-checked Result implementation.",
+        "references/details.md distinguishes Python 3.12 type statements from older TypeAlias syntax, but its later Handler[Response] usage belongs to the generic 3.12 example, not the concrete older alias. Examples need their missing imports/domain types; check the project language and checker versions before reuse.",
+        "Type annotations need an actual checker for static enforcement and do not provide runtime validation. The suggested inline mypy strict configuration was not executed in this intake; preserve the existing checker configuration unless a change is requested."
+      ]
+    },
+    "react-native-best-practices": {
+      "group": "mobile",
+      "repository": "https://github.com/callstackincubator/agent-skills.git",
+      "revision": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "path": "skills/react-native-best-practices",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 45,
+      "sha256": "ea85c38a4ab9c70ecf776b5e9705ee4e766713b92c709c939aa0fc8a03fef8dc",
+      "capabilities": [
+        "binary"
+      ]
+    },
+    "react-native-testing": {
+      "group": "mobile",
+      "repository": "https://github.com/callstackincubator/agent-skills.git",
+      "revision": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "path": "plugins/vendored/.agents/skills/react-native-testing",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 5,
+      "sha256": "26f82ef61ae217a8847ddbb189b0ee5e445cc6a043cec27cbe97c474770fefbb"
+    },
+    "react-testing": {
+      "group": "web",
+      "repository": "https://github.com/affaan-m/ECC",
+      "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
+      "path": "skills/react-testing",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "f0a1665c04f28b04660da467410481bbf340e726cc4b3ec2024bfea62ad47cec",
+      "conditional": true,
+      "limitations": [
+        "The color-contrast claim in the jest-axe example is not supported in JSDOM: jest-axe disables that check. A passing JSDOM axe assertion is not a color-contrast or complete-accessibility PASS. Confirm contrast with an appropriate browser/manual check; React/RTL/MSW/axe execution was NOT RUN in this intake.",
+        "The original includes TDD and coverage targets for new components. Select for an explicitly accepted testing task/methodology, not every React edit. Keep existing runners, thresholds and app contracts; examples need application components/imports and test-runner setup.",
+        "Sibling accessibility, e2e-testing, react-patterns, tdd-workflow, rules/react/testing.md, react-reviewer/tdd-guide agents and /react-test or /react-review commands are NOT supplied. They are unavailable handoffs, not authorization to install ECC, create agents, or replace OMO orchestration.",
+        {
+          "file": "SKILL.md",
+          "kind": "missing-resource",
+          "reason": "Optional ECC sibling material is outside this complete selected Skill directory and is not bundled; this handoff is unavailable, not silently replaced or installed.",
+          "referenceType": "markdown-link",
+          "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
+          "target": "../accessibility/SKILL.md"
+        },
+        {
+          "file": "SKILL.md",
+          "kind": "missing-resource",
+          "reason": "Optional ECC sibling material is outside this complete selected Skill directory and is not bundled; this handoff is unavailable, not silently replaced or installed.",
+          "referenceType": "markdown-link",
+          "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
+          "target": "../e2e-testing/SKILL.md"
+        },
+        {
+          "file": "SKILL.md",
+          "kind": "missing-resource",
+          "reason": "Optional ECC sibling material is outside this complete selected Skill directory and is not bundled; this handoff is unavailable, not silently replaced or installed.",
+          "referenceType": "markdown-link",
+          "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
+          "target": "../../rules/react/testing.md"
+        },
+        {
+          "file": "SKILL.md",
+          "kind": "missing-resource",
+          "reason": "Optional ECC sibling material is outside this complete selected Skill directory and is not bundled; this handoff is unavailable, not silently replaced or installed.",
+          "referenceType": "markdown-link",
+          "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
+          "target": "../react-patterns/SKILL.md"
+        },
+        {
+          "file": "SKILL.md",
+          "kind": "missing-resource",
+          "reason": "Optional ECC sibling material is outside this complete selected Skill directory and is not bundled; this handoff is unavailable, not silently replaced or installed.",
+          "referenceType": "markdown-link",
+          "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
+          "target": "../tdd-workflow/SKILL.md"
+        }
+      ]
+    },
+    "redis-connections": {
+      "group": "data",
+      "repository": "https://github.com/redis/agent-skills",
+      "revision": "fa7948e8ac364c440464a29cbe67d7620584a8d9",
+      "path": "skills/redis-connections",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 8,
+      "sha256": "ed25d8fc49facc62e87c86819a2ea5b3a81e7c4bbc5b0ea005ab3d4d5da805f1"
+    },
+    "redis-core": {
+      "group": "data",
+      "repository": "https://github.com/redis/agent-skills",
+      "revision": "fa7948e8ac364c440464a29cbe67d7620584a8d9",
+      "path": "skills/redis-core",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 5,
+      "sha256": "ba3f414d0aded1966f066e6a05d3c71dd59a3063c1ef660e78c6a32f63fd5ca4"
+    },
+    "rust-skills": {
+      "group": "languages",
+      "repository": "https://github.com/leonardomso/rust-skills.git",
+      "revision": "0e94a9e517cb2539bfd30694f5d785f610c27374",
+      "path": ".",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 288,
+      "sha256": "43a50cbba5e1ccb986deef5d4cbb2c0fdc8a7ed9ce7127c1e4ade35a82e567f0",
+      "capabilities": [
+        "network",
+        "scripts"
+      ]
+    },
+    "shadcn": {
+      "group": "web",
+      "repository": "shadcn-ui/ui",
+      "revision": "6ea090075cd537d3b792c6c1a625e2448b6ede26",
+      "path": "skills/shadcn",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 16,
+      "sha256": "4436ecefbd3cd883a35abfda299308274e1ba8c51b6575d7b15f3658b78722c0",
+      "limitations": [
+        "Upstream shadcn skill contains host-specific Bash allowed-tools and CLI directives, which Veyrix does not grant or execute. Actual OpenCode/OMO host loading is NOT_RUN.",
+        "Do not install shadcn or execute CLI commands without project authority; preserve existing components.json and source-owned components. The root MIT license is copied separately, without altering upstream files."
+      ]
+    },
+    "skill-creator": {
+      "group": "tools",
+      "repository": "https://github.com/anthropics/skills",
+      "revision": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/skill-creator",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "files": 18,
+      "sha256": "f6e18a2581b8926895a5b07e968d7b69c1ea2798e7b176aa8de409869e08a394",
+      "capabilities": [
+        "scripts"
+      ]
+    },
+    "spring-batch": {
+      "group": "jvm",
+      "repository": "https://github.com/rrezartprebreza/spring-boot-skills.git",
+      "revision": "b90c3dbd9699c0d0bfb81660c857ef58262168e6",
+      "path": "skills/spring-boot-3/spring-batch",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 7,
+      "sha256": "2f604165f4605924b3d872452918522415d4ef1e671af9cbf61ef5bf31c0511a"
+    },
+    "spring-boot": {
+      "group": "jvm",
+      "repository": "pi-dev-kit:official-doc-derived",
+      "revision": "curated-2026-08-21",
+      "path": "skills/java-spring/spring-boot",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "63b490f0a83a2c6544decdd3667987ef3338c224bf07c09f8b742b6eb49dcd69",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/java-spring/spring-boot",
+        "repository": "unofficialmmon/agent-reference"
+      }
+    },
+    "spring-quartz": {
+      "group": "jvm",
+      "repository": "unofficialmmon/veyrix",
+      "revision": "local-authored-2026-12-01",
+      "path": "skills/spring-quartz",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 4,
+      "sha256": "495e69954ba3ab8ad2adb5b669acad081f6cb5cb7e231af4262fad71fcfaa961"
+    },
+    "spring-security": {
+      "group": "jvm",
+      "repository": "pi-dev-kit:official-doc-derived",
+      "revision": "curated-2026-08-21",
+      "path": "skills/java-spring/spring-security",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 2,
+      "sha256": "83f22b1797506dd3ed70b203b69e96e5b8a91cd056e044be9c22aa03a45de425",
+      "via": {
+        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
+        "path": "skills/java-spring/spring-security",
+        "repository": "unofficialmmon/agent-reference"
+      }
+    },
+    "storybook": {
+      "group": "web",
+      "repository": "https://github.com/TerminalSkills/skills.git",
+      "revision": "33b765f0904561257112a98d21df5383a6e77113",
+      "path": "skills/storybook",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.source.txt",
+      "files": 3,
+      "sha256": "c30e2c9e6c24b96dcd95ab50629e15034f90679127dda0b727a2c4e9040d1ac8"
+    },
+    "supabase-postgres-best-practices": {
+      "group": "data",
+      "repository": "supabase/agent-skills",
+      "revision": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "path": "skills/supabase-postgres-best-practices",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 37,
+      "sha256": "f978282c397d325b0ef6f07e7342c27e6e2357331e046be42d3480001ee77b70",
+      "limitations": [
+        "Postgres engine guidance maintained by Supabase; does not imply use of Supabase platform or migration of tenant policy.",
+        "Official upstream snapshot is vendored verbatim with root LICENSE copied separately as LICENSE.source.txt. Real OpenCode/OMO loading and outcome evaluation NOT_RUN."
+      ]
+    },
+    "swift-testing-expert": {
+      "group": "mobile",
+      "repository": "https://github.com/AvdLee/Swift-Testing-Agent-Skill",
+      "revision": "798e9b1a2bcac164d4f0c781908199e754f0bab6",
+      "path": "swift-testing-expert",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "files": 12,
+      "sha256": "1148e4b3d89a5713e9b9101863ced81960f5a4073871ff542b19a0e695f532d3",
+      "conditional": true,
+      "limitations": [
+        "ACTUAL FAIL with Swift 6.2.1: references/traits-and-tags.md uses .timeLimit(.seconds(10)); type checking rejects seconds as unavailable because test time limits must be specified in minutes. The rest of the selected snippets passing does not validate this example.",
+        "The intake ran 20 selected self-contained Swift fences (24 tests, 3 suites) on Linux only. Xcode test plans, Apple-device/UI behavior, XCTest performance/UI automation, all concurrency/migration examples and model/host behavior remain NOT RUN.",
+        "Some snippets rely on surrounding application types or Foundation imports; InlineArray examples require the supporting Swift version. references/_index.md points to the upstream root README, which is not a bundled runtime dependency. No sibling Skill or plugin is installed."
+      ]
+    },
+    "turborepo": {
+      "group": "node",
+      "repository": "vercel/turborepo",
+      "revision": "39404a1b82c1a116499cdc93e86e2467fff72d36",
+      "path": "skills/turborepo",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "bdacad350ca3fd3e4678a61baf0212bc35591d59862d8df1e65ec2a7e4dd7c06",
+      "limitations": [
+        "Official Turborepo skill relies on version-matched installed package docs; do not install tools automatically.",
+        "Official upstream snapshot is vendored verbatim with root LICENSE copied separately as LICENSE.source.txt. Real OpenCode/OMO loading and outcome evaluation NOT_RUN."
+      ]
+    },
+    "using-git-worktrees": {
+      "group": "tools",
+      "repository": "https://github.com/obra/superpowers",
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/using-git-worktrees",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 2,
+      "sha256": "cff405ccf9e468c98faceea7f6bcf50542174558c0ab0c54ccb86d49e0beabe4",
+      "conditional": true,
+      "limitations": [
+        "The upstream workflow creates Git worktrees and can install dependencies for project setup. Coordinate with native host isolation and obtain separate authorization for creation, setup and any cleanup.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ]
+    },
+    "vercel-composition-patterns": {
+      "group": "web",
+      "repository": "https://github.com/vercel-labs/agent-skills",
+      "revision": "b8caa260a420a73042e35521de4b5c8baf6446cc",
+      "path": "skills/composition-patterns",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 15,
+      "sha256": "051a9246d968294960c45e2052442995092211bfc768062350eed5b7b4ca8574",
+      "limitations": [
+        "Standalone upstream LICENSE file was not preserved in the vendored Skill directory; repository-level MIT license evidence is recorded under catalog/LICENSES/."
+      ]
+    },
+    "vercel-react-best-practices": {
+      "group": "web",
+      "repository": "https://github.com/vercel-labs/agent-skills",
+      "revision": "b8caa260a420a73042e35521de4b5c8baf6446cc",
+      "path": "skills/react-best-practices",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 77,
+      "sha256": "f6c8ed5c5d634432fb33b23d3524b29c544315e95d6043311a0678efbfc31b8a",
+      "limitations": [
+        "Vendored upstream AGENTS.md contains relative rule links whose targets are not present in the snapshot.",
+        "Standalone upstream LICENSE file was not preserved in the vendored Skill directory; repository-level MIT license evidence is recorded under catalog/LICENSES/.",
+        "Vendored upstream README.md contains a nested triple-backtick example whose Markdown fence structure may render incorrectly; the runtime SKILL.md is unaffected and the upstream snapshot remains unmodified.",
+        {
+          "file": "AGENTS.md",
+          "kind": "missing-resource",
+          "reason": "Referenced resource is absent from this preserved snapshot; do not invent its content or silently fetch a replacement.",
+          "referenceType": "markdown-link",
+          "revision": "b8caa260a420a73042e35521de4b5c8baf6446cc",
+          "target": "./async-defer-await.md"
+        },
+        {
+          "file": "AGENTS.md",
+          "kind": "missing-resource",
+          "reason": "Referenced resource is absent from this preserved snapshot; do not invent its content or silently fetch a replacement.",
+          "referenceType": "markdown-link",
+          "revision": "b8caa260a420a73042e35521de4b5c8baf6446cc",
+          "target": "./async-cheap-condition-before-await.md"
+        },
+        {
+          "file": "AGENTS.md",
+          "kind": "missing-resource",
+          "reason": "Referenced resource is absent from this preserved snapshot; do not invent its content or silently fetch a replacement.",
+          "referenceType": "markdown-link",
+          "revision": "b8caa260a420a73042e35521de4b5c8baf6446cc",
+          "target": "./server-hoist-static-io.md"
+        }
+      ]
+    },
+    "vite": {
+      "group": "web",
+      "repository": "https://github.com/antfu/skills",
+      "revision": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "path": "skills/vite",
+      "license": "MIT",
+      "license_file": "LICENSE.source.txt",
+      "files": 9,
+      "sha256": "f1b5c6abae0c1d38b7f2fe1709b24cf36d96c02e54b7ddd3b82153ff6a4dc7e0"
+    },
+    "vitest": {
+      "group": "web",
+      "repository": "https://github.com/antfu/skills",
+      "revision": "a74f281a27dadc02397bc1a174b0f2c97531b6ae",
+      "path": "skills/vitest",
+      "license": "MIT",
+      "license_file": "LICENSE.md",
+      "files": 22,
+      "sha256": "35691baa1c3b28b1bd2c810c3d1b6ecd81fd01ea5be6481920c190738c2b5095"
+    }
+  }
+}
