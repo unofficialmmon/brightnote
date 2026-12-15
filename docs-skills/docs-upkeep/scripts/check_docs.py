@@ -4,12 +4,14 @@
 Usage: python3 check_docs.py [REPO_ROOT] [--docs docs] [--index README.md] [--layout] [--team] [--skip DIR ...]
 
 Links and anchors are always checked. The layout rules (index, frontmatter, statuses, names, reachability,
-ADR pairs) apply only where the project adopted the layout: its docs index has a "How this folder is
-organized" section, or --layout or --team is given. --team requires owner and updated in every document's
-frontmatter. --skip names a tool-owned folder under docs/ (repeatable); it is not checked, but links into it
-still count. An `.adr-dir` file at the root names the ADR folder. Nothing outside REPO_ROOT is read: files,
-folders and links that resolve outside it are reported and not checked. Prints ERROR and WARN lines and exits
-1 when there is an ERROR. It never writes or moves files. Uses only the Python standard library.
+ADR pairs) apply only where the project adopted the layout: its docs index has a heading whose whole text is
+"How this folder is organized", or --layout is given. --team adds owner and updated to the required
+frontmatter where the layout rules apply; on its own it does not adopt the layout. Only links a reader can
+click count as paths: images and links inside HTML comments are checked but lead nowhere. --skip names a
+tool-owned folder under docs/ (repeatable); it is not checked, but links into it still count. An `.adr-dir`
+file at the root names the ADR folder. Nothing outside REPO_ROOT is read: files, folders, links and index
+files that resolve outside it are reported and not checked. Prints ERROR and WARN lines and exits 1 when
+there is an ERROR. It never writes or moves files. Uses only the Python standard library.
 """
 from __future__ import annotations
 
@@ -34,9 +36,12 @@ STATUSES = {
 }
 ANY_STATUS = set().union(*STATUSES.values())
 ROOT_FILES = ("README.md", "AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "GLOSSARY-MAP.md")
-LINK = re.compile(r"\[[^\]]*\]\((?:<([^>\n]+)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)")
+LINK = re.compile(r"(!?)\[[^\]]*\]\((?:<([^>\n]+)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)")
 REF_DEF = re.compile(r"^ {0,3}\[(?!\^)([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+)).*$", re.M)
-REF_USE = re.compile(r"(?<![\]\\])\[([^\]]+)\](?:\[([^\]]*)\])?(?![(:\[])")
+# A full or collapsed reference counts whatever follows it; a shortcut [label] not before "(", ":" or "[".
+REF_USE = re.compile(r"(?<![\]\\!])\[([^\]]+)\](?:\[([^\]]*)\]|(?![(:\[]))")
+COMMENT = re.compile(r"<!--.*?-->", re.S)
+MARKERS = {"how this folder is organized", "how this folder is organised"}
 HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$")
 HTML_ID = re.compile(r"<[a-z][^>]*\s(?:id|name)=\"([^\"]+)\"", re.I)
 FENCE = re.compile(r"^(```|~~~)")
@@ -129,8 +134,13 @@ def anchors(text: str) -> set[str]:
     return found
 
 
+def label(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
 def organized_section(text: str) -> str | None:
-    """The body of the index's "How this folder is organized" section, subsections included; None without one."""
+    """The body of the index's "How this folder is organized" section, subsections included; None without one.
+    Only a heading whose whole text is the marker counts: "How releases are organized" does not."""
     lines = prose(text)
     out: list[str] | None = None
     level = 0
@@ -138,7 +148,7 @@ def organized_section(text: str) -> str | None:
         n, title = heading(lines, i)
         if title is not None and out is not None and n <= level:
             break
-        if title is not None and out is None and re.search(r"organi[sz]ed", title, re.I):
+        if title is not None and out is None and label(title.replace("`", "")).rstrip(":") in MARKERS:
             out, level = [], n
         elif out is not None and not SETEXT.match(line):
             out.append(line)
@@ -148,10 +158,6 @@ def organized_section(text: str) -> str | None:
 def name_styles(name: str) -> set[str]:
     """Naming styles a file name fits; a one-word lowercase name fits both kebab-case and snake_case."""
     return {style for style, pattern in NAME_STYLES.items() if pattern.match(name)}
-
-
-def label(text: str) -> str:
-    return " ".join(text.split()).lower()
 
 
 def inside(p: Path, folder: Path) -> bool:
@@ -164,7 +170,7 @@ def main() -> int:
     parser.add_argument("--docs", default="docs")
     parser.add_argument("--index", default="README.md", help="index file inside docs/ (a docs site may use index.md)")
     parser.add_argument("--layout", action="store_true", help="check the layout rules even without the index section")
-    parser.add_argument("--team", action="store_true", help="require owner and updated (implies --layout)")
+    parser.add_argument("--team", action="store_true", help="also require owner and updated where the layout rules apply")
     parser.add_argument("--skip", action="append", default=[], help="tool-owned folder under docs/, repeatable")
     args = parser.parse_args()
 
@@ -208,8 +214,8 @@ def main() -> int:
         else:
             warns.add(f".adr-dir: '{named}' is not a folder under {args.docs}/; its ADRs are not checked")
     index = docs / args.index
-    if index.exists() and outside(index):
-        index = docs / "\0"  # never a file: the index is treated as missing
+    # The index counts only as a file inside the repository; one that resolves outside is reported, not read.
+    has_index = index.is_file() and not outside(index)
 
     def kind(p: Path) -> str:
         if inside(p, adr_dir):
@@ -254,9 +260,13 @@ def main() -> int:
         graph[path] = []
         report = warns if inside(path, docs / "generated") else errors
         body = re.sub(r"`[^`\n]*`", "", "\n".join(prose(text)))
-        defs = REF_DEF.findall(body)
-        used = {label(b or a) for a, b in REF_USE.findall(REF_DEF.sub("", body))}
-        links = [(a or b, True) for a, b in LINK.findall(body)]
+        shown = COMMENT.sub("", body)  # what a reader sees; links in comments are still checked below
+        defs = REF_DEF.findall(shown)
+        used = {label(b or a) for a, b in REF_USE.findall(REF_DEF.sub("", shown))}
+        links = [(b or c, not bang) for bang, b, c in LINK.findall(shown)]
+        hidden = "\n".join(c[4:-3] for c in COMMENT.findall(body))
+        links += [(b or c, False) for _, b, c in LINK.findall(hidden)]
+        links += [(b or c, False) for _, b, c in REF_DEF.findall(hidden)]
         links += [(b or c, label(a) in used) for a, b, c in defs]
         for target, clickable in links:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
@@ -278,6 +288,9 @@ def main() -> int:
                     if (dest / name).is_file():
                         dest = (dest / name).resolve()
                         break
+                if not inside(dest, root):  # the folder's index file itself resolves outside
+                    warns.add(f"{rel(path)}: link {target} resolves outside the repository; not checked")
+                    continue
             if dest.is_file():
                 if clickable:
                     graph[path].append(dest)
@@ -286,18 +299,19 @@ def main() -> int:
 
     # Frontmatter, statuses and names. Folders the index's "How this folder is organized" section names, and the
     # naming style most files share, are the project's own layout and get no warning.
-    organized = organized_section(by_path.get(index.resolve(), ""))
-    if not (organized is not None or args.layout or args.team):
+    organized = organized_section(by_path.get(index.resolve(), "")) if has_index else None
+    if organized is None and not args.layout:
         for line in sorted(errors):
             print(f"ERROR {line}")
         for line in sorted(warns):
             print(f"WARN {line}")
         print(f"checked links in {len(files)} documents: {len(errors)} errors, {len(warns)} warnings; layout rules"
-              f" not checked: {rel(index)} has no \"How this folder is organized\" section (--layout to check them)")
+              f" not checked: {rel(index)} has no \"How this folder is organized\" section (--layout to check them)"
+              + ("; --team applies only with them" if args.team else ""))
         return 1 if errors else 0
     organized = organized or ""
-    if not index.is_file():
-        errors.add(f"{rel(docs / args.index)}: missing entry point")
+    if not has_index:
+        errors.add(f"{rel(index)}: missing entry point")
     for d in folders:
         if not any(d.iterdir()):
             warns.add(f"{rel(d)}/: empty folder; create folders only for real documents")
@@ -356,7 +370,7 @@ def main() -> int:
             warns.add(f"{rel(path)}: report name should be YYYY-MM-DD-short-title.md")
 
     # Reachability from the index; archive and generated files need no index line.
-    if index.is_file():
+    if has_index:
         start = index.resolve()
         seen, queue = {start}, deque([start])
         while queue:

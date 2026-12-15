@@ -76,13 +76,14 @@ the code changes. A document set is healthy when a reader who knows nothing abou
    the source and regenerate. If the task includes documentation, or the project's instructions say documents
    change with code, update them; otherwise list the pairs in your report and ask.
 8. **Check.** Run `python3 scripts/check_docs.py <repo-root>` from this Skill's folder when Python 3 is
-   available (read-only), adding `--team` for a team project, `--skip <folder>` for each tool-owned folder,
-   given relative to `docs/` (`--skip superpowers` for `docs/superpowers/`), and `--index index.md` for a docs
-   site. It checks links only until the project adopts the layout; do not add `--layout` to make it stricter
-   than the project. Compare with the run from step 1: fix the lines that are new, except user lines, and leave the old
-   ones. In the report, old lines get one short sentence at most, and none in a small edit; new lines the
-   user told you to skip get one sentence. Then read the index as a newcomer: is the changed document two
-   links away?
+   available (read-only). Add `--team` only when the project adopted the layout and its index says "Team
+   project: owner and updated are required."; being a team is not adopting the layout. Add `--skip <folder>`
+   for each tool-owned folder, given relative to `docs/` (`--skip superpowers` for `docs/superpowers/`), and
+   `--index index.md` for a docs site. It checks links only until the project adopts the layout; do not add
+   `--layout` to make it stricter than the project. Compare with the run from step 1: fix the lines that are
+   new, except user lines, and leave the old ones. In the report, old lines get one short sentence at most, and
+   none in a small edit; new lines the user told you to skip get one sentence. Then read the index as a
+   newcomer: is the changed document two links away?
 
 ## Common rationalizations
 

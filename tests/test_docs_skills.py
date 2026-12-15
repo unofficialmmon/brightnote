@@ -278,8 +278,8 @@ class CheckDocsTests(unittest.TestCase):
         self.assertEqual(before, after)
 
 
-class ReviewCounterexampleTests(unittest.TestCase):
-    """Counterexamples from the PR review: scope, adoption, clickable links and ADR pairs."""
+class RepoCase(unittest.TestCase):
+    """A repository built from GOOD in a temporary folder, with a sibling folder outside it."""
 
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory()
@@ -300,6 +300,16 @@ class ReviewCounterexampleTests(unittest.TestCase):
 
     def check(self, *extra: str) -> subprocess.CompletedProcess:
         return run(self.root, '--skip', 'superpowers', *extra)
+
+    def link(self, path: Path, target: Path) -> None:
+        try:
+            path.symlink_to(target, target_is_directory=target.is_dir())
+        except OSError:
+            self.skipTest('symlinks are not available')
+
+
+class ReviewCounterexampleTests(RepoCase):
+    """Counterexamples from the PR review: scope, adoption, clickable links and ADR pairs."""
 
     def test_outside_file_link_is_reported_and_not_read(self):
         secret = self.write('secret.md', '# Secret\n\n[gone](nowhere.md)\n', self.outside)
@@ -418,6 +428,103 @@ class ReviewCounterexampleTests(unittest.TestCase):
     def test_good_adr_pair_passes(self):
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stdout)
+
+
+class SecondReviewTests(RepoCase):
+    """Counterexamples from the second PR review: folder index files, adoption markers and reference uses."""
+
+    INDEX = ('# Guide\n\n## How this folder is organized\n\nDefault layout.\n\n{use}\n\n'
+             '[install]: guides/local-setup.md\n')
+
+    def only_setup(self) -> None:
+        for rel in ('docs/reference/errors.md', 'docs/adr/0001-use-tokens.md', 'docs/adr/0002-rotate-tokens.md',
+                    'docs/reports/2026-12-01-audit.md', 'GLOSSARY.md'):
+            (self.root / rel).unlink()
+        self.write('docs/guides/local-setup.md', '---\nstatus: draft\n---\n\n# Local setup\n')
+
+    def test_folder_index_outside_is_reported_and_not_read(self):
+        outside = self.write('guide.md', '# Limits\n', self.outside)
+        (self.root / 'docs/guides/extra').mkdir()
+        self.link(self.root / 'docs/guides/extra/README.md', outside)
+        self.write('docs/guides/local-setup.md', '---\nstatus: draft\n---\n\n# Local setup\n\n[x](extra/#limits)\n')
+        first = self.check()
+        outside.write_text('# Something else\n', encoding='utf-8')
+        second = self.check()
+        self.assertEqual(first.stdout, second.stdout)
+        self.assertEqual(first.returncode, second.returncode)
+        self.assertEqual(first.returncode, 0, first.stdout)
+        self.assertIn('link extra/#limits resolves outside the repository; not checked', first.stdout)
+
+    def test_index_outside_is_diagnosed_without_traceback(self):
+        index = self.write('index.md', '# Documents\n\n## How this folder is organized\n', self.outside)
+        (self.root / 'docs/README.md').unlink()
+        self.link(self.root / 'docs/README.md', index)
+        for extra in ((), ('--layout',)):
+            with self.subTest(extra=extra):
+                result = self.check(*extra)
+                self.assertNotIn('Traceback', result.stderr)
+                self.assertIn('docs/README.md: resolves outside the repository; not checked', result.stdout)
+        self.assertIn('docs/README.md: missing entry point', self.check('--layout').stdout)
+        result = self.check('--index', '../../outside/index.md')
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('resolves outside the repository; not checked', result.stdout)
+
+    def test_folder_index_inside_still_checks_anchors(self):
+        self.write('docs/reference/README.md', '# Reference\n')
+        self.write('docs/guides/local-setup.md', '---\nstatus: draft\n---\n\n# Local setup\n\n[r](../reference/#nope)\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('link ../reference/#nope names no heading in docs/reference/README.md', result.stdout)
+        self.write('docs/guides/local-setup.md', '---\nstatus: draft\n---\n\n# Local setup\n\n[r](../reference/#reference)\n')
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_only_the_marker_heading_adopts_the_layout(self):
+        shutil.rmtree(self.root / 'docs')
+        self.write('README.md', '# Demo\n\nSee [documents](docs/README.md).\n')
+        self.write('docs/setup.md', '# Setup\n\nPlain Markdown.\n')
+        for title in ('Overview', 'How releases are organized', 'Unorganized notes'):
+            with self.subTest(title=title):
+                self.write('docs/README.md', f'# Documents\n\n## {title}\n\n- [Setup](setup.md)\n')
+                for extra in ((), ('--team',)):
+                    result = run(self.root, *extra)
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    self.assertIn('layout rules not checked', result.stdout)
+                    self.assertNotIn('frontmatter', result.stdout)
+                self.assertIn('--team applies only with them', run(self.root, '--team').stdout)
+                result = run(self.root, '--layout')
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("docs/setup.md: no frontmatter (status)", result.stdout)
+        for title in ('How this folder is organized', 'How this folder is organised:'):
+            with self.subTest(title=title):
+                self.write('docs/README.md', f'# Documents\n\n## {title}\n\n- [Setup](setup.md)\n')
+                self.assertIn("docs/setup.md: no frontmatter (status)", run(self.root).stdout)
+                self.assertIn("docs/setup.md: no frontmatter (status, owner, updated)",
+                              run(self.root, '--team').stdout)
+
+    def test_reference_uses_follow_what_a_reader_can_click(self):
+        self.only_setup()
+        cases = {
+            '- [설치][install]: CLI 설치 방법': True,
+            '<!-- [설치][install] -->': False,
+            '<!--\n[설치][install]\n-->': False,
+            '![시작][install]': False,
+            '![시작](guides/local-setup.md)': False,
+            '<!-- [설치](guides/local-setup.md) -->': False,
+        }
+        for use, reachable in cases.items():
+            with self.subTest(use=use):
+                self.write('docs/README.md', self.INDEX.format(use=use))
+                result = self.check()
+                missing = 'docs/guides/local-setup.md: not reachable from docs/README.md'
+                (self.assertNotIn if reachable else self.assertIn)(missing, result.stdout)
+                self.assertEqual(result.returncode, 0 if reachable else 1, result.stdout)
+
+    def test_links_in_comments_are_still_checked(self):
+        self.only_setup()
+        self.write('docs/README.md', self.INDEX.format(use='[설치][install]\n\n<!-- [old](guides/gone.md) -->'))
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('docs/README.md: broken link guides/gone.md', result.stdout)
 
 
 if __name__ == '__main__':

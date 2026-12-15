@@ -53,10 +53,10 @@ user's approval (report the survey and stop), or for documents outside the repos
 ## Process
 
 1. **Baseline.** Run `python3 scripts/check_docs.py <repo-root>` from this Skill's folder when Python 3 is
-   available (read-only). Add `--team` if the docs index has the "Team project" line, `--skip <folder>` for
-   each tool-owned folder, given relative to `docs/` (for example `--skip superpowers` for `docs/superpowers/`
-   from writing-plans), and `--index index.md` for a docs
-   site. Keep the output: it is the "before" of the report, and existing errors are not yours to hide.
+   available (read-only). Add `--team` only if the docs index has both the "How this folder is organized"
+   section and its "Team project" line, `--skip <folder>` for each tool-owned folder, given relative to `docs/`
+   (for example `--skip superpowers` for `docs/superpowers/` from writing-plans), and `--index index.md` for a
+   docs site. Keep the output: it is the "before" of the report, and existing errors are not yours to hide.
 2. **Survey (read-only).** List every Markdown and text document outside code folders: tracked, untracked and
    ignored (marked as such), nested READMEs, docs-site sources and generated output. For each: path, kind
    (explanation, reference, how-to, runbook, decision, plan, report, generated), reader, observed status,
