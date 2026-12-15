@@ -33,6 +33,8 @@ Python 3.11 이상과 표준 라이브러리만 사용한다. 저장소 루트�
 
 ## 실제 사용
 
+CLI가 다루는 범위는 기본 역할 11개와 기술 자료 66개다. [문서 관리 Skill 2개](../docs-skills/README.md)는 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
+
 ```sh
 ./brightnote suggest ./examples/orders/project --json
 # {"suggestions":[]}
@@ -61,7 +63,7 @@ Python 3.11 이상과 표준 라이브러리만 사용한다. 저장소 루트�
 
 ## 검증
 
-`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 17개와 [Pi 연결 테스트](../tests/test_pi.py) 8개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
+`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 17개, [Pi 연결 테스트](../tests/test_pi.py) 8개, [문서 관리 테스트](../tests/test_docs_skills.py) 43개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
 
 - `--json -- -test`가 내부 예외를 노출했고, 출력 파이프를 먼저 닫으면 오류가 섞였으며, `limitations: null`도 통과했다. 해당 검사들이 실패하는 것을 확인한 다음 고쳤다. 원본에 문자열과 구조화된 제약이 혼재하는 경우는 유지했다.
 - 임시 사본에서 Vitest 추천을 빼거나, 기술 파일을 내보내지 않거나, SHA-256 비교를 생략하거나, `/handoff`를 인수 절차로 연결하면 각각 대응 검사가 실패했다. 특히 본문은 훼손하되 이름과 설명은 그대로 둬야 해시 비교 자체를 검증할 수 있었다.

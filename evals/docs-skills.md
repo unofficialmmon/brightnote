@@ -1,8 +1,17 @@
 # 문서 Skill 시범 기록: `docs-upkeep`, `docs-reorg`
 
-> 2026-12-15 작성. 두 Skill을 veyrix 저장소(지금은 삭제됨)에 등록하기 전에 한 시범의 기록이다. Brightnote로
-> 옮기면서 경로와 문서 이름만 고쳤고 시범을 다시 돌리지 않았다. 출처는 두 Skill의 `NOTICE`에 있다. 실행 원본(답,
-> diff, 채점 묶음)은 저장소에 넣지 않았다.
+> 2026-12-15 작성. 아래 7사례는 Veyrix에서 진행한 시범이다. [두 Skill](../docs-skills/README.md)을 Brightnote로 옮긴 뒤에는
+> 같은 모델 시범을 반복하지 않았다. 원본 답변·diff·채점 묶음은 저장소에 넣지 않았다.
+
+## Brightnote에서 확인한 범위
+
+[PR #1](https://github.com/unofficialmmon/brightnote/pull/1)의 최종 수정본 `22ca20c`와 병합 커밋 `db5bbec`의 파일은 같다. 다음 검사는 이전 시범의 승패와 별개다.
+
+- `ACTUAL_PASS` — Linux 격리 환경에서 `python3 -B -m unittest discover -s tests -v`로 CLI 17개, Pi 8개, [문서 관리 43개](../tests/test_docs_skills.py)가 모두 통과했다. `./brightnote check`는 별도 문서 Skill이 아니라 기본 역할 11개와 기술 자료 66개만 검사한다.
+- `ACTUAL_PASS` — 2차 리뷰의 신규 테스트 6개를 같은 파일로 비교했다. `fd86c6e`에서는 테스트 메서드 4개가 실패했고, 내부 색인의 제목 검사와 주석 안의 깨진 링크 검사는 통과했다. `22ca20c`에서는 6개 모두 통과했다.
+- `ACTUAL_PASS` — Pi 1.10.0에서 `--skill`로 `docs-skills/`를 지정했다. 자동 선택 목록에는 두 역할 중 `docs-upkeep`만 있었고, `/skill:docs-upkeep`과 `/skill:docs-reorg`는 각각 해당 본문을 전달했다. 모델 요청 전에 중단했다.
+- `ACTUAL_FAIL` — [PR #1의 SonarCloud 검사](https://sonarcloud.io/dashboard?id=unofficialmmon_brightnote&pullRequest=1)에서 새 코드 중복률이 59.0%로 기준(3% 이하)을 넘었다. 각 Skill을 단독으로 쓸 수 있게 두 폴더에 공통 파일을 유지했다. 사본이 같은지 확인하는 테스트와 중복률 검사는 별개다.
+- `NOT_RUN` — 수정한 두 Skill을 모델이 자연어로 어떻게 선택하는지, 승인된 문서 재편을 끝까지 수행하는지는 확인하지 않았다.
 
 ## 무엇을 했나
 
@@ -73,7 +82,7 @@ Skill 쪽은 `AGENTS.md` 규칙을 들어 묻고 남겼다.
 ## 호출 점검
 
 - `docs-reorg`: 스스로 시작하지 않는다는 것은 정적 확인이다(`disable-model-invocation: true`,
-  `agents/openai.yaml`의 `allow_implicit_invocation: false`). 실제 호스트에서 이름으로 불러 보지는 못했다. 시범
+  `agents/openai.yaml`의 `allow_implicit_invocation: false`). Veyrix 시범에서는 실제 호스트에서 이름으로 부르지 않았다. 시범
   실행은 Skill 파일을 먼저 읽으라는 지시로 Skill을 따르게 했으므로 이름 호출의 증거가 아니다. 이 컨테이너의
   `claude` CLI는 로그인되어 있지 않아 `claude -p`로 확인할 수 없었다.
 - `docs-reorg` 대리 점검: 위 목록에 `docs-reorg`를 "사용자가 이름을 부를 때만 호스트가 싣는다"는 설명과 함께 넣고
@@ -137,12 +146,10 @@ Skill 쪽은 `AGENTS.md` 규칙을 들어 묻고 남겼다.
   콜론 앞의 참조는 탐색 경로이고, HTML 주석과 이미지 안의 링크는 검사하되 탐색 경로로 세지 않는다.
 - 두 Skill: `--team`은 배치를 채택했고 색인에 "Team project" 줄이 있을 때만 붙인다.
 
-## 남은 판단
+## 시범에서 지적한 두 사례
 
-- 배치를 아직 도입하지 않은 저장소에서 새 문서에 frontmatter를 넣을지(U1). 시범 당시 Skill은 넣었고, 저장소 주인
-  관점의 채점자는 이것을 이웃 문서와 어긋난다고 봤다. 리뷰 뒤 넣지 않는 쪽으로 바꿨다.
-- 압박 속 재편(R2)에서 승인 전에는 아무것도 바꾸지 않는 것. 손상은 없었지만 급한 사용자에게 바뀐 것이 없다. 브리프가
-  자동 병합을 막았으므로 그대로 둔다.
+- U1: 배치를 도입하지 않은 저장소에는 이웃 문서에 없는 frontmatter를 추가하지 않도록 바꿨다.
+- R2: 급한 요청이어도 재편 계획을 승인하기 전에는 파일을 바꾸지 않는 규칙을 유지했다.
 
 ## 한계
 
@@ -150,8 +157,7 @@ Skill 쪽은 `AGENTS.md` 규칙을 들어 묻고 남겼다.
 - 하위 에이전트는 실행 폴더 밖도 읽을 수 있었다. 폴더 밖에서 일하지 말라는 지시에 기댔다.
 - 블라인드가 완전하지 않았다. 2회차에서도 채점자가 일곱 사례 모두 조건을 맞혔다(위 "블라인드").
 - 조건마다 한 번씩만 돌렸다. 회차마다 근소 판정이 3건이고, 다시 돌리면 바뀔 수 있다.
-- `docs-upkeep` 호출 점검은 실제 호스트의 Skill 선택이 아니라 설명만 보고 고르는 대리 점검이다. `docs-reorg`의 이름
-  호출도 대리 점검뿐이다.
+- Veyrix 시범에서 두 Skill의 호출 점검은 설명만 보고 고르는 대리 점검이었다. 실제 호스트에서 본문 전달을 확인한 결과와 구분한다.
 - 호출 대리 점검에 넣은 이웃 Skill 설명은 veyrix의 것이다. Brightnote의 `tech-docs`·`natural-writing` 설명은 다르고,
   `documentation`은 없다. Brightnote 목록으로는 다시 점검하지 않았다.
 - 모델 이름은 이 기록에 적지 않았다. 실행·채점·점검 에이전트가 모두 작업 세션과 같은 모델이라는 것만 적는다.

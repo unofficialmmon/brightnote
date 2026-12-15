@@ -4,6 +4,8 @@
 
 **원본 그대로인 자료는 따로 구분한다.** [기술 Skill 66개](library/README.md)는 Veyrix의 고정 커밋에서 선택한 디렉터리다. 원본·라이선스·부속 파일을 유지했다. 각각의 경로·리비전·제약은 [기술 자료 목록](library/catalog.json)에 있다. [CLI 비교 출처와 선택 기준](docs/cli.md)도 별도로 기록했다.
 
+**[문서 관리 Skill 2개](docs-skills/README.md)는 별도로 관리한다.** Veyrix용으로 작성한 두 Skill을 Brightnote에 옮긴 뒤 [PR #1](https://github.com/unofficialmmon/brightnote/pull/1)에서 기록 권한, 재편 승인 절차와 문서 검사기를 수정했다. 두 Skill은 MIT 라이선스다. 참고한 자료의 리비전·라이선스와 채택한 판단 기준은 [docs-upkeep의 NOTICE](docs-skills/docs-upkeep/NOTICE)와 [docs-reorg의 NOTICE](docs-skills/docs-reorg/NOTICE)에 있다. 기존 프로젝트에 일률적인 문서 구조나 frontmatter를 요구하지 않는다.
+
 ## OpenAI · 프로젝트 지식과 회귀 검사
 
 - [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/): “give Codex a map, not a 1,000-page instruction manual.” [빠른 시작](README.md#다른-프로젝트에서-pi로-시작하기)에서는 새 문서 구조를 요구하지 않고 기존 지침·README·테스트에서 결정 근거와 안전한 실행법, 결과 확인 방법을 찾는다.

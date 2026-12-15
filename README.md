@@ -14,7 +14,7 @@
 
 ## 여러 프로젝트에서 쓰려면
 
-[개인 원칙](instructions/global.md)과 [호스트별 준비 방법](docs/instructions.md)은 한 번 준비한 뒤 프로젝트에서 `codex`, `claude`, `pi`만 실행하는 방식이다. **아직 실제 홈에는 적용하지 않았다.** `./brightnote bundle --namespaced`는 기존 이름과 구분할 기본 역할 11개를 미리 보여 준다. 설치나 설정 변경은 하지 않는다.
+[호스트별 준비 방법](docs/instructions.md)에 따라 [개인 원칙](instructions/global.md)과 기본 역할 11개를 한 번 연결한다. 그다음부터는 프로젝트에서 `codex`, `claude`, `pi` 중 하나만 실행하면 된다. `./brightnote bundle --namespaced`는 기본 역할에 `brightnote-`를 붙인 묶음을 미리 보여 준다. 설치나 설정 변경은 하지 않는다.
 
 “이 프로젝트에 맞는 AGENTS.md 만들어 줘”와 “기존 개발 지침이 지금 프로젝트와 맞는지 검토해 줘”는 [tech-docs](skills/tech-docs/SKILL.md)에서 다룬다. 검토만 요청하면 파일을 바꾸지 않는다. [실제 로딩](evals/instructions.md)과 [전환 전 점검 결과](evals/continuity.md)를 확인하고 전환한다.
 
@@ -55,6 +55,13 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 - 리뷰는 변경에 따라 [모듈과 소비자](skills/architecture/SKILL.md), [신뢰 경계](skills/security-review/SKILL.md), [수정 전후의 회귀 증거](skills/regression-proof/SKILL.md)를 추가로 본다.
 - 정식 합의가 필요할 때만 [intake](skills/intake/SKILL.md)를 쓴다. 승인된 브리프의 구현·독립 검토·인수 근거가 필요할 때만 [workflow](skills/workflow/SKILL.md)를 쓴다. 워커 실행과 결과 회수는 승인된 경우에만 Orca에 맡긴다.
 
+## 프로젝트 문서 관리하기
+
+Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서의 관계를 확인하거나 정리할 때는 [문서 관리 Skill 2개](docs-skills/README.md) 중 필요한 것을 별도로 불러온다. 두 Skill은 기본 역할 11개와 CLI 묶음, Pi 단축 명령에 포함되지 않는다.
+
+- “CLI 옵션을 바꿨어. 예전 사용법이 남은 문서를 찾아서 맞춰 줘.” → [docs-upkeep](docs-skills/docs-upkeep/SKILL.md)는 기존 문서 형식을 따르면서 코드와 설명, 색인과 링크를 함께 확인한다.
+- “배포 문서가 여러 곳에 흩어져 있어. 옮기기 전에 목록과 정리안만 보여 줘.” → [docs-reorg](docs-skills/docs-reorg/SKILL.md)를 **이름으로 직접 호출**한다. 조사와 계획은 읽기 전용이며, 이동·통합·삭제는 별도 승인이 필요하다.
+
 ## 프로젝트에 맞는 기술 자료 찾기
 
 기본 역할 11개와 [기술 Skill 66개](library/README.md)를 나눠 뒀다. 사용자는 평소처럼 하려는 일을 설명하면 된다. 어떤 기술 자료를 함께 제공할지 고를 때만 CLI를 쓴다. **Python 3.11 이상**이면 패키지 설치나 로그인 없이 실행할 수 있다.
@@ -76,9 +83,7 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 
 ## 확인한 범위
 
-설치기·동기화·전역 활성화는 포함하지 않는다. 이 저장소에서 Skill을 참조할 때는 각 폴더와 공통 파일 `skills/project-decisions.md`의 상대 위치를 유지한다.
-
-프로젝트 문서의 위치와 색인을 관리하는 [문서 관리 Skill 2개](docs-skills/README.md)는 검토 중이라 기본 역할·CLI·Pi에 넣지 않았다.
+설치기·동기화·전역 활성화는 포함하지 않는다. 기본 역할을 참조할 때는 각 폴더와 공통 파일 `skills/project-decisions.md`의 상대 위치를 유지한다. 문서 관리 Skill은 각각 부속 파일을 포함한 폴더 단위로 쓴다.
 
 가상 주문 사례에서 Codex의 Sol과 Pi의 Astra는 이전 대화 없이도 결정 문서에서 표를 유지한 이유를 찾아 설계와 QA에 반영했다. 두 호스트 모두 요청에 맞는 Skill과 공통 규칙을 먼저 읽으라는 지침을 함께 받았다. **파일만 제공했을 때는 이유를 놓친 경우도 있었다.**
 
@@ -86,4 +91,4 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 
 [Pi 새 세션 시험](evals/results.md#새-세션에서-실제-모델로-확인한-주문-비교)에서는 자연어 요청과 `/qa` 모두 `user-qa`를 사용했다. 두 세션 모두 첫 세션이 기록한 이유를 찾아 실제 Chrome에서 보류 주문을 가려냈다. **화면을 직접 확인하려면 Pi에서 사용할 수 있는 브라우저 도구가 별도로 필요하다.**
 
-로컬 검사는 `python3 -B -m unittest discover -s tests -v`로 실행한다. Pi가 있으면 [Pi 연결 검사](tests/test_pi.py)도 실행한다. 로컬 검사는 모델 요청 전에 멈춘다.
+`python3 -B -m unittest discover -s tests -v`로 [CLI 테스트](tests/test_cli.py)와 [문서 관리 테스트](tests/test_docs_skills.py)를 실행한다. Pi가 있으면 [Pi 연결 검사](tests/test_pi.py)도 모델 요청 직전까지 실행한다.
