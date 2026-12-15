@@ -1,0 +1,5 @@
+interface:
+  display_name: "Docs reorg"
+  short_description: "Survey, plan and apply an approved reorganization of repository docs"
+policy:
+  allow_implicit_invocation: false

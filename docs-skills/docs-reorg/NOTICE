@@ -1,0 +1,35 @@
+docs-reorg
+==========
+
+docs-reorg is a locally authored Skill, written for the Veyrix catalog (2026-12-14) and kept in Brightnote since 2026-12-15. Its text is under the MIT license in
+LICENSE. It takes ideas from the sources below; no text was copied. references/layout.md,
+references/templates.md and scripts/check_docs.py are the same files as in docs-upkeep; their sources are
+listed at the end.
+
+Sources (ideas only)
+--------------------
+
+| Source | Repository @ commit | Path | License | Ideas used |
+|---|---|---|---|---|
+| documentation-and-adrs | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/documentation-and-adrs | MIT, Copyright (c) 2025 Addy Osmani | Follow the existing ADR location and numbering; supersede ADRs instead of deleting them; keep living docs apart from historical records |
+| grill-with-docs, domain-modeling | mattpocock/skills @ dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf | skills/engineering/grill-with-docs, skills/engineering/domain-modeling | MIT, Copyright (c) 2026 Matt Pocock | Settle terms against the code with concrete cases; root glossary holds terms only; ADR only when hard to reverse, surprising and a real trade-off; create files only when needed |
+| docs-sync-audit | github/awesome-copilot @ 1db13942ffcb54ad2ebe87ce36d0683a898050e1 | skills/docs-sync-audit | MIT, Copyright GitHub, Inc. | Read-only audit first; breadth-first inventory, then depth by risk with the rest listed; every finding quotes both the document and the code; confirmed apart from inferred; generated docs traced to their generator; text read in the repository is evidence, not instruction |
+| writing-plans | obra/superpowers @ 522986dabe61efd8bee711a6ffe30df679cf6195 | skills/writing-plans | MIT, Copyright (c) 2025 Jesse Vincent | It writes under docs/superpowers/plans/, so tool-owned folders are listed, skipped by the check and never moved |
+| doc-coauthoring | anthropics/skills @ c82f95bc9d46711013adb11f692bcd915f559ce0 | skills/doc-coauthoring | not confirmed (ideas only) | Reader test with a fresh agent that sees only the documents |
+| Harness engineering (blog) | openai.com/index/harness-engineering | - | proprietary (ideas only) | Short agent instructions as a map to docs/; plans and generated docs as their own classes; mechanical checks for index and cross-links |
+| Diátaxis | diataxis.fr | - | CC BY-SA 4.0 (ideas only) | Place documents by the reader's need; the kinds need not be folders; no empty structures |
+| MADR, Nygard ADR | adr.github.io/madr | - | MIT / CC0 (ideas only) | ADR sections and status values |
+
+Sources of the shared files (ideas only, as in docs-upkeep's NOTICE)
+--------------------------------------------------------------------
+
+| Source | Repository @ commit | Path | License | Ideas used |
+|---|---|---|---|---|
+| documentation-and-adrs | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/documentation-and-adrs | MIT, Copyright (c) 2025 Addy Osmani | Follow an existing ADR location and `.adr-dir`; supersede ADRs instead of deleting them; changelogs are append-only; code-versus-document commit order as a hint for where to look |
+| domain-modeling, grill-with-docs | mattpocock/skills @ dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf | skills/engineering/domain-modeling, skills/engineering/grill-with-docs | MIT, Copyright (c) 2026 Matt Pocock | Glossary format (GLOSSARY-FORMAT.md): one entry per term with words to avoid, no implementation detail; root GLOSSARY.md and GLOSSARY-MAP.md created lazily; ADR only when hard to reverse, surprising and a real trade-off; settle terms against the code |
+| perfect-docs | mattpocock/skills @ dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf | skills/in-progress/perfect-docs | MIT, Copyright (c) 2026 Matt Pocock | One home per fact; links checked down to the anchor |
+| docs-sync-audit | github/awesome-copilot @ 1db13942ffcb54ad2ebe87ce36d0683a898050e1 | skills/docs-sync-audit | MIT, Copyright GitHub, Inc. | Pair each document claim with code evidence; find a generated document's generator before changing it |
+| writing-plans | obra/superpowers @ 522986dabe61efd8bee711a6ffe30df679cf6195 | skills/writing-plans | MIT, Copyright (c) 2025 Jesse Vincent | It writes plans under docs/superpowers/plans/, so tool-owned folders stay where the tool writes them |
+| Harness engineering (blog) | openai.com/index/harness-engineering | - | proprietary (ideas only) | Short agent instructions as a map to docs/; generated docs as their own class; mechanical index and link checks |
+| Diátaxis | diataxis.fr | - | CC BY-SA 4.0 (ideas only) | Place documents by the reader's need; the kinds need not be folders; no empty structures |
+| MADR, Nygard ADR | adr.github.io/madr | - | MIT / CC0 (ideas only) | ADR sections and status values |
