@@ -78,6 +78,8 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 
 설치기·동기화·전역 활성화는 포함하지 않는다. 이 저장소에서 Skill을 참조할 때는 각 폴더와 공통 파일 `skills/project-decisions.md`의 상대 위치를 유지한다.
 
+프로젝트 문서의 위치와 색인을 관리하는 [문서 관리 Skill 2개](docs-skills/README.md)는 검토 중이라 기본 역할·CLI·Pi에 넣지 않았다.
+
 가상 주문 사례에서 Codex의 Sol과 Pi의 Astra는 이전 대화 없이도 결정 문서에서 표를 유지한 이유를 찾아 설계와 QA에 반영했다. 두 호스트 모두 요청에 맞는 Skill과 공통 규칙을 먼저 읽으라는 지침을 함께 받았다. **파일만 제공했을 때는 이유를 놓친 경우도 있었다.**
 
 [주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [26개 경계 사례와 결과](evals/results.md)

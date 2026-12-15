@@ -1,0 +1,3 @@
+interface:
+  display_name: "Docs upkeep"
+  short_description: "Place, index and sync repository documents with the code"
