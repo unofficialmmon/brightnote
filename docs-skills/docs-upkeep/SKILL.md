@@ -1,6 +1,6 @@
 ---
 name: docs-upkeep
-description: 'Keeps a repository''s own documents placed, indexed and in step with the code: decides where a new document goes or which existing one it belongs in, writes ADRs only for decisions that deserve them, keeps the glossary, updates docs/README.md, frontmatter and links in the same change, and finds the documents a code change makes wrong. Use when adding or moving a document under docs/, recording a decision or a term, or changing behavior that a current document describes, and for requests such as "이 문서 어디에 둬?", "ADR 써 줘", "결정 기록 남겨 줘", "용어 정리해 줘", "문서 최신화해 줘", "문서 색인 갱신", "코드 바꿨는데 문서도 맞춰 줘", "where should this doc go", "update the docs index". What a single document says and in what order belongs to tech-docs; sentence wording to natural-writing; API contract content to api-contract; module boundaries to architecture; reorganizing a whole docs folder to docs-reorg, which the user starts by name.'
+description: 'Keeps a repository''s own documents placed, indexed and in step with the code: decides where a new document goes or which existing one it belongs in, writes ADRs only for decisions that deserve them, keeps the glossary, updates the index, links and, where the project adopted the layout, frontmatter in the same change, answers placement questions without editing, and finds the documents a code change makes wrong. Use when adding or moving a document under docs/, recording a decision or a term, or changing behavior that a current document describes, and for requests such as "이 문서 어디에 둬?", "ADR 써 줘", "결정 기록 남겨 줘", "용어 정리해 줘", "문서 최신화해 줘", "문서 색인 갱신", "코드 바꿨는데 문서도 맞춰 줘", "where should this doc go", "update the docs index". What a single document says and in what order belongs to tech-docs; sentence wording to natural-writing; API contract content to api-contract; module boundaries to architecture; reorganizing a whole docs folder to docs-reorg, which the user starts by name.'
 ---
 
 # docs-upkeep
@@ -11,13 +11,22 @@ the code changes. A document set is healthy when a reader who knows nothing abou
 
 - Follow the project's own layout first: the "How this folder is organized" section of its docs index, then
   the folders and names it already uses. [The default layout](references/layout.md) applies only where the
-  project has none, and only to the documents you are writing now.
+  project has adopted it (that section exists). In a project that has not, a new document copies its
+  neighbours: no frontmatter, status or `docs/README.md` that they lack. Suggest the layout; adopting it is
+  `docs-reorg`'s job.
+- **A question, an audit or a draft changes no file.** "이 문서 어디에 둘까?", "회원과 고객을 어떻게 구분할까?",
+  a review or a draft gets an answer or a proposal. Change files only when the user asked for the change. A
+  decision or a term is written down only when the user settled it in their own words (your proposal and
+  their question are not that) and the project's instructions allow writing it there or the user named the
+  file. If the user limited the work to certain files, the index lines, changelog entries and generator
+  changes outside them are proposed in the report, not made.
 - Write only the documents the task needs, plus the index lines, links and frontmatter those changes require.
   Never edit `AGENTS.md`, `CLAUDE.md`, generated output, tool-owned folders, preserved originals or released
-  changelog entries. A link that your move or rename would break in one of them, other than generated output,
-  is a **user line**: leave it, and give the user the line and its new path in the report. Search those files
-  yourself; the check does not read all of them. A link in generated output is fixed in its generator, then
-  regenerated; if the generator is out of reach, report the generator and the link as a user line.
+  changelog entries. Before you move or rename a document or heading, search those files for the old path
+  yourself; the check does not read all of them. If one of them names it, do not move it: report the line and
+  the new path, and move only after the user has seen that line and approves the move anyway. That line is a
+  **user line** in the report. A link in generated output is fixed in its generator, then regenerated; if the
+  generator is out of reach, the move waits the same way.
 - Write reports to the user in Korean unless they use another language. Documents keep the language the
   project's documents of the same kind use.
 
@@ -45,16 +54,18 @@ the code changes. A document set is healthy when a reader who knows nothing abou
    understands why → `architecture/`; looks up a fact → `reference/`; follows steps → `guides/`, or
    `runbooks/` for operations; why a decision was made → `adr/`; not yet decided or done → `plans/`; record
    fixed at a date → `reports/`. Create a folder only for a real document.
-4. **Decisions.** Offer an ADR only when the decision is hard to reverse, would surprise a future reader
+4. **Decisions.** Write any record only under the rule above. Offer an ADR only when the decision is hard to reverse, would surprise a future reader
    without context, and came from a real trade-off. Otherwise record it in the document it affects. Never
    rewrite or delete an ADR: a changed decision gets a new ADR with `supersedes`, and the old one becomes
    `superseded` with `superseded_by`. Use the project's ADR template, or [templates](references/templates.md).
-5. **Terms.** When the work settles what a term means or which name to use, add it to `GLOSSARY.md` in the
-   format in [templates](references/templates.md#glossary-glossarymd), creating the file for the first term.
+5. **Terms.** When the user settles what a term means or which name to use, propose the entry for
+   `GLOSSARY.md` in the format in [templates](references/templates.md#glossary-glossarymd), and write it, creating
+   the file for the first term, only under the rule above.
    If the code and the user's description disagree on a term or a behavior, say so and ask which is right
    before writing either down.
-6. **Change everything around the document in the same change:** frontmatter (`status`; `owner` and `updated`
-   in a team project), the line in the index, links and anchors to and from moved or renamed files and
+6. **Change everything around the document in the same change,** within the files the user allowed:
+   frontmatter if the layout is adopted (`status`; `owner` and `updated` in a team project), the line in the
+   index, links and anchors to and from moved or renamed files and
    headings (except user lines), and `supersedes`/`superseded_by` on both sides. A changelog gets a new
    entry; released entries stay as they are.
 7. **Code changes.** When the task changes behavior, a contract, a command or a configuration key, find the
@@ -67,7 +78,8 @@ the code changes. A document set is healthy when a reader who knows nothing abou
 8. **Check.** Run `python3 scripts/check_docs.py <repo-root>` from this Skill's folder when Python 3 is
    available (read-only), adding `--team` for a team project, `--skip <folder>` for each tool-owned folder,
    given relative to `docs/` (`--skip superpowers` for `docs/superpowers/`), and `--index index.md` for a docs
-   site. Compare with the run from step 1: fix the lines that are new, except user lines, and leave the old
+   site. It checks links only until the project adopts the layout; do not add `--layout` to make it stricter
+   than the project. Compare with the run from step 1: fix the lines that are new, except user lines, and leave the old
    ones. In the report, old lines get one short sentence at most, and none in a small edit; new lines the
    user told you to skip get one sentence. Then read the index as a newcomer: is the changed document two
    links away?
@@ -87,8 +99,12 @@ the code changes. A document set is healthy when a reader who knows nothing abou
 
 ## Red flags
 
+- A file changed for a question, an audit or a draft, or a decision written that the user did not settle.
+- Frontmatter or a docs index added in a project that has not adopted the layout.
+- A document moved while a file this Skill never edits still names its old path, without the user's approval
+  of that line.
 - A new document whose subject already has a document.
-- A moved or renamed file or heading with links still pointing at the old one, other than a reported user
+- A moved or renamed file or heading with links still pointing at the old one, other than an approved user
   line.
 - A `superseded` document with no successor link, or a successor with no index line.
 - A document claim about the code that you did not check against the code.
@@ -97,10 +113,12 @@ the code changes. A document set is healthy when a reader who knows nothing abou
 
 ## Verification
 
-- [ ] The project's layout was followed; the default was used only where it had none.
+- [ ] A question, audit or draft request changed no file; decisions and terms were written only once the user
+  settled them and writing there was allowed.
+- [ ] The project's layout was followed; the default was used only where the project adopted it.
 - [ ] No second document on an existing subject was created.
-- [ ] Frontmatter, index line and every affected link and anchor changed in the same change; user lines are
-  in the report.
+- [ ] Index line and every affected link and anchor changed in the same change, within the allowed files;
+  no move broke a line in a protected file without the user's approval of that line.
 - [ ] ADRs were written only for decisions meeting all three conditions; none was rewritten or deleted.
 - [ ] Documents affected by the code change were updated or listed for the user, each with its code line.
 - [ ] `check_docs.py` ran (`ACTUAL_PASS`/`ACTUAL_FAIL`) or is reported `NOT_RUN` with the reason; the report

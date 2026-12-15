@@ -81,7 +81,7 @@ class CheckDocsTests(unittest.TestCase):
 
     def test_missing_index(self):
         (self.root / 'docs/README.md').unlink()
-        self.assert_error('docs/README.md: missing entry point', '--skip', 'superpowers')
+        self.assert_error('docs/README.md: missing entry point', '--layout', '--skip', 'superpowers')
 
     def test_broken_link_and_missing_anchor(self):
         self.write('docs/reference/errors.md',
@@ -203,7 +203,7 @@ class CheckDocsTests(unittest.TestCase):
         (self.root / 'README.md').unlink()
         for rel, text in site.items():
             self.write(rel, text)
-        result = run(self.root, '--index', 'index.md')
+        result = run(self.root, '--index', 'index.md', '--layout')
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn('checked 3 documents: 0 errors', result.stdout)
 
@@ -276,6 +276,148 @@ class CheckDocsTests(unittest.TestCase):
         after = sorted((p.relative_to(self.root).as_posix(), p.stat().st_mtime_ns)
                        for p in self.root.rglob('*'))
         self.assertEqual(before, after)
+
+
+class ReviewCounterexampleTests(unittest.TestCase):
+    """Counterexamples from the PR review: scope, adoption, clickable links and ADR pairs."""
+
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.root = Path(self.tempdir.name) / 'repo'
+        self.outside = Path(self.tempdir.name) / 'outside'
+        self.outside.mkdir()
+        for rel, text in GOOD.items():
+            self.write(rel, text)
+
+    def tearDown(self):
+        self.tempdir.cleanup()
+
+    def write(self, rel: str, text: str, base: Path | None = None) -> Path:
+        path = (base or self.root) / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding='utf-8')
+        return path
+
+    def check(self, *extra: str) -> subprocess.CompletedProcess:
+        return run(self.root, '--skip', 'superpowers', *extra)
+
+    def test_outside_file_link_is_reported_and_not_read(self):
+        secret = self.write('secret.md', '# Secret\n\n[gone](nowhere.md)\n', self.outside)
+        try:
+            (self.root / 'docs/reference/linked.md').symlink_to(secret)
+        except OSError:
+            self.skipTest('symlinks are not available')
+        first = self.check()
+        secret.write_text('no heading, no frontmatter\n', encoding='utf-8')
+        second = self.check()
+        self.assertEqual(first.stdout, second.stdout)
+        self.assertEqual(first.returncode, 0, first.stdout)
+        self.assertIn('docs/reference/linked.md: resolves outside the repository; not checked', first.stdout)
+        self.assertNotIn('nowhere.md', first.stdout)
+
+    def test_outside_folder_link_is_not_walked(self):
+        self.write('notes.md', '# Notes\n', self.outside / 'more')
+        try:
+            (self.root / 'docs/reference/more').symlink_to(self.outside / 'more', target_is_directory=True)
+        except OSError:
+            self.skipTest('symlinks are not available')
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('docs/reference/more: resolves outside the repository; not checked', result.stdout)
+
+    def test_relative_link_outside_does_not_change_the_result(self):
+        self.write('docs/guides/local-setup.md', (
+            '---\nstatus: draft\n---\n\n# Local setup\n\nSee [rules](../../../outside/rules.md#limits).\n'))
+        missing = self.check()
+        self.write('rules.md', '# Rules\n\n## Limits\n', self.outside)
+        present = self.check()
+        self.assertEqual(missing.stdout, present.stdout)
+        self.assertEqual(missing.returncode, 0, missing.stdout)
+        self.assertIn('link ../../../outside/rules.md#limits resolves outside the repository', missing.stdout)
+
+    def test_glossary_link_inside_the_repository_is_still_checked(self):
+        self.write('GLOSSARY.md', '# Demo\n\n## Terms\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('link ../GLOSSARY.md#language names no heading in GLOSSARY.md', result.stdout)
+
+    def test_docs_and_skip_outside_are_refused(self):
+        result = run(self.root, '--docs', '../outside')
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('--docs ../outside: resolves outside the repository', result.stdout)
+        result = self.check('--skip', '../../outside')
+        self.assertIn('--skip ../../outside: no such folder under docs/', result.stdout)
+
+    def test_project_without_the_layout_gets_links_only(self):
+        shutil.rmtree(self.root / 'docs')
+        self.write('README.md', '# Demo\n\nSee [CLI](docs/cli.md).\n')
+        self.write('docs/cli.md', '# CLI\n\nSee [setup](setup.md).\n')
+        self.write('docs/setup.md', '# Setup\n\nPlain Markdown like its neighbour.\n')
+        result = run(self.root)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn('frontmatter', result.stdout)
+        self.assertNotIn('missing entry point', result.stdout)
+        self.assertIn('layout rules not checked', result.stdout)
+        self.write('docs/setup.md', '# Setup\n\nSee [gone](gone.md).\n')
+        result = run(self.root)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('docs/setup.md: broken link gone.md', result.stdout)
+
+    def test_adopted_layout_still_requires_fields(self):
+        self.write('docs/reference/errors.md', '---\nowner: me\n---\n\n# Errors\n\n## Retry codes\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("docs/reference/errors.md: frontmatter is missing 'status'", result.stdout)
+
+    def test_unused_reference_definition_is_not_a_path(self):
+        self.write('docs/README.md', (
+            '# Guide\n\n## How this folder is organized\n\nDefault layout.\n\n[install]: guides/local-setup.md\n'))
+        for rel in ('docs/reference/errors.md', 'docs/adr/0001-use-tokens.md', 'docs/adr/0002-rotate-tokens.md',
+                    'docs/reports/2026-12-01-audit.md', 'GLOSSARY.md'):
+            (self.root / rel).unlink()
+        self.write('docs/guides/local-setup.md', '---\nstatus: draft\n---\n\n# Local setup\n')
+        result = self.check()
+        self.assertIn('docs/guides/local-setup.md: not reachable from docs/README.md', result.stdout)
+        self.write('docs/README.md', (
+            '# Guide\n\n## How this folder is organized\n\nDefault layout.\n\n[설치][install]\n\n'
+            '[install]: guides/local-setup.md\n'))
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for use in ('[install][]', '[install]', '[Install]'):
+            with self.subTest(use=use):
+                self.write('docs/README.md', (
+                    f'# Guide\n\n## How this folder is organized\n\nDefault layout.\n\n{use}\n\n'
+                    '[install]: guides/local-setup.md\n'))
+                self.assertEqual(self.check().returncode, 0)
+
+    def test_bad_reference_definition_is_still_broken(self):
+        with (self.root / 'docs/README.md').open('a', encoding='utf-8') as handle:
+            handle.write('\n[unused]: guides/missing.md\n')
+        result = self.check()
+        self.assertIn('docs/README.md: broken link guides/missing.md', result.stdout)
+
+    def test_adr_supersede_pairs(self):
+        old = 'docs/adr/0001-use-tokens.md'
+        cases = {
+            'names this ADR itself': '---\nstatus: superseded\nsuperseded_by: 0001-use-tokens.md\n---\n\n# 0001\n',
+            'is not an ADR in docs/adr/': '---\nstatus: superseded\nsuperseded_by: ../README.md\n---\n\n# 0001\n',
+        }
+        for message, text in cases.items():
+            with self.subTest(message=message):
+                self.write(old, text)
+                result = self.check()
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f'{old}: superseded_by', result.stdout)
+                self.assertIn(message, result.stdout)
+        self.write(old, '---\nstatus: superseded\nsuperseded_by: 0002-rotate-tokens.md\n---\n\n# 0001\n')
+        self.write('docs/adr/0002-rotate-tokens.md', '---\nstatus: accepted\n---\n\n# 0002. Rotate tokens\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('docs/adr/0002-rotate-tokens.md does not name this ADR in supersedes', result.stdout)
+
+    def test_good_adr_pair_passes(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
 
 
 if __name__ == '__main__':

@@ -8,9 +8,11 @@
 | [docs-reorg](docs-reorg/SKILL.md) | 문서 전체를 조사 → 파일별 배치 계획 → 승인된 행만 적용 → 새 에이전트 읽기 시험 순서로 재편한다. | 사용자가 이름을 불러야만 시작한다 |
 
 - 한 문서의 내용과 순서는 [tech-docs](../skills/tech-docs/SKILL.md), 문장 표현은 [natural-writing](../skills/natural-writing/SKILL.md)이 맡는다.
-- 프로젝트가 정한 배치를 먼저 따른다. [기본 배치](docs-upkeep/references/layout.md)는 배치가 없는 프로젝트에서, 지금 쓰는 문서에만 적용한다.
-- 두 Skill 모두 대상 프로젝트의 `AGENTS.md`, `CLAUDE.md`, 생성물, 도구 소유 폴더, 보존 원본, 발행된 변경 기록을 고치지 않는다. 옮긴 문서 때문에 그 파일들의 링크가 깨지면 사용자에게 줄과 새 경로를 알린다.
-- `scripts/check_docs.py`는 표준 라이브러리만 쓰고 파일을 쓰지 않는다. `python3 -I docs-skills/docs-upkeep/scripts/check_docs.py <프로젝트>`로 배치 위반을 검사한다.
+- 프로젝트가 정한 배치를 먼저 따른다. [기본 배치](docs-upkeep/references/layout.md)는 프로젝트가 채택했을 때(색인에 "How this folder is organized" 절이 있을 때)만 적용한다. 채택하지 않은 프로젝트에서는 새 문서도 이웃 문서의 형식을 따른다.
+- 질문·감사·초안 요청은 파일을 바꾸지 않는다. 결정과 용어는 사용자가 확정하고 기록 위치가 허용됐을 때만 쓴다.
+- 두 Skill 모두 대상 프로젝트의 `AGENTS.md`, `CLAUDE.md`, 생성물, 도구 소유 폴더, 보존 원본, 발행된 변경 기록을 고치지 않는다. 그 파일들이 옛 경로를 가리키면 이동을 보류하고, 사용자가 그 줄을 보고 예외로 승인할 때만 옮긴다.
+- `docs-reorg`는 서로 기대는 행을 한 묶음으로 계획하고, 묶음 전체가 승인됐을 때만 적용한다.
+- `scripts/check_docs.py`는 표준 라이브러리만 쓰고 파일을 쓰지 않으며, 검사 대상 저장소 밖은 읽지 않는다. `python3 -I docs-skills/docs-upkeep/scripts/check_docs.py <프로젝트>`는 링크를 늘 검사하고, 배치 규칙은 채택한 프로젝트나 `--layout`에서만 검사한다.
 - `references/layout.md`, `references/templates.md`, `scripts/check_docs.py`, `LICENSE`는 두 Skill에서 같아야 한다. [테스트](../tests/test_docs_skills.py)가 확인한다.
 
 시범 결과와 한계는 [시범 기록](../evals/docs-skills.md)에 있다. Skill을 준 쪽이 7사례 중 5승 1패 1무였고, 규칙 위반은 Skill을 주지 않은 쪽에서만 나왔다. 블라인드가 완전하지 않았고, `docs-reorg`의 이름 호출은 실제 호스트에서 확인하지 못했다.

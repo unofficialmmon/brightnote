@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Read-only check of a repository's docs/ folder against the repository docs layout.
 
-Usage: python3 check_docs.py [REPO_ROOT] [--docs docs] [--index README.md] [--team] [--skip DIR ...]
+Usage: python3 check_docs.py [REPO_ROOT] [--docs docs] [--index README.md] [--layout] [--team] [--skip DIR ...]
 
---team requires owner and updated in every document's frontmatter. --skip names a tool-owned folder under
-docs/ (repeatable); it is not checked, but links into it still count. An `.adr-dir` file at the root names
-the ADR folder. Prints ERROR and WARN lines and exits 1 when there is an ERROR. It never writes or moves
-files. Uses only the Python standard library.
+Links and anchors are always checked. The layout rules (index, frontmatter, statuses, names, reachability,
+ADR pairs) apply only where the project adopted the layout: its docs index has a "How this folder is
+organized" section, or --layout or --team is given. --team requires owner and updated in every document's
+frontmatter. --skip names a tool-owned folder under docs/ (repeatable); it is not checked, but links into it
+still count. An `.adr-dir` file at the root names the ADR folder. Nothing outside REPO_ROOT is read: files,
+folders and links that resolve outside it are reported and not checked. Prints ERROR and WARN lines and exits
+1 when there is an ERROR. It never writes or moves files. Uses only the Python standard library.
 """
 from __future__ import annotations
 
 import argparse
 import collections
+import os
 import re
 import sys
 from collections import deque
@@ -31,7 +35,8 @@ STATUSES = {
 ANY_STATUS = set().union(*STATUSES.values())
 ROOT_FILES = ("README.md", "AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "GLOSSARY-MAP.md")
 LINK = re.compile(r"\[[^\]]*\]\((?:<([^>\n]+)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)")
-REF_DEF = re.compile(r"^ {0,3}\[(?!\^)[^\]]+\]:[ \t]*(?:<([^>\n]+)>|(\S+))", re.M)
+REF_DEF = re.compile(r"^ {0,3}\[(?!\^)([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+)).*$", re.M)
+REF_USE = re.compile(r"(?<![\]\\])\[([^\]]+)\](?:\[([^\]]*)\])?(?![(:\[])")
 HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$")
 HTML_ID = re.compile(r"<[a-z][^>]*\s(?:id|name)=\"([^\"]+)\"", re.I)
 FENCE = re.compile(r"^(```|~~~)")
@@ -124,8 +129,8 @@ def anchors(text: str) -> set[str]:
     return found
 
 
-def organized_section(text: str) -> str:
-    """The body of the index's "How this folder is organized" section, subsections included."""
+def organized_section(text: str) -> str | None:
+    """The body of the index's "How this folder is organized" section, subsections included; None without one."""
     lines = prose(text)
     out: list[str] | None = None
     level = 0
@@ -137,7 +142,7 @@ def organized_section(text: str) -> str:
             out, level = [], n
         elif out is not None and not SETEXT.match(line):
             out.append(line)
-    return "\n".join(out or [])
+    return None if out is None else "\n".join(out)
 
 
 def name_styles(name: str) -> set[str]:
@@ -145,12 +150,21 @@ def name_styles(name: str) -> set[str]:
     return {style for style, pattern in NAME_STYLES.items() if pattern.match(name)}
 
 
+def label(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
+def inside(p: Path, folder: Path) -> bool:
+    return p == folder or folder in p.parents
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("root", nargs="?", default=".")
     parser.add_argument("--docs", default="docs")
     parser.add_argument("--index", default="README.md", help="index file inside docs/ (a docs site may use index.md)")
-    parser.add_argument("--team", action="store_true", help="require owner and updated")
+    parser.add_argument("--layout", action="store_true", help="check the layout rules even without the index section")
+    parser.add_argument("--team", action="store_true", help="require owner and updated (implies --layout)")
     parser.add_argument("--skip", action="append", default=[], help="tool-owned folder under docs/, repeatable")
     args = parser.parse_args()
 
@@ -166,18 +180,27 @@ def main() -> int:
         except ValueError:
             return str(p)
 
+    def outside(p: Path) -> bool:
+        if inside(p.resolve(), root):
+            return False
+        warns.add(f"{rel(p)}: resolves outside the repository; not checked")
+        return True
+
+    if not inside(docs, root):
+        print(f"ERROR --docs {args.docs}: resolves outside the repository; nothing checked")
+        return 1
     if not docs.is_dir():
         print(f"WARN {args.docs}/: no docs folder; nothing to check")
         return 0
     skipped = [(docs / s).resolve() for s in args.skip]
     for s, path in zip(args.skip, skipped):
-        if not path.is_dir():
+        if not path.is_dir() or not inside(path, docs):
             errors.add(f"--skip {s}: no such folder under {args.docs}/")
     adr_dir = docs / "adr"
     if not adr_dir.is_dir() and (docs / "decisions").is_dir():
         adr_dir = docs / "decisions"
     adr_file = root / ".adr-dir"
-    if adr_file.is_file():
+    if adr_file.is_file() and not outside(adr_file):
         named = adr_file.read_text(encoding="utf-8-sig").strip()
         candidate = (root / named).resolve()
         if named and candidate != docs and docs in candidate.parents:
@@ -185,11 +208,8 @@ def main() -> int:
         else:
             warns.add(f".adr-dir: '{named}' is not a folder under {args.docs}/; its ADRs are not checked")
     index = docs / args.index
-    if not index.is_file():
-        errors.add(f"{rel(index)}: missing entry point")
-
-    def inside(p: Path, folder: Path) -> bool:
-        return p == folder or folder in p.parents
+    if index.exists() and outside(index):
+        index = docs / "\0"  # never a file: the index is treated as missing
 
     def kind(p: Path) -> str:
         if inside(p, adr_dir):
@@ -197,30 +217,48 @@ def main() -> int:
         parts = p.relative_to(docs).parts
         return parts[0] if len(parts) > 1 else ""
 
-    files = sorted(p for p in docs.rglob("*.md") if p.is_file() and not any(inside(p, s) for s in skipped))
-    for d in sorted(p for p in docs.rglob("*") if p.is_dir()):
-        if not any(inside(d, s) for s in skipped) and not any(d.iterdir()):
-            warns.add(f"{rel(d)}/: empty folder; create folders only for real documents")
+    files: list[Path] = []
+    folders: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(docs):  # folder links are not followed
+        here = Path(dirpath)
+        if any(inside(here, s) for s in skipped):
+            dirnames[:] = []
+            continue
+        folders.append(here)
+        for name in dirnames:
+            if (here / name).is_symlink():
+                outside(here / name)
+        for name in filenames:
+            p = here / name
+            if p.suffix == ".md" and p.is_file() and not outside(p):
+                files.append(p)
+    files.sort()
 
     texts = {p: p.read_text(encoding="utf-8-sig", errors="replace") for p in files}
     for name in ROOT_FILES:
         p = root / name
-        if p.is_file():
+        if p.is_file() and not outside(p):
             texts[p.resolve()] = p.read_text(encoding="utf-8-sig", errors="replace")
+    by_path = {p.resolve(): t for p, t in texts.items()}
     anchor_cache: dict[Path, set[str]] = {}
 
     def anchors_of(p: Path) -> set[str]:
         if p not in anchor_cache:
-            anchor_cache[p] = anchors(texts.get(p) or p.read_text(encoding="utf-8-sig", errors="replace"))
+            anchor_cache[p] = anchors(by_path.get(p) or p.read_text(encoding="utf-8-sig", errors="replace"))
         return anchor_cache[p]
 
-    # Links: missing files and missing anchors. A generated file's bad link is fixed in its generator.
+    # Links: missing files and missing anchors. A generated file's bad link is fixed in its generator. Every
+    # link and reference definition is checked; only links a reader can click are paths to follow.
     graph: dict[Path, list[Path]] = {}
     for path, text in texts.items():
         graph[path] = []
         report = warns if inside(path, docs / "generated") else errors
         body = re.sub(r"`[^`\n]*`", "", "\n".join(prose(text)))
-        for target in (a or b for a, b in LINK.findall(body) + REF_DEF.findall(body)):
+        defs = REF_DEF.findall(body)
+        used = {label(b or a) for a, b in REF_USE.findall(REF_DEF.sub("", body))}
+        links = [(a or b, True) for a, b in LINK.findall(body)]
+        links += [(b or c, label(a) in used) for a, b, c in defs]
+        for target, clickable in links:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
                 continue
             if target.startswith("/"):
@@ -228,7 +266,10 @@ def main() -> int:
                 continue
             file_part, _, anchor = target.partition("#")
             file_part = unquote(file_part.split("?", 1)[0])
-            dest = (path.parent / file_part).resolve() if file_part else path
+            dest = (path.parent / file_part).resolve() if file_part else path.resolve()
+            if not inside(dest, root):
+                warns.add(f"{rel(path)}: link {target} resolves outside the repository; not checked")
+                continue
             if not dest.exists():
                 report.add(f"{rel(path)}: broken link {target}")
                 continue
@@ -238,13 +279,28 @@ def main() -> int:
                         dest = (dest / name).resolve()
                         break
             if dest.is_file():
-                graph[path].append(dest)
+                if clickable:
+                    graph[path].append(dest)
                 if anchor and dest.suffix == ".md" and unquote(anchor).lower() not in anchors_of(dest):
                     report.add(f"{rel(path)}: link {target} names no heading in {rel(dest)}")
 
     # Frontmatter, statuses and names. Folders the index's "How this folder is organized" section names, and the
     # naming style most files share, are the project's own layout and get no warning.
-    organized = organized_section(texts.get(index.resolve(), ""))
+    organized = organized_section(by_path.get(index.resolve(), ""))
+    if not (organized is not None or args.layout or args.team):
+        for line in sorted(errors):
+            print(f"ERROR {line}")
+        for line in sorted(warns):
+            print(f"WARN {line}")
+        print(f"checked links in {len(files)} documents: {len(errors)} errors, {len(warns)} warnings; layout rules"
+              f" not checked: {rel(index)} has no \"How this folder is organized\" section (--layout to check them)")
+        return 1 if errors else 0
+    organized = organized or ""
+    if not index.is_file():
+        errors.add(f"{rel(docs / args.index)}: missing entry point")
+    for d in folders:
+        if not any(d.iterdir()):
+            warns.add(f"{rel(d)}/: empty folder; create folders only for real documents")
     named = [p for p in files if p.name not in {"README.md", args.index} and not REPORT_NAME.match(p.name)
              and kind(p) not in {"adr", "reports", "generated"}]
     styles = collections.Counter(s for p in named for s in name_styles(p.name))
@@ -274,10 +330,22 @@ def main() -> int:
             errors.add(f"{rel(path)}: status '{status}' not allowed here ({', '.join(sorted(allowed))})")
         if meta.get("updated") and not DATE.match(meta["updated"]):
             errors.add(f"{rel(path)}: 'updated' must be YYYY-MM-DD")
-        for key in ("superseded_by", "supersedes"):
+        for key, back in (("superseded_by", "supersedes"), ("supersedes", "superseded_by")):
             value = meta.get(key, "")
-            if value and not (path.parent / value).resolve().is_file():
+            dest = (path.parent / value).resolve()
+            if not value:
+                continue
+            if not inside(dest, root) or not dest.is_file():
                 errors.add(f"{rel(path)}: {key} {value} does not exist")
+            elif top == "adr" and dest == path.resolve():
+                errors.add(f"{rel(path)}: {key} names this ADR itself")
+            elif top == "adr" and (not inside(dest, adr_dir.resolve())
+                                   or dest.name in {"README.md", args.index, "template.md"}):
+                errors.add(f"{rel(path)}: {key} {value} is not an ADR in {rel(adr_dir.resolve())}/")
+            elif top == "adr":
+                other = frontmatter(by_path.get(dest) or dest.read_text(encoding="utf-8-sig", errors="replace")) or {}
+                if not other.get(back) or (dest.parent / other[back]).resolve() != path.resolve():
+                    errors.add(f"{rel(path)}: {key} {value}, but {rel(dest)} does not name this ADR in {back}")
         if status == "superseded" and not meta.get("superseded_by"):
             errors.add(f"{rel(path)}: superseded without superseded_by")
         if status in {"superseded", "deprecated", "done", "dropped"} and top not in {"adr", "archive"}:

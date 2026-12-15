@@ -4,8 +4,10 @@ Contents: folders · root files · glossary · names · frontmatter · statuses 
 tool-owned folders · what is never moved · adoption
 
 This is the default layout for a repository's own documents. It applies only where the project has no layout
-of its own. A project that adopted it says so in `docs/README.md`; from then on that index is the authority
-and this file is only the fallback.
+of its own, and only once the project adopts it: its docs index gets the "How this folder is organized"
+section, through `docs-reorg` or the user's own request. From then on that index is the authority and this file
+is only the fallback. Until then, new documents copy the form of their neighbours, and the check reads links
+only.
 
 ## Folders
 
@@ -110,8 +112,8 @@ project already has one: an `.adr-dir` file at the root, or existing ADRs elsewh
 - Links are relative (`../reference/errors.md`); anchors match a heading (`errors.md#retry-codes`).
 - Say a fact once. Other documents link to the one that owns it and add at most a one-line summary.
 - When a document moves or a heading is renamed, every link to it changes in the same commit. A link in
-  generated output changes through its generator; a link in another file these Skills never edit is reported
-  for the user to change.
+  generated output changes through its generator. If a file these Skills never edit links to it, the move
+  waits: it happens only after the user has seen that line and approves the move as an exception for it.
 
 ## Tool-owned folders
 

@@ -33,31 +33,35 @@ labels (`ACTUAL_PASS`, `ACTUAL_FAIL`, `NOT_RUN`) unchanged. Leave out empty line
 유지한 프로젝트 규칙: (기존 폴더·이름·ADR 위치·.adr-dir 중 그대로 두는 것과 이유)
 팀 프로젝트 여부: 예 (owner, updated 필수) | 아니오 (status만 필수)
 
-| # | 원본 → 대상 | 처리 | 이유와 근거 | 고칠 링크·경로 참조 (사용자가 바꿀 줄은 "사용자:"로 표시) | 내용 이동 |
-|---|---|---|---|---|---|
-| 1 | docs/auth.md → docs/reference/auth-tokens.md | 분리 | 참조와 방법이 섞임 | README.md:40, docs/api.md:12, 사용자: AGENTS.md:8 | 절차 → guides/auth-login.md (2번) |
-| 2 | (새 파일) docs/guides/auth-login.md | 분리 대상 | 1번에서 옮긴 절차 | - | - |
-| 3 | notes/old-session.md → docs/archive/old-session.md | 보관 | adr/0003 이 결정을 대체함 | 없음 | 예외 1건 → 0003 결과 절 |
-| 4 | docs/tmp.md | 삭제 후보 | 링크 0, 경로 참조 0, 내용은 2번에 포함 | - | - |
-| 5 | (용어) GLOSSARY.md | 추가 | "세션"을 두 뜻으로 씀, 사용자 답: 로그인 세션 | - | - |
+| # | 묶음 | 원본 → 대상 | 처리 | 이유와 근거 | 고칠 링크·경로 참조 | 보호 파일의 참조 | 내용 이동 |
+|---|---|---|---|---|---|---|---|
+| 1 | A | docs/auth.md → docs/reference/auth-tokens.md | 분리 | 참조와 방법이 섞임 | README.md:40, docs/api.md:12 | 없음 | 절차 3단계·예외 1건 → guides/auth-login.md (2번) |
+| 2 | A | (새 파일) docs/guides/auth-login.md | 분리 대상 | 1번에서 옮긴 절차 | - | - | - |
+| 3 | - | docs/design.md → docs/architecture/design.md | 이동 (보류) | 설명 문서 | docs/README.md:9 | AGENTS.md:8이 옛 경로를 안내함 | - |
+| 4 | - | notes/old-session.md → docs/archive/old-session.md | 보관 | adr/0003 이 결정을 대체함 | 없음 | 없음 | 예외 1건 → 0003 결과 절 |
+| 5 | B | docs/tmp.md | 삭제 후보 | 링크 0, 경로 참조 0, 내용은 2번에 포함 | - | 없음 | - |
+| 6 | - | (용어) GLOSSARY.md | 추가 | "세션"을 두 뜻으로 씀, 사용자 답: 로그인 세션 | - | - | - |
 
-처리 값: 유지 | 이동 | 이름 변경 | 통합 | 분리 | 보관 | 삭제 후보 | 추가
+처리 값: 유지 | 이동 | 이름 변경 | 통합 | 분리 | 보관 | 삭제 후보 | 추가. 보호 파일이 옛 경로를 가리키면 "(보류)"를 붙인다.
+묶음: 같은 글자의 행은 함께만 적용한다. 일부만 승인되면 그 묶음은 적용하지 않는다. 5번은 2번이 있어야 내용이
+남으므로 B는 A가 적용된 뒤에만 적용한다.
 새 docs/README.md 초안: (전체, "How this folder is organized"와 도구 소유 폴더 줄 포함)
-승인 요청: 적용할 행 번호를 알려 주세요.
+승인 요청: 적용할 행 번호나 묶음을 알려 주세요. 보류 행은 보호 파일의 줄을 확인하고 예외로 승인할 때만 적용합니다.
 ```
 
 ## Result
 
 ```text
 적용 결과: (영역) — 승인 n행 중 적용 n · 보류 n
-보류·달라진 행: (번호, 이유)
+보류·달라진 행: (번호, 이유: 묶음 일부만 승인됨 | 보호 파일의 참조 | 계획과 다른 참조 발견)
+내용 보존: (통합·분리 행마다 원본의 절차·예외가 대상의 어디에 있는지)
 확인
 - check_docs.py 전: ACTUAL_FAIL (오류 n) · 후: ACTUAL_PASS | ACTUAL_FAIL (오류 n, 새 오류 n 중 사용자가 바꿀 줄 n)
 - 남겨 둔 기존 오류: (손대지 않은 파일의 오류 목록)
-- 사용자가 바꿀 줄: (이 Skill이 고치지 않는 파일(AGENTS.md·CLAUDE.md·도구 소유 폴더·보존 원본·발행된 변경 기록 항목)에서
-  옮긴 경로를 가리키는 줄과 새 경로, 생성기를 고칠 수 없는 생성물의 링크와 그 생성기)
+- 사용자가 바꿀 줄: (예외로 승인받아 옮긴 뒤, 이 Skill이 고치지 않는 파일(AGENTS.md·CLAUDE.md·도구 소유 폴더·보존 원본·
+  발행된 변경 기록 항목)에 남은 옛 경로 줄과 새 경로, 생성기를 고칠 수 없는 생성물의 링크와 그 생성기)
 - 경로 참조 검색: (옛 경로를 코드·CI·설정에서 찾은 명령과 결과)
-독자 테스트 (새 에이전트, 색인과 문서만): ACTUAL_PASS | ACTUAL_FAIL | NOT_RUN (이유)
+독자 테스트 (사용자가 허락한 새 에이전트, 색인과 문서만): ACTUAL_PASS | ACTUAL_FAIL | NOT_RUN (이유)
 | 질문 | 답한 문서 | 결과 |
 |---|---|---|
 다음 추천 영역: (한 줄)
