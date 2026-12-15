@@ -16,10 +16,27 @@ CORE = ROOT / 'skills'
 LIBRARY = ROOT / 'library'
 COMMON = 'project-decisions.md'
 ROLES = {
-    'change-plan': '변경 계획', 'ui-benchmark': '화면 설계·디자인 비교', 'user-qa': '사용자 과업 검증',
-    'lean-code': '코드 리뷰', 'architecture': '모듈·소비자 검토', 'security-review': '보안 검토',
-    'regression-proof': '회귀 테스트 증거', 'tech-docs': '기술 문서·인계', 'natural-writing': '문장 편집',
-    'intake': '정식 합의', 'workflow': '승인본 실행·인수',
+    'change-plan': '사용자 요구사항 분석·제품 문제 정의·변경 계획, 의존성 업데이트·버전 업그레이드, '
+                   '마이그레이션(migration)·DB 스키마 변경·데이터 이전·백필, 신구 버전 공존·배포 순서·전환·롤백',
+    'ui-benchmark': '화면 설계·UI 개선과 완성도, 웹 디자인 가이드라인·비교·검토, 정보 위계·밀도·타이포그래피, 표·카드 배치와 반응형 레이아웃',
+    'user-qa': '사용자 과업·실사용 검증, UI QA(화면 깨짐·좁은 화면·긴 이름과 문구·다국어·빈 상태·부분 응답·오류 복구)',
+    'web-accessibility': '웹 접근성 검토·점검(a11y·WCAG 2.2·WAI-ARIA)·자동 검사, 키보드 탐색·조작·탭 이동, 모달 포커스 복귀, '
+                         '스크린리더·폼 레이블·오류 안내·대체 텍스트, 색상 대비·확대·리플로우',
+    'lean-code': '코드 검토·PR 리뷰, 받은 리뷰 의견(코멘트·피드백) 검증과 대응, 저장소 감사·주석 점검',
+    'architecture': '도메인 모델링(업무 용어·규칙·상태 전이), 아키텍처 설계·구조 검토, 모듈 책임·경계·분리·공통화, '
+                    '리팩토링·의존성 방향·순환 참조, 공통 라이브러리·공유 스키마와 다른 서비스·소비자 영향',
+    'security-review': '보안 검토·리뷰',
+    'research': '기술 조사·선정, 라이브러리 선택·도입 검토, 대안 비교(버전 지원·호환성·라이선스·유지보수·비용)',
+    'debugging': '디버깅·버그 재현·오류 원인 추적, 운영 장애와 가시성(관측성·관측 가능성·observability), '
+                 '계측 설계·로그 분석·지표·분산 추적(트레이싱·트레이스)·모니터링·장애 알림',
+    'performance': '성능 측정·저하 분석·최적화(웹·API·쿼리), 느려짐·병목·응답 시간·지연·처리량·속도 개선, '
+                   'CPU·메모리 사용량·누수·I/O 프로파일링·벤치마크',
+    'regression-proof': '회귀 검사·테스트 설계·증거, 단위·통합 테스트와 Mock, 리팩토링 동작 보존',
+    'data-integrity': '데이터 정합성·트랜잭션·동시성(실행 순서·경쟁 상태)·중복 요청 처리·재시도 멱등성·부분 실패',
+    'tech-docs': '기술 문서 작성·검토·일관성, 용어 통일·README·사용법·프로젝트 지침·PR 설명·인계문',
+    'natural-writing': '한국어 글쓰기·문장 편집과 다듬기, 맞춤법 검사·띄어쓰기 교정, 문체·번역투·AI 말투',
+    'intake': '정식 브리프 합의·기획 검토·범위와 완료 기준(인수 기준) 확정',
+    'workflow': '승인본 실행·독립 검토·인수 확인',
 }
 MARKERS = {
     'Cargo.toml': 'rust-skills', 'pyproject.toml': 'python-code-style', 'pom.xml': 'maven-build',
@@ -48,22 +65,22 @@ class Parser(argparse.ArgumentParser):
 def arguments():
     """명령을 생략하면 현재 프로젝트를 살핀다."""
     parser = Parser(prog='brightnote', description=__doc__, allow_abbrev=False,
-                    epilog='예: brightnote find react  ·  brightnote show /plan  ·  brightnote bundle vite')
+                    epilog='예: brightnote find API 계약  ·  brightnote show /plan  ·  brightnote bundle vite')
     parser.add_argument('--json', action='store_true', help='자동화용 JSON 출력')
     commands = parser.add_subparsers(dest='command', metavar='COMMAND')
     for name, help_text in {
         'suggest': '프로젝트의 기술 단서와 추천 이유 보기 (기본값)',
-        'find': '이름·분야·역할로 찾기. 검색어를 빼면 전체 목록',
+        'find': '이름·분야·역할·기술 용도에서 모든 검색어 찾기. 생략하면 전체 목록',
         'show': 'ID 또는 /plan 같은 입구로 본문 읽기',
         'check': '기본 역할과 기술 자료의 무결성 검사',
         'bundle': '기본 역할과 선택한 기술 자료 미리보기. --out으로만 내보내기',
     }.items():
         cmd = commands.add_parser(name, help=help_text, description=help_text, allow_abbrev=False)
-        cmd.add_argument('--json', action='store_true', help='자동화용 JSON 출력')
+        cmd.add_argument('--json', action='store_true', default=argparse.SUPPRESS, help='자동화용 JSON 출력')
         if name == 'suggest':
             cmd.add_argument('directory', metavar='DIR', nargs='?', type=Path, default=Path('.'))
         elif name == 'find':
-            cmd.add_argument('query', nargs='?', default='')
+            cmd.add_argument('query', nargs='*', metavar='WORD')
         elif name == 'show':
             cmd.add_argument('id')
         elif name == 'bundle':
@@ -125,14 +142,19 @@ def catalog():
     for name, item in entries.items():
         if not re.fullmatch('[a-z0-9]+(-[a-z0-9]+)*', name) or name in ROLES:
             raise ValueError(f'중복되거나 잘못된 ID: {name!r}')
-        if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and item[k] for k in
-                ('group', 'repository', 'revision', 'path', 'license', 'license_file', 'sha256')):
-            raise ValueError(f'catalog.json: {name}의 출처 또는 검사 정보가 누락됐습니다.')
+        if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and item[k].strip() for k in
+                ('group', 'summary', 'repository', 'revision', 'path', 'license', 'license_file', 'sha256')):
+            raise ValueError(f'catalog.json: {name}의 용도·출처·검사 정보를 확인하세요.')
         notes = item.get('limitations', [])
         if (not isinstance(notes, list) or not all(isinstance(note, (str, dict)) for note in notes)
                 or not isinstance(item.get('conditional', False), bool)):
             raise ValueError(f'catalog.json: {name}의 사용 조건 형식이 다릅니다.')
     return entries
+
+
+def usage_flags(entry):
+    """추천과 검색에서 같은 기준으로 사용 조건을 표시한다."""
+    return {'conditional': entry.get('conditional', False), 'has_limitations': bool(entry.get('limitations'))}
 
 
 def suggest(directory, entries):
@@ -150,7 +172,22 @@ def suggest(directory, entries):
                 raise ValueError(f'package.json: {section}은 객체여야 합니다.')
             for dep in deps.keys() & PACKAGES.keys():
                 found.setdefault(PACKAGES[dep], f'package.json → {section} → {dep}')
-    return {'suggestions': [{'id': key, 'reason': found[key]} for key in sorted(found) if key in entries]}
+    return {'suggestions': [{'id': key, 'reason': found[key], **usage_flags(entries[key])}
+                            for key in sorted(found) if key in entries]}
+
+
+def find(query, entries):
+    """원본 전체를 읽지 않고 이름·분야·용도에 검색어가 모두 있는 후보만 보여 준다."""
+    words = ' '.join(query).casefold().split()
+    items = [{'id': name, 'group': role} for name, role in ROLES.items()]
+    for name, entry in entries.items():
+        items.append({'id': name, 'group': entry['group'], 'summary': entry['summary'], **usage_flags(entry)})
+    matches = []
+    for item in items:
+        text = f"{item['id']} {item['group']} {item.get('summary', '')}".casefold()
+        if all(word in text for word in words):
+            matches.append(item)
+    return {'items': matches}
 
 
 def verify_header(name, data):
@@ -159,6 +196,18 @@ def verify_header(name, data):
     if (len(parts) != 3 or parts[0] or not parts[2].strip() or
             f'name: {name}' not in parts[1].splitlines() or not re.search(r'^description:', parts[1], re.M)):
         raise ValueError(f'{name}: SKILL.md의 이름·설명·본문을 확인하세요.')
+
+
+def verify_core_links(files):
+    """기본 묶음의 상대 링크를 실제로 내보낼 파일 목록과 대조한다."""
+    for source, data in files.items():
+        links = re.findall(r'\]\(([^)]+)\)', data.decode())
+        prefix = '' if source == COMMON else '../'
+        if source != COMMON and f'../{COMMON}' not in links:
+            raise ValueError(f'{source}: {COMMON} 연결이 없습니다.')
+        for link in links:
+            if not link.startswith(prefix) or link[len(prefix):] not in files:
+                raise ValueError(f'{source}: 기본 묶음에서 찾을 수 없는 링크입니다: {link}')
 
 
 def core_files():
@@ -175,9 +224,8 @@ def core_files():
             raise ValueError(f'{name}: 기본 역할의 폴더 구성이 다릅니다.')
         data = regular_file(folder / 'SKILL.md')
         verify_header(name, data)
-        if f'](../{COMMON})'.encode() not in data:
-            raise ValueError(f'{name}: {COMMON} 연결이 없습니다.')
         files[f'{name}/SKILL.md'] = data
+    verify_core_links(files)
     return files
 
 
@@ -197,6 +245,7 @@ def namespaced_core(files, names):
         for name, target in names.items():
             text = text.replace(f']({relative}{name}/SKILL.md)', f']({relative}{target}/SKILL.md)')
         result[path] = text.encode()
+    verify_core_links(result)
     return result
 
 
@@ -225,19 +274,34 @@ def technical_files(name, item):
     return {f'{name}/{path}': data for path, data in files.items()}
 
 
-def export(files, out):
-    """기존 부모 밑에 새 폴더만 만들고 이미 있는 파일은 열지 않는다."""
+def host_directives(text):
+    """검사한 기술 원문에서 호스트가 권한이나 셸 명령으로 해석할 수 있는 표기를 찾는다."""
+    _, header, body = text.split('---', 2)
+    directives = []
+    if re.search(r'^allowed-tools:', header, re.M):
+        directives.append('allowed-tools')
+    if re.search(r'(?<!\S)!`[^`\n]+`|^[ \t]*```![ \t]*$', body, re.M):
+        directives.append('dynamic-shell')
+    return directives
+
+
+def warn_host_directives(directives):
+    """원본을 호스트에 등록하는 것과 자료로 읽는 것의 차이를 알린다."""
+    for name, flags in directives.items():
+        print(f"호스트 실행 주의: {name} ({', '.join(flags)})")
+    print('등록 후 호출하면 도구가 사전 허용되거나 명령이 실행될 수 있습니다. '
+          '등록하지 말고 brightnote show ID로 읽으세요.', flush=True)
+
+
+def create_output_dir(out):
+    """원본을 피해 기존 부모 밑에 새 폴더만 만든다."""
     out = out.absolute()
     if '..' in out.parts or any(parent.is_symlink() for parent in out.parents):
         raise ValueError('출력 경로에 .. 또는 상위 폴더 링크를 쓸 수 없습니다.')
     if any(out.is_relative_to(src) for src in (CORE, LIBRARY)):
         raise ValueError('원본 자료 안으로 내보낼 수 없습니다.')
     out.mkdir()
-    for name, data in files.items():
-        target = out / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open('xb') as handle:
-            handle.write(data)
+    return out
 
 
 def run(args):
@@ -246,9 +310,7 @@ def run(args):
     if args.command in (None, 'suggest'):
         return suggest(getattr(args, 'directory', Path('.')), entries)
     if args.command == 'find':
-        groups = {**ROLES, **{k: v['group'] for k, v in entries.items()}}
-        return {'items': [{'id': k, 'group': v} for k, v in groups.items()
-                          if args.query.casefold() in f'{k} {v}'.casefold()]}
+        return find(args.query, entries)
     if args.command == 'show':
         items = []
         aliases = read_object(ROOT / 'pi/aliases.json')
@@ -259,7 +321,11 @@ def run(args):
                 files = technical_files(name, entries[name])
             else:
                 raise UsageError(unknown_hint('ID', name, [*ROLES, *entries, *aliases]))
-            items.append({**entries.get(name, {}), 'id': name, 'body': files[f'{name}/SKILL.md'].decode()})
+            body = files[f'{name}/SKILL.md'].decode()
+            item = {**entries.get(name, {}), 'id': name, 'body': body}
+            if name in entries:
+                item['host_directives'] = host_directives(body)
+            items.append(item)
         return {'items': items}
     if args.command == 'check':
         if {p.name for p in LIBRARY.iterdir()} != set(entries) | {'README.md', 'catalog.json'}:
@@ -279,12 +345,31 @@ def run(args):
         names = {name: 'brightnote-' + name for name in roles}
         files = namespaced_core(files, names)
         roles = list(names.values())
+    directives = {}
     for name in args.ids:
         files.update(technical_files(name, entries[name]))
-    if args.out:
-        export(files, args.out)
+        flags = host_directives(files[f'{name}/SKILL.md'].decode())
+        if flags:
+            directives[name] = flags
+    out = create_output_dir(args.out) if args.out else None
+    if directives and not args.json:
+        warn_host_directives(directives)
+    if out:
+        for name, data in files.items():
+            target = out / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as handle:
+                handle.write(data)
     return {'skills': [*roles, *args.ids], 'files': len(files), 'out': str(args.out) if args.out else None,
+            'host_directives': directives,
             'conditional': [name for name in args.ids if entries[name].get('conditional')]}
+
+
+def usage_label(item):
+    """두 조건을 모두 만족하면 조건부 표시를 우선한다."""
+    if item['conditional']:
+        return ' [조건부]'
+    return ' [제약 있음]' if item['has_limitations'] else ''
 
 
 def display(command, result):
@@ -294,20 +379,29 @@ def display(command, result):
         if rows:
             print('이 프로젝트의 기술 단서')
             for row in rows:
-                print(f"  {row['id']:<32} {row['reason']}")
-            print(f"\n본문 보기: brightnote show {rows[0]['id']}")
+                print(f"  {row['id']:<32} {row['reason']}{usage_label(row)}")
+            example = next((row for row in rows if usage_label(row)), rows[0])
+            print(f"\n본문·제약 보기: brightnote show {example['id']}")
         else:
             print('추천할 기술 단서를 찾지 못했습니다. 기본 역할은 그대로 쓸 수 있습니다.')
-        print('목록: brightnote find    사용법: brightnote --help')
+        print('업무로 찾기: brightnote find API 계약    전체 목록: brightnote find    사용법: brightnote --help')
     elif command == 'find':
         for item in result['items']:
-            print(f"{item['id']:<36} {item['group']}")
+            line = f"{item['id']:<36} {item['group']}"
+            if 'summary' in item:
+                line += f"  {item['summary']}{usage_label(item)}"
+            print(line)
         if not result['items']:
             print('일치하는 Skill이 없습니다. brightnote find로 전체 목록을 보세요.')
+        elif any(item.get('conditional') or item.get('has_limitations') for item in result['items']):
+            print('사용 전 제약 확인: brightnote show ID')
     elif command == 'show':
         for item in result['items']:
             print(f"── {item['id']} ──")
             if 'repository' in item:
+                if item['host_directives']:
+                    warn_host_directives({item['id']: item['host_directives']})
+                print(item['summary'] + (' [조건부]' if item.get('conditional') else ''))
                 print(f"{item['repository']} @ {item['revision']} · {item['license']}")
                 for note in item.get('limitations', []):
                     if isinstance(note, dict):

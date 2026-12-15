@@ -12,6 +12,17 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PI = shutil.which('pi')
 QUESTION = '바뀐 주문 화면에서 택배 주문을 직접 비교해 줘'
+NATIVE_QUESTIONS = {
+    'architecture': '주문과 배송에서 말하는 완료가 같은 뜻인지 확인하고 모듈 경계를 제안해 줘.',
+    'debugging': 'CI에서만 간헐적으로 실패해. 원인만 찾아 줘.',
+    'performance': '검색 결과가 늦게 보여. 병목을 어떻게 확인할지 계획만 알려 줘.',
+    'web-accessibility': '이 모달을 키보드로 조작할 수 있을지 코드만 검토해 줘.',
+    'data-integrity': '재시도하면 포인트가 두 번 적립될 수 있어?',
+    'regression-proof': '리팩토링 전후에 동작이 같은지 확인할 테스트만 설계해 줘.',
+    'research': '기존 구현을 유지할지 새 라이브러리를 쓸지 비교만 해 줘.',
+    'intake': '정식 브리프를 확정하기 전에 더 합의할 항목만 알려 줘.',
+    'workflow': '승인한 브리프대로 구현하고 인수 근거를 정리해 줘.',
+}
 
 # Pi가 Skill과 템플릿을 확장한 다음, 공급자 요청 전에 중단한다. 답변을 흉내 내지 않는다.
 OBSERVER = '''
@@ -87,7 +98,9 @@ class PiTest(unittest.TestCase):
         self.assertEqual(warnings, '')
         self.assertEqual({k for k in commands if not k.startswith('skill:')},
                          {'plan', 'design', 'review', 'qa', 'write', 'handoff'})
-        self.assertEqual(len(commands), 17)
+        self.assertEqual(len(commands), 22)
+        for role in NATIVE_QUESTIONS:
+            self.assertIn(str(ROOT / 'skills' / role / 'SKILL.md'), natural['system'])
         qa = ROOT / 'skills/user-qa/SKILL.md'
         self.assertEqual(commands['skill:user-qa']['sourceInfo']['path'], str(qa))
         self.assertEqual(natural['prompt'], QUESTION)
@@ -100,6 +113,20 @@ class PiTest(unittest.TestCase):
         self.assertIn(str(qa), direct['prompt'])
         self.assertIn(qa.read_text().split('---', 2)[2].strip(), direct['prompt'])
         self.assertEqual(original, {p.name: p.read_bytes() for p in self.project.iterdir()})
+
+    def test_roles_without_aliases_use_native_skill_commands(self):
+        for personal in (False, True):
+            root = self.personal() if personal else ROOT / 'skills'
+            for name, question in NATIVE_QUESTIONS.items():
+                role = 'brightnote-' + name if personal else name
+                with self.subTest(role=role):
+                    path = root / role / 'SKILL.md'
+                    commands, direct, warning = self.session(f'/skill:{role} {question}', personal=personal)
+                    self.assertEqual(warning, '')
+                    self.assertIn(f'skill:{role}', commands)
+                    self.assertEqual(commands[f'skill:{role}']['sourceInfo']['path'], str(path))
+                    self.assertIn(path.read_text().split('---', 2)[2].strip(), direct['prompt'])
+                    self.assertTrue(direct['prompt'].endswith(question))
 
     def test_expansion_and_arguments(self):
         args = '"두 단어" $1 $@\n/qa를 인용한 문장'
@@ -124,7 +151,10 @@ class PiTest(unittest.TestCase):
         self.assertEqual(warning, '')
         expected = {f'skill:{p.name}' for p in bundle.iterdir() if p.is_dir()}
         self.assertEqual({k for k in commands if k.startswith('skill:')}, expected)
-        self.assertTrue({'plan', 'design', 'review', 'qa', 'write', 'handoff'} <= commands.keys())
+        self.assertEqual({name for name, cmd in commands.items() if cmd['source'] == 'prompt'},
+                         {'plan', 'design', 'review', 'qa', 'write', 'handoff'})
+        for role in NATIVE_QUESTIONS:
+            self.assertIn(str(bundle / f'brightnote-{role}' / 'SKILL.md'), natural['system'])
         self.assertEqual(natural['prompt'], question)
         self.assertIn((self.agent / 'AGENTS.md').read_text().strip(), natural['system'])
         self.assertNotIn('요청이 Brightnote Skill 설명과 맞으면', natural['system'])

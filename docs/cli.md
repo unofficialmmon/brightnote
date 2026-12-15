@@ -17,10 +17,10 @@ GitHub CLI와 uv는 네트워크 없는 임시 홈에서 실행했다. 나머지
 
 ## 구현 순서 및 완료 기준
 
-1. **조회** — `skills/`의 기본 역할과 `library/catalog.json`의 보존본을 분리한다. `find`로 이름·분야를 찾고 `show`로 본문과 출처를 읽는다. `show /plan`은 문서 조회다. 같은 [연결표](../pi/aliases.json)로 실제 명령을 등록하는 것은 [Pi 확장](../pi/brightnote.ts)이다.
+1. **조회** — `skills/`의 기본 역할과 `library/catalog.json`의 보존본을 분리한다. `find`로 이름·분야·용도를 찾고 `show`로 출처·제약과 본문을 읽는다. `show /plan`은 문서 조회다. 같은 [연결표](../pi/aliases.json)로 실제 명령을 등록하는 것은 [Pi 확장](../pi/brightnote.ts)이다.
 2. **추천** — `suggest [DIR]`은 루트의 알려진 파일과 `package.json`의 선언된 의존성만 본다. 추천마다 확인한 파일이나 패키지명을 보인다. 예를 들어 React가 보인다고 Vite까지 추천하거나 모든 JVM 프로젝트에 Spring을 붙이지 않는다. 모르면 빈 목록이다. 하위 프로젝트는 해당 경로를 직접 지정한다.
-3. **검사** — `check`는 기본 역할의 공통 규칙 연결과 기술 자료의 개수·경로·해시·라이선스 파일을 검사한다. 원본 자료의 실행 권한, 품질, 호스트 호출 여부를 검사하지 않는다.
-4. **전달** — `bundle [기술 ID ...]`은 기본 11개와 공통 파일을 함께 묶는다. 추천은 동의가 아니므로 **직접 고른** 기술 ID만 추가한다. `--out`이 없으면 쓰지 않는다. 있으면 검사를 마친 뒤 이미 존재하는 부모 아래 새 폴더 하나에만 쓴다. 호스트 설정이나 상위 프로젝트 지침은 만들지 않는다.
+3. **검사** — `check`는 기본 역할과 공통 규칙 사이의 링크, 기술 자료의 개수·경로·해시·라이선스 파일을 검사한다. 원본 자료의 실행 권한, 품질, 호스트 호출 여부를 검사하지 않는다.
+4. **전달** — `bundle [기술 ID ...]`은 기본 역할과 공통 파일을 함께 묶는다. 추천은 동의가 아니므로 **직접 고른** 기술 ID만 추가한다. `--out`이 없으면 쓰지 않는다. 있으면 검사를 마친 뒤 이미 존재하는 부모 아래 새 폴더 하나에만 쓴다. 호스트 설정이나 상위 프로젝트 지침은 만들지 않는다.
 5. **검증** — 격리한 사본에서 명령별 성공과 실패, 비대화형 JSON, 손상·링크·중복 이름, 기존 파일 보존과 실제 내보낸 파일을 대조한다. 일반 사용 경로에서 네트워크·외부 패키지·Veyrix가 필요 없어야 한다.
 
 ## 출력 계약
@@ -33,25 +33,67 @@ Python 3.11 이상과 표준 라이브러리만 사용한다. 저장소 루트�
 
 ## 실제 사용
 
-CLI가 다루는 범위는 기본 역할 11개와 기술 자료 66개다. [문서 관리 Skill 2개](../docs-skills/README.md)는 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
+CLI가 다루는 범위는 기본 역할 16개와 기술 자료 66개다. [문서 관리 Skill 2개](../docs-skills/README.md)는 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
 
 ```sh
 ./brightnote suggest ./examples/orders/project --json
 # {"suggestions":[]}
+./brightnote find 제품 문제       # change-plan
+./brightnote find 브리프 합의     # intake
+./brightnote find 인수 확인       # workflow
+./brightnote find 리뷰 의견       # lean-code
+./brightnote find 코드 검토       # lean-code
+./brightnote find 보안 리뷰       # security-review
+./brightnote find 회귀 검사       # regression-proof
+./brightnote find 성능 저하       # performance
+./brightnote find 문서 일관성     # tech-docs
+./brightnote find 맞춤법 검사     # natural-writing
+./brightnote find 도입 검토       # research
+./brightnote find 버전 업그레이드  # change-plan
+./brightnote find DB 마이그레이션  # change-plan과 mariadb-features
+./brightnote find Oracle 마이그레이션  # mariadb-features
+./brightnote find 병목            # performance
+./brightnote find 성능 분석       # performance와 jetpack-compose-performance
+./brightnote find 디자인 가이드라인  # ui-benchmark
+./brightnote find 좁은 화면       # user-qa
+./brightnote find 웹 접근성       # web-accessibility
+./brightnote find 접근성 native   # accessibility-react-native
+./brightnote find 원인 추적       # debugging
+./brightnote find 운영 로그       # debugging
+./brightnote find 분산 추적       # debugging
+./brightnote find 모듈 리팩토링   # architecture
+./brightnote find 테스트 설계     # regression-proof
 ./brightnote find jvm
+./brightnote find 동적 SQL       # mybatis와 mybatis-dynamic-sql
+./brightnote find "Mapper XML"   # mybatis
+./brightnote find 멱등성 --json  # data-integrity와 api-contract
+./brightnote find API 멱등성     # api-contract
 ./brightnote show mybatis
 ./brightnote show /write         # 문서 구성과 표현 편집 두 역할
 ./brightnote check --json
-# {"roles":11,"technical":66,"files":873}
+# {"roles":16,"technical":66,"files":878}
 ./brightnote bundle mybatis vite
 ./brightnote bundle mybatis vite --out ./my-skills
 ```
 
-- 다른 디렉터리에서도 저장소의 `brightnote`를 경로로 실행할 수 있다. 자료는 실행 파일 옆에서 찾고, 기본 추천 대상과 출력 경로는 호출한 디렉터리 기준이다. `find`는 대소문자를 무시한 부분 일치다. `show`와 `bundle`은 정확한 ID가 필요하다.
+- 다른 디렉터리에서도 저장소의 `brightnote`를 경로로 실행할 수 있다. 자료는 실행 파일 옆에서 찾고, 기본 추천 대상과 출력 경로는 호출한 디렉터리 기준이다. `show`와 `bundle`은 정확한 ID가 필요하다.
+- `find`는 공백으로 나눈 단어가 **모두** ID·분야·역할명·한국어 용도에 있는 항목을 찾는다. 순서와 대소문자는 무시하고 각 단어는 부분 일치로 비교한다. 따옴표로 묶어도 같다. 검색어가 없으면 전체 목록이다. 문장 해석이나 원본 전체 검색은 하지 않는다.
+- `find 반응형 레이아웃`은 화면 설계와 Expo·Flutter 자료를 함께 찾는다. 배치 대안은 `find 반응형 디자인`, Flutter 구현은 `find Flutter 반응형`, 실제 조작은 `find 화면 QA`로 좁힌다.
+- `find 리팩토링`은 두 역할을 찾는다. 모듈 구조를 바꿀 때는 `find 모듈 리팩토링`으로 `architecture`를, 동작 보존을 검증할 때는 `find 리팩토링 테스트`로 `regression-proof`를 찾는다.
+- 같은 용어로 기본 역할과 기술 자료를 함께 찾을 수 있다. 예를 들어 `find 트랜잭션`은 업무 규칙을 다루는 `data-integrity`와 JPA 구현 자료인 `jpa-patterns`를 찾는다. 기본 역할은 이미 묶음에 들어 있으므로 `bundle`에 기술 ID로 추가하지 않는다.
+- `find --json`의 `items`에는 `id`, `group`과 기술 자료의 용도 `summary`가 있다. `suggest --json`의 `suggestions`에는 `id`와 추천 근거 `reason`이 있다. 두 명령 모두 기술 자료에 `conditional`(조건부)과 `has_limitations`(제약 기록 유무)를 표시한다. 터미널에서는 `[조건부]`를 `[제약 있음]`보다 우선한다. `show ID --json`의 `limitations`에는 문자열과 객체가 섞일 수 있다. 표시가 없어도 실제 버전과 실행 권한은 따로 확인한다.
 - 추천은 루트의 `Cargo.toml`, `pyproject.toml`, `pom.xml`, `pnpm-lock.yaml`, `turbo.json`, `Package.swift`와 `package.json`의 직접 선언만 본다. 스크립트와 하위 폴더를 실행·탐색하지 않는다. 패키지 버전 호환성이나 설치 여부를 보증하지 않는다.
-- `check`는 [보관본의 파일 지문](../library/README.md)과 기본 역할의 이름·설명 위치·공통 문서 연결을 확인한다. 모든 YAML 문법이나 원본의 외부 참조를 검증하지 않는다. `bundle`과 `show`는 읽을 자료의 검사를 먼저 수행한다.
-- 내보내기는 `..`, 상위 폴더 링크, 원본 `skills/` 및 `library/` 내부를 거부한다. 없는 상위 폴더는 만들지 않는다. `conditional`에 나온 자료는 `show`로 사용 조건을 먼저 확인한다. 묶음은 설정이나 실행 파일을 설치하지 않지만 원본 안의 스크립트·참조·라이선스를 포함한다.
+- `check`는 [보관본의 파일 지문](../library/README.md)과 기본 역할의 이름·설명 위치를 확인한다. 각 역할의 공통 문서 연결은 필수다. 기본 묶음의 인라인 링크는 역할에서 `../`, 공통 문서에서 묶음 루트를 기준으로 파일 목록과 대조한다. `bundle --namespaced`는 이름을 바꾼 뒤에도 대조한다. 전체 Markdown·YAML 문법이나 기술 원본의 외부 참조를 검증하지 않는다. `bundle`과 `show`는 읽을 자료의 검사를 먼저 수행한다.
+- 내보내기는 `..`, 상위 폴더 링크, 원본 `skills/` 및 `library/` 내부를 거부한다. 없는 상위 폴더는 만들지 않는다. 묶음의 `conditional`은 조건부 ID만 담는다. [목록](../library/catalog.json)은 내보내지 않으므로 선택한 자료의 제약은 `show`에서 미리 확인한다. 묶음은 설정이나 실행 파일을 설치하지 않지만 원본 안의 스크립트·참조·라이선스를 포함한다.
 - [호스트 실험](../evals/results.md)에서는 별도로 준비한 임시 홈과 [시작 지침](../AGENTS.md)의 첫 두 항목을 썼다. Pi 1.10.0에는 `--no-skills --skill /skills`로 내보낸 폴더만 명시했다. `/skills`는 실험 환경의 경로다. 이 CLI만으로 호스트가 본문을 읽거나 슬래시 명령을 제공하는 것은 아니다.
+
+## 호스트 실행 주의
+
+기술 자료는 기본적으로 `./brightnote show ID`로 읽는다. **내보내기와 호스트 등록은 다르다.** CLI는 원본을 실행하지 않지만, 호스트는 호출할 때 도구를 사전 허용하거나 모델이 본문을 읽기 전에 셸 명령을 실행할 수 있다. 경고가 있는 자료는 호스트가 자동으로 읽는 경로에 넣지 않는다.
+
+- `./brightnote bundle shadcn playwright-cli`처럼 먼저 미리 본다. `show`와 `bundle`은 해당 ID와 함께 `allowed-tools`(도구 사전 허용), `dynamic-shell`(동적 셸 명령)을 경고한다. 터미널에서는 `--out`으로 쓰기 전에도 경고한다.
+- 자동화에서는 **`--out` 없이** `bundle --json`의 `host_directives`를 먼저 확인한다. 이 값은 해당 기술 ID별 표기 목록이다. 없으면 `{}`다. `show ID --json`에서는 기술 항목마다 같은 이름의 배열을 제공한다. `conditional`과는 별개다.
+- 현재 보존본에서는 `shadcn`에 두 표기가, `playwright-cli`에 `allowed-tools`가 있다. 기본 묶음에는 둘 다 없다. 검사는 기술 `SKILL.md`의 알려진 표기만 찾는다. 모든 스크립트나 호스트 설정의 안전성을 보증하지 않으며 원본을 제거하거나 바꾸지 않는다.
 
 ## 기존 이름과 구분해 내보내기
 
@@ -63,8 +105,10 @@ CLI가 다루는 범위는 기본 역할 11개와 기술 자료 66개다. [문�
 
 ## 검증
 
-`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 17개, [Pi 연결 테스트](../tests/test_pi.py) 8개, [문서 관리 테스트](../tests/test_docs_skills.py) 43개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
+`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 24개, [Pi 연결 테스트](../tests/test_pi.py) 9개, [문서 관리 테스트](../tests/test_docs_skills.py) 46개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
 
 - `--json -- -test`가 내부 예외를 노출했고, 출력 파이프를 먼저 닫으면 오류가 섞였으며, `limitations: null`도 통과했다. 해당 검사들이 실패하는 것을 확인한 다음 고쳤다. 원본에 문자열과 구조화된 제약이 혼재하는 경우는 유지했다.
 - 임시 사본에서 Vitest 추천을 빼거나, 기술 파일을 내보내지 않거나, SHA-256 비교를 생략하거나, `/handoff`를 인수 절차로 연결하면 각각 대응 검사가 실패했다. 특히 본문은 훼손하되 이름과 설명은 그대로 둬야 해시 비교 자체를 검증할 수 있었다.
-- 네트워크 없는 임시 환경에서 66개 기술 ID를 명시해 기본 역할과 함께 내보냈다. 전체 873개 파일의 상대 경로·바이트와 `show`의 77개 본문이 원본과 일치했다. 기존 파일 보존, 조건부 자료, 입력이 없는 프로젝트, 이름 충돌, 누락과 경로 이탈, 링크, JSON 채널과 종료값도 검사했다. Windows 및 Python 3.11 실행은 `NOT_RUN`이다.
+- `debugging`, `data-integrity`, `research`, `performance`, `web-accessibility`는 각각 추가 전에 업무 표현 검색과 `show`에서 해당 역할을 찾지 못했다. 추가 후에는 Pi 일회용·개인 묶음 모두 자연어 입력 시 역할 경로를 제공하고, 명시 호출 시 해당 본문을 전달했다. 단축 명령은 6개 그대로다. 모델의 역할 선택과 답변 품질은 검사 대상이 아니다.
+- `react-testing`의 링크 두 곳은 보관하지 않은 ECC 자료 `../accessibility/SKILL.md`를 가리킨다. 새 역할이 그 자리에 들어가지 않도록 ID를 `web-accessibility`로 정했다. `bundle react-testing`으로 내보낸 뒤에도 원본과 이 구분이 유지되는지 검사한다.
+- 네트워크 없는 임시 환경에서 66개 기술 ID를 명시해 기본 역할과 함께 내보냈다. 전체 878개 파일의 상대 경로·바이트와 `show`의 82개 본문이 원본과 일치했다. 기존 파일 보존, 조건부 자료, 입력이 없는 프로젝트, 이름 충돌, 누락과 경로 이탈, 링크, JSON 채널과 종료값도 검사했다. Windows 및 Python 3.11 실행은 `NOT_RUN`이다.

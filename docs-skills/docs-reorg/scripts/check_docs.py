@@ -101,6 +101,11 @@ def prose(text: str) -> list[str]:
     return out
 
 
+def visible_lines(text: str) -> list[str]:
+    """Ignore hidden headings and HTML ids, but keep comments in prose for the link checks."""
+    return COMMENT.sub("", "\n".join(prose(text))).splitlines()
+
+
 def slug(heading: str) -> str:
     """GitHub's heading anchor: link text kept, punctuation dropped, spaces to hyphens, lowercase."""
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
@@ -122,7 +127,7 @@ def anchors(text: str) -> set[str]:
     """Anchors GitHub makes for ATX and setext headings, plus explicit HTML ids."""
     found: set[str] = set()
     counts: dict[str, int] = {}
-    lines = prose(text)
+    lines = visible_lines(text)
     for i, line in enumerate(lines):
         found.update(a.lower() for a in HTML_ID.findall(line))
         _, title = heading(lines, i)
@@ -135,13 +140,13 @@ def anchors(text: str) -> set[str]:
 
 
 def label(text: str) -> str:
-    return " ".join(text.split()).lower()
+    return " ".join(text.split()).casefold()
 
 
 def organized_section(text: str) -> str | None:
     """The body of the index's "How this folder is organized" section, subsections included; None without one.
     Only a heading whose whole text is the marker counts: "How releases are organized" does not."""
-    lines = prose(text)
+    lines = visible_lines(text)
     out: list[str] | None = None
     level = 0
     for i, line in enumerate(lines):
@@ -267,7 +272,10 @@ def main() -> int:
         hidden = "\n".join(c[4:-3] for c in COMMENT.findall(body))
         links += [(b or c, False) for _, b, c in LINK.findall(hidden)]
         links += [(b or c, False) for _, b, c in REF_DEF.findall(hidden)]
-        links += [(b or c, label(a) in used) for a, b, c in defs]
+        for name, angle, plain in defs:
+            key = label(name)
+            links.append((angle or plain, key in used))
+            used.discard(key)  # Later definitions are checked but cannot be clicked.
         for target, clickable in links:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
                 continue

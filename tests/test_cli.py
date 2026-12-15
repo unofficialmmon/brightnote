@@ -70,6 +70,23 @@ class BrightnoteTest(unittest.TestCase):
         self.assertEqual([x['id'] for x in self.data('suggest', sub)['suggestions']], ['maven-build'])
         self.assertFalse((self.project / 'should-not-exist').exists())
 
+    def test_suggestions_flag_constraints_without_changing_the_evidence(self):
+        (self.project / 'package.json').write_text(json.dumps({
+            'dependencies': {'fastify': '*', '@testing-library/react': '*', 'react': '*'},
+        }))
+        (self.project / 'Package.swift').touch()
+        rows = self.data()['suggestions']
+        self.assertEqual(rows, self.data('suggest')['suggestions'])
+        self.assertEqual({row['id']: (row['conditional'], row['has_limitations']) for row in rows}, {
+            'fastify-best-practices': (False, False), 'react-testing': (True, True),
+            'swift-testing-expert': (True, True), 'vercel-react-best-practices': (False, True),
+        })
+        output = self.invoke('suggest')
+        self.assertRegex(output, r'swift-testing-expert +Package.swift \[조건부\]')
+        self.assertIn('→ react [제약 있음]', output)
+        self.assertIn('→ fastify\n', output)
+        self.assertIn('brightnote show react-testing', output)
+
     def test_invalid_manifest_and_directory(self):
         self.data('suggest', 'missing', status=1)
         for raw in ('{', '[]', '{"dependencies": "react"}', '{"devDependencies":null}'):
@@ -78,7 +95,7 @@ class BrightnoteTest(unittest.TestCase):
 
     def test_find_and_read(self):
         all_items = self.data('find')['items']
-        self.assertEqual(len({x['id'] for x in all_items}), 77)
+        self.assertEqual(len({x['id'] for x in all_items}), 82)
         self.assertEqual(self.data('find', 'nothing-here')['items'], [])
         self.assertIn('react-testing', self.invoke('find', 'ReAcT'))
         self.assertIn('change-plan', self.invoke('find', '계획'))
@@ -87,6 +104,116 @@ class BrightnoteTest(unittest.TestCase):
         self.assertEqual(show['license'], 'MIT')
         self.assertTrue(show['repository'])
         self.assertIn('react-testing', self.invoke('show', 'react-testing'))
+
+    def test_core_roles_are_available_by_task_and_by_id(self):
+        roles = self.data('bundle')['skills']
+        for name, queries in {
+            'change-plan': ('변경 계획', '제품 문제', '문제 정의', '사용자 요구', '요구사항 분석',
+                            '마이그레이션 계획', 'migration', '스키마 변경', '데이터 이전', '백필',
+                            '버전 업그레이드', '의존성 업데이트', '신구 버전', '배포 순서', '전환 계획', '롤백'),
+            'ui-benchmark': ('UI 완성도', '화면 개선', '디자인 가이드라인', '디자인 검토',
+                             '정보 위계', '정보 밀도', '반응형 디자인', '표 디자인', '카드 배치'),
+            'user-qa': ('사용자 과업', '화면 QA', 'UI QA', '실사용 검증', '화면 깨짐', '긴 이름',
+                        '좁은 화면', '빈 상태', '부분 응답', '다국어 QA'),
+            'research': ('기술 조사', '기술 선정', '기술 선택', '대안 비교', '라이브러리 비교',
+                         '도입 검토', '도입 비용', '버전 지원', '버전 호환', '라이선스', '유지보수'),
+            'architecture': ('도메인 모델링', '업무 용어', '업무 규칙', '상태 전이', '모듈 경계',
+                             '모듈 책임', '구조 검토', '아키텍처 설계', '공통화', '공통 라이브러리',
+                             '공유 스키마', '다른 서비스 영향', '소비자 영향', '모듈 리팩토링'),
+            'performance': ('병목', '느려짐', '성능 측정', '성능 저하', '응답 시간', '속도 개선', 'API 지연',
+                            '처리량', 'CPU', 'I/O', '메모리 사용량', '메모리 누수', '프로파일링',
+                            '벤치마크', '쿼리 성능'),
+            'web-accessibility': ('웹 접근성', '웹 접근성 검토', '웹 접근성 점검', '웹 접근성 검사', 'a11y',
+                                  'WCAG 2.2', 'WAI-ARIA', '키보드 탐색', '키보드 조작', '탭 이동',
+                                  '스크린 리더', '스크린리더', '색상 대비', '대체 텍스트',
+                                  '웹 포커스', '모달 포커스', '모달 포커스 복귀', '리플로우'),
+            'debugging': ('디버깅', '버그 재현', '원인 추적', '운영 장애', '운영 가시성', '관측성',
+                          '관측 가능성', 'observability', '로그 분석', '운영 지표', '모니터링', '계측 설계',
+                          '분산 추적', '트레이스', '트레이싱', '장애 알림'),
+            'regression-proof': ('회귀 테스트', '회귀 검사', '회귀 증거', '테스트 설계', '통합 테스트',
+                                 'Mock', '리팩토링 테스트', '동작 보존'),
+            'data-integrity': ('데이터 정합성', '동시성', '동시 실행', '경쟁 상태',
+                               '중복 요청', '중복 처리', '부분 실패'),
+            'lean-code': ('리뷰 의견', '리뷰 피드백', '리뷰 코멘트', '리뷰 검증', '리뷰 대응',
+                          '주석 점검', '저장소 감사', '코드 검토'),
+            'security-review': ('보안 검토', '보안 리뷰'),
+            'tech-docs': ('기술 문서', '문서 일관성', '용어 통일', 'README', '사용법', 'PR 설명', '인계문'),
+            'natural-writing': ('한국어 교정', '문장 편집', '문장 다듬기', '맞춤법 검사', '띄어쓰기',
+                                '번역투', '문체', 'AI 말투'),
+            'intake': ('브리프 합의', '기획 검토', '완료 기준', '인수 기준'),
+            'workflow': ('승인본 실행', '독립 검토', '인수 확인'),
+        }.items():
+            for query in queries:
+                with self.subTest(query=query):
+                    self.assertEqual([row['id'] for row in self.data('find', query)['items']], [name])
+            with self.subTest(role=name):
+                shown = self.data('show', name)['items'][0]
+                self.assertEqual(shown['body'], (ROOT / 'skills' / name / 'SKILL.md').read_text())
+                self.assertIn(name, roles)
+
+    def test_find_by_task_filters_candidates_without_guessing_the_stack(self):
+        for query, expected in {
+            '코드 리뷰': {'lean-code', 'nestjs-best-practices'}, 'NestJS 리뷰': {'nestjs-best-practices'},
+            '용어': {'architecture', 'tech-docs'}, '업무 용어': {'architecture'},
+            '문서': {'tech-docs', 'storybook'}, 'UI 문서화': {'storybook'},
+            '마이그레이션': {'change-plan', 'mariadb-features'},
+            'DB 마이그레이션': {'change-plan', 'mariadb-features'},
+            'Oracle 마이그레이션': {'mariadb-features'}, '배치 재시작': {'spring-batch'},
+            '비교': {'research', 'ui-benchmark'}, '디자인 비교': {'ui-benchmark'},
+            '반응형 레이아웃': {'ui-benchmark', 'expo-native-ui', 'flutter-build-responsive-layout'},
+            'Flutter 반응형': {'flutter-build-responsive-layout'},
+            '다국어': {'user-qa', 'i18next'}, '부분 실패': {'data-integrity'},
+            '성능 분석': {'performance', 'jetpack-compose-performance'},
+            'Compose 성능 분석': {'jetpack-compose-performance'},
+            '성능 최적화': {'performance', 'vercel-react-best-practices'},
+            '리액트 성능 최적화': {'vercel-react-best-practices'},
+            '쿼리 최적화': {'performance', 'mariadb-query-optimization', 'supabase-postgres-best-practices'},
+            '리팩토링': {'architecture', 'regression-proof'},
+            '모듈 설계': {'architecture', 'nestjs-best-practices'},
+            'NestJS 모듈 설계': {'nestjs-best-practices'},
+            '모듈 분리': {'architecture', 'android-clean-architecture'},
+            '의존 방향': {'architecture', 'android-clean-architecture', 'archunit'},
+            '순환 참조': {'architecture', 'archunit'}, 'Java 의존 방향': {'archunit'},
+            '단위 테스트': {'regression-proof', 'swift-testing-expert', 'vitest'},
+            'Vitest 단위 테스트': {'vitest'},
+            'API 계약': {'api-contract'}, '하위 호환': {'api-contract'},
+            '멱등성': {'data-integrity', 'api-contract'}, 'API 멱등성': {'api-contract'},
+            '트랜잭션': {'data-integrity', 'jpa-patterns'}, 'JPA 트랜잭션': {'jpa-patterns'},
+            '재시도': {'data-integrity', 'api-contract', 'expo-data-fetching'},
+            '생성 코드': {'generated-code'}, 'Security spring': {'spring-security'},
+            'Mapper XML': {'mybatis'}, '동적 SQL': {'mybatis', 'mybatis-dynamic-sql'},
+            'SQL DSL': {'mybatis-dynamic-sql'}, 'MBG': {'mybatis-generator'},
+            '마리아DB 쿼리 최적화': {'mariadb-query-optimization'},
+            'EXPLAIN': {'mariadb-query-optimization', 'supabase-postgres-best-practices'},
+            'Redis 연결': {'redis-connections'},
+            '접근성': {'web-accessibility', 'accessibility-react-native', 'react-testing'},
+            'accessibility': {'web-accessibility', 'accessibility-react-native'},
+            '접근성 native': {'accessibility-react-native'}, 'axe 접근성': {'react-testing'},
+            'mybatis': {'mybatis', 'mybatis-dynamic-sql', 'mybatis-generator'},
+        }.items():
+            with self.subTest(query=query):
+                self.assertEqual({row['id'] for row in self.data('find', query)['items']}, expected)
+        self.assertEqual(self.data('find', 'Mapper', 'XML'), self.data('find', '  mapper  xml '))
+        self.assertEqual(self.data('suggest')['suggestions'], [])
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_find_shows_task_and_flags_without_replacing_original_limitations(self):
+        entries = json.loads((ROOT / 'library/catalog.json').read_text())['entries']
+        rows = {row['id']: row for row in self.data('find')['items']}
+        for name, entry in entries.items():
+            with self.subTest(name=name):
+                self.assertRegex(rows[name].get('summary', ''), '[가-힣]')
+                self.assertEqual(rows[name]['conditional'], entry.get('conditional', False))
+                self.assertEqual(rows[name]['has_limitations'], bool(entry.get('limitations')))
+        self.assertIn('[조건부]', self.invoke('find', 'react-testing'))
+        limited = self.invoke('find', 'python-type-safety')
+        self.assertIn('[제약 있음]', limited)
+        self.assertIn('brightnote show', limited)
+        self.assertNotIn('brightnote show', self.invoke('find', 'Mapper XML'))
+        self.assertIn('[조건부]', self.invoke('show', 'react-testing'))
+        shown = self.data('show', 'react-testing')['items'][0]
+        self.assertEqual(shown['limitations'], entries['react-testing']['limitations'])
+        self.assertTrue(any(isinstance(note, dict) for note in shown['limitations']))
 
     def test_aliases_view_documents_only(self):
         for alias, expected in {
@@ -122,13 +249,13 @@ class BrightnoteTest(unittest.TestCase):
 
     def test_check_counts(self):
         report = self.data('check')
-        self.assertEqual((report['roles'], report['technical'], report['files']), (11, 66, 873))
+        self.assertEqual((report['roles'], report['technical'], report['files']), (16, 66, 878))
 
     def test_bundle_preview_export_and_no_overwrite(self):
-        self.assertEqual(len(self.data('bundle')['skills']), 11)
+        self.assertEqual(len(self.data('bundle')['skills']), 16)
         preview = self.data('bundle', 'vite', 'rust-skills')
         self.assertIsNone(preview['out'])
-        self.assertEqual(len(preview['skills']), 13)
+        self.assertEqual(len(preview['skills']), 18)
         self.assertEqual(list(self.project.iterdir()), [])
         out = self.project / '새 묶음'
         saved = self.data('bundle', 'vite', 'rust-skills', '--out', out)
@@ -144,6 +271,40 @@ class BrightnoteTest(unittest.TestCase):
         marker.write_text('local changes')
         self.data('bundle', '--out', out, status=1)
         self.assertEqual(marker.read_text(), 'local changes')
+
+    def test_bundle_warns_about_host_directives_without_rewriting_sources(self):
+        ids = ('shadcn', 'playwright-cli', 'rust-skills')
+        expected = {'shadcn': ['allowed-tools', 'dynamic-shell'], 'playwright-cli': ['allowed-tools']}
+        preview = json.loads(self.invoke('--json', 'bundle', *ids))
+        self.assertEqual(preview['host_directives'], expected)
+        self.assertEqual(preview['conditional'], [])
+        self.assertEqual(self.data('bundle', '--namespaced')['host_directives'], {})
+        self.assertNotIn('호스트 실행 주의', self.invoke('bundle', 'rust-skills'))
+        self.assertIn('호스트 실행 주의', self.invoke('bundle', 'playwright-cli'))
+        self.assertEqual(list(self.project.iterdir()), [])
+        out = self.project / 'reference'
+        saved = self.data('bundle', *ids, '--out', out)
+        self.assertEqual(saved['host_directives'], expected)
+        self.invoke('bundle', *ids, '--out', out, status=1)
+        for name in ids:
+            source = ROOT / 'library' / name / 'SKILL.md'
+            self.assertEqual((out / name / 'SKILL.md').read_bytes(), source.read_bytes())
+            self.assertEqual(self.data('show', name)['items'][0]['host_directives'], expected.get(name, []))
+        self.assertIn('호스트 실행 주의', self.invoke('show', 'shadcn'))
+        message = self.invoke('bundle', *ids, '--out', 'another')
+        self.assertIn('shadcn (allowed-tools, dynamic-shell)', message)
+        self.assertIn('playwright-cli (allowed-tools)', message)
+        self.assertLess(message.index('호스트 실행 주의'), message.index('내보낸 위치'))
+
+    def test_web_accessibility_does_not_replace_missing_ecc_skill(self):
+        out = self.project / 'react'
+        self.data('bundle', 'react-testing', '--out', out)
+        source = out / 'react-testing/SKILL.md'
+        self.assertEqual(source.read_bytes(), (ROOT / 'library/react-testing/SKILL.md').read_bytes())
+        link = '../accessibility/SKILL.md'
+        self.assertIn(f']({link})', source.read_text())
+        self.assertFalse((source.parent / link).exists())
+        self.assertTrue((out / 'web-accessibility/SKILL.md').is_file())
 
     def test_namespaced_bundle_keeps_roles_and_links_together(self):
         regular = self.data('bundle')['skills']
@@ -164,10 +325,47 @@ class BrightnoteTest(unittest.TestCase):
             for link in re.findall(r'\]\(([^)]+)\)', path.read_text()):
                 target = (path.parent / link).resolve(strict=True)
                 self.assertTrue(target.is_relative_to(out.resolve()), (path, link))
+        for name in ('brightnote-architecture', 'brightnote-debugging', 'brightnote-data-integrity',
+                     'brightnote-performance'):
+            body = (out / name / 'SKILL.md').read_text()
+            self.assertIn('brightnote-regression-proof', body.split('---', 2)[1])
+            self.assertIn('](../brightnote-regression-proof/SKILL.md)', body)
+        plan = (out / 'brightnote-change-plan/SKILL.md').read_text()
+        self.assertIn('](../brightnote-research/SKILL.md)', plan)
+        self.assertIn('](../brightnote-architecture/SKILL.md)', plan)
+        self.assertIn('](../brightnote-performance/SKILL.md)', plan)
+        self.assertIn('](../brightnote-debugging/SKILL.md)', plan)
+        self.assertIn('`spring-batch`', plan)
+        diagnosis = (out / 'brightnote-debugging/SKILL.md').read_text()
+        self.assertIn('](../brightnote-data-integrity/SKILL.md)', diagnosis)
+        performance = (out / 'brightnote-performance/SKILL.md').read_text()
+        self.assertIn('](../brightnote-data-integrity/SKILL.md)', performance)
+        self.assertIn('`jetpack-compose-performance`', performance)
+        intake = (out / 'brightnote-intake/SKILL.md').read_text()
+        self.assertIn('](../brightnote-architecture/SKILL.md)', intake)
+        self.assertIn('](../brightnote-change-plan/SKILL.md)', intake)
+        workflow = (out / 'brightnote-workflow/SKILL.md').read_text()
+        self.assertIn('](../brightnote-lean-code/SKILL.md)', workflow)
+        research = (out / 'brightnote-research/SKILL.md').read_text()
+        self.assertIn('brightnote-change-plan', research.split('---', 2)[1])
+        proof = (out / 'brightnote-regression-proof/SKILL.md').read_text()
+        self.assertIn('](../brightnote-data-integrity/SKILL.md)', proof)
+        self.assertIn('](../brightnote-user-qa/SKILL.md)', proof)
         review = (out / 'brightnote-lean-code/SKILL.md').read_text()
+        self.assertIn('](../brightnote-data-integrity/SKILL.md)', review)
+        self.assertIn('](../brightnote-performance/SKILL.md)', review)
         self.assertIn('](../brightnote-security-review/SKILL.md)', review)
         self.assertIn('](brightnote-regression-proof/SKILL.md)', (out / 'project-decisions.md').read_text())
         qa = (out / 'brightnote-user-qa/SKILL.md').read_text()
+        design = (out / 'brightnote-ui-benchmark/SKILL.md').read_text()
+        self.assertIn('brightnote-user-qa', design.split('---', 2)[1])
+        self.assertIn('](../brightnote-user-qa/SKILL.md)', design)
+        for body in (design, qa, review):
+            self.assertIn('](../brightnote-web-accessibility/SKILL.md)', body)
+        web = (out / 'brightnote-web-accessibility/SKILL.md').read_text()
+        self.assertIn('brightnote-user-qa', web.split('---', 2)[1])
+        self.assertIn('](../brightnote-user-qa/SKILL.md)', web)
+        self.assertIn('`accessibility-react-native`', web)
         self.assertIn('brightnote-ui-benchmark', qa.split('---', 2)[1])
         self.assertIn('`user-qa/SKILL.md`', qa)
         self.assertEqual(self.data('bundle')['skills'], regular)
@@ -193,6 +391,23 @@ class BrightnoteTest(unittest.TestCase):
         source.parent.rename(repo / 'skills/lost')
         self.data('check', status=1)
 
+    def test_broken_role_links_stop_check_show_and_export(self):
+        repo = self.isolated_source()
+        for path, link in [('intake/SKILL.md', '../change-plan/SKILL.md'),
+                           ('project-decisions.md', 'regression-proof/SKILL.md')]:
+            with self.subTest(path=path):
+                source = repo / 'skills' / path
+                original = source.read_text()
+                self.assertIn(f']({link})', original)
+                source.write_text(original.replace(link, link.replace('SKILL.md', 'missing.md')))
+                for args in [('check',), ('show', '/plan'), ('bundle', '--namespaced', '--out', 'new')]:
+                    error = self.data(*args, status=1)['error']
+                    self.assertIn(path, error)
+                    self.assertIn('missing.md', error)
+                self.assertFalse((self.project / 'new').exists())
+                source.write_text(original)
+        self.data('check')
+
     def test_catalog_name_collision_and_path_escape(self):
         repo = self.isolated_source()
         path = repo / 'library/catalog.json'
@@ -210,6 +425,10 @@ class BrightnoteTest(unittest.TestCase):
         for invalid in ('{"entries": {}, "entries": {}}', '[]', '{'):
             catalog.write_text(invalid)
             self.data('check', status=1)
+        data = json.loads((ROOT / 'library/catalog.json').read_text())
+        data['entries']['vite']['summary'] = '   '
+        catalog.write_text(json.dumps(data))
+        self.assertIn('vite', self.data('check', status=1)['error'])
         data = json.loads((ROOT / 'library/catalog.json').read_text())
         data['entries']['vite']['limitations'] = None
         catalog.write_text(json.dumps(data))

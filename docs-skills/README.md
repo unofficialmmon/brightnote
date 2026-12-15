@@ -1,6 +1,6 @@
 # 문서 관리 Skill
 
-코드 변경을 문서에 반영할 때는 `docs-upkeep`을, 문서 여러 개를 옮기거나 합칠 계획을 세울 때는 `docs-reorg`를 쓴다. **두 Skill은 기본 역할 11개와 별도로 제공한다.** `./brightnote bundle`이나 Pi 확장만으로는 불러올 수 없다.
+코드 변경을 문서에 반영할 때는 `docs-upkeep`을, 문서 여러 개를 옮기거나 합칠 계획을 세울 때는 `docs-reorg`를 쓴다. **두 Skill은 기본 역할과 별도로 제공한다.** `./brightnote bundle`이나 Pi 확장만으로는 불러올 수 없다.
 
 | Skill | 하는 일 | 시작 |
 |---|---|---|
@@ -42,6 +42,7 @@ python3 -I docs-skills/docs-upkeep/scripts/check_docs.py /path/to/my-project
 ```
 
 - 기본으로 `docs/`의 Markdown과 루트 `README.md` 등에서 내부 링크의 대상 파일과 제목이 있는지 확인한다. 파일을 수정하거나 저장소 밖의 문서를 열지 않는다.
+- HTML 주석 속 제목·ID는 링크의 목적지나 배치 채택 근거로 세지 않는다. 참조 이름을 여러 번 정의하면 첫 정의만 독자가 따라갈 수 있다. 주석 속 링크와 뒤의 정의도 대상이 있는지는 검사한다.
 - 색인에 `How this folder is organized` 또는 `How this folder is organised`라는 제목의 절이 있거나 `--layout`을 지정하면 색인에서 문서까지의 경로, frontmatter, 이름, ADR 대체 관계도 검사한다. `--team`은 배치 검사에서만 `owner`와 `updated`를 필수로 추가한다.
 - 색인이 `docs/index.md`라면 `--index index.md`를 쓴다. 도구가 관리하는 `docs/superpowers/`를 제외하려면 `--skip superpowers`를 붙인다.
 - 오류가 있으면 종료 코드 `1`, 경고만 있으면 `0`이다. `docs/`가 없어 검사를 건너뛴 경우도 `0`이므로 요약과 경고를 함께 확인한다.

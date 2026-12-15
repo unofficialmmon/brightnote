@@ -1,6 +1,6 @@
 # 여러 프로젝트에서 Brightnote 쓰기
 
-각 호스트의 사용자 영역에 승인한 개인 원칙과 기본 역할 11개를 한 번 연결한다. 그다음에는 프로젝트에서 `codex`, `claude`, `pi` 중 하나만 실행한다. 새 프로젝트에 파일을 만들거나 Brightnote를 의존성으로 추가할 필요가 없다.
+각 호스트의 사용자 영역에 승인한 개인 원칙과 기본 역할 16개를 한 번 연결한다. 그다음에는 프로젝트에서 `codex`, `claude`, `pi` 중 하나만 실행한다. 새 프로젝트에 파일을 만들거나 Brightnote를 의존성으로 추가할 필요가 없다.
 
 [개인 원칙 원본](../instructions/global.md) · [프로젝트 지침 작성·점검](../skills/tech-docs/SKILL.md) · [호스트 실측과 비교](../evals/instructions.md) · [판단에 쓴 자료](../SOURCES.md#전역과-프로젝트-지침)
 
@@ -17,6 +17,14 @@
 
 전역 지침 없이 시작하면 가장 가볍다. 이미 팀의 안내와 검사가 충분하거나 잠깐 검토만 한다면 그 상태를 택해도 된다. 반면 개인의 작업 경계와 역할을 세 호스트에 매번 설명하지 않으려면 작은 공통 원본이 유용하다. Codex 기본 목록에는 설명이 없어서 **이름에서 목적을 찾을 단서**는 원칙에 남겼다. 모든 호스트의 설정을 바꾸거나 작업별 판정표까지 중복하지 않는다.
 
+[Pi에서 같은 16개 역할로 비교한 결과](../evals/README.md#pi-시작-문맥-대조)에서는 설명과 전역 지침을 줄인 뒤 시작 문맥이 작아졌다. 본문 전달과 실제 역할 선택은 별개다.
+
+## 다른 프로젝트에서 기술 자료 찾기
+
+기본 묶음에는 `library/`와 CLI가 없다. 기술 자료도 참고하려면 본인이 확인한 Brightnote 원본 경로를 세션에서 알려 주거나 개인 지침에만 적어 둔다. 팀 저장소에 개인 경로를 남기거나 호스트에 66개를 등록할 필요는 없다.
+
+예를 들어 “Brightnote 원본은 `/path/to/brightnote`야. 매퍼의 검색 조건이 빠지는 이유를 확인해 줘”라고 요청한다. 실제 경로로 바꿔 쓴다. AI는 해당 프로젝트가 쓰는 매퍼를 먼저 확인한다. XML이면 `/path/to/brightnote/brightnote find Mapper XML`로 좁혀 `show mybatis`에서 제약과 본문을 확인한다. CLI를 실행할 수 없다면 [업무별 안내](../library/README.md)에서 필요한 항목만 읽는다. 원본이 없어도 기본 역할은 그대로 쓸 수 있다.
+
 ## 개인 기본값과 팀 규칙이 다를 때
 
 [개인 원칙](../instructions/global.md)에는 선택 기준만 둔다. **프로젝트 계약과 해당 범위의 관례가 우선**이다. 둘이 어긋나면 어느 쪽이 최신인지 확인한다. 개인 선호 때문에 기존 코드를 일괄 정리하거나 팀 문서에 규칙을 추가하지 않는다.
@@ -32,7 +40,7 @@
 ## 한 번 준비하기
 
 1. **먼저 충돌을 찾는다.** 실제 사용자 경로, 상위 지침과 override, 팀이 관리하는 영역, 플러그인·내장 명령·동명 Skill을 확인한다. 심볼릭 링크는 대상과 소유자를 함께 본다. 모르는 파일, 끊어진 링크, 다른 도구의 생성물, 이름이 같은 다른 구현을 발견하면 해당 연결은 보류한다. 호스트가 목록에 보인다는 이유로 실행 권한을 주지 않는다.
-2. **저장소에서 후보를 확인한다.** `./brightnote bundle --namespaced`는 미리보기다. `--out`을 붙여 기존 부모 아래 **아직 없는 임시 폴더**로 내보내면 기본 역할 11개와 공통 문서만 생긴다. `./brightnote check`는 원본 검사다. 내보낸 본문·링크·실제 로딩은 따로 본다. [CLI 계약](cli.md)을 참고한다.
+2. **저장소에서 후보를 확인한다.** `./brightnote bundle --namespaced`는 미리보기다. `--out`을 붙여 기존 부모 아래 **아직 없는 임시 폴더**로 내보내면 기본 역할 16개와 공통 문서 1개만 생긴다. `./brightnote check`는 원본 검사다. 내보낸 본문·링크·실제 로딩은 따로 본다. [CLI 계약](cli.md)을 참고한다.
 3. **승인한 버전만 연결한다.** 아래는 격리 시험에서 쓴 배치다. 기존 홈에 그대로 복사하라는 명령이 아니다. 개인 원칙은 검토한 일반 파일로 반영하고 기존 개인 블록은 소유자와 합의해 유지한다. 다른 도구가 관리하는 파일을 덮거나 그 위에 두 벌을 겹쳐 넣지 않는다. 개발 중 원본을 홈에 직접 연결하면 미검토 편집도 즉시 적용된다.
 
 | 호스트 | 개인 원칙 기본 위치 | 역할 연결 | 명시적으로 한 번 고를 때 |
@@ -41,11 +49,25 @@
 | Claude Code | `~/.claude/rules/brightnote.md` (사용자 `CLAUDE.md`와 별개) | `~/.claude/skills/` 바로 아래 각 `brightnote-<역할>` 폴더와 `project-decisions.md`를 위 묶음의 같은 이름에 연결 | `/brightnote-tech-docs` |
 | Pi | `~/.pi/agent/AGENTS.md` | Codex와 같은 묶음을 기본 탐색 | `/skill:brightnote-tech-docs` |
 
-예를 들어 Claude의 `~/.claude/skills/brightnote-tech-docs`가 `../../.agents/skills/brightnote/brightnote-tech-docs`를 가리킨다. `../project-decisions.md`는 **작업 디렉터리가 아니라 Skill 파일 기준**이다. 링크 경로와 실제 대상 경로 양쪽에서 열려야 한다. Claude에 상위 폴더 링크 하나만 두면 이 버전에서는 11개가 나타나지 않았다. 사용자 경로를 옮겼거나 링크를 허용하지 않는 환경은 같은 배치를 추정하지 말고 별도로 확인한다. `~/.agents/skills`를 읽는 다른 도구에도 노출될 수 있다.
+예를 들어 Claude의 `~/.claude/skills/brightnote-tech-docs`가 `../../.agents/skills/brightnote/brightnote-tech-docs`를 가리킨다. `../project-decisions.md`는 **작업 디렉터리가 아니라 Skill 파일 기준**이다. 링크 경로와 실제 대상 경로 양쪽에서 열려야 한다. 이전 11개 역할로 시험했을 때 Claude에 상위 폴더 링크 하나만 두면 역할이 나타나지 않았다. 사용자 경로를 옮겼거나 링크를 허용하지 않는 환경은 같은 배치를 추정하지 말고 별도로 확인한다. `~/.agents/skills`를 읽는 다른 도구에도 노출될 수 있다.
 
 ## 명시 명령과 Pi 단축 명령
 
-**기본은 자연어, 직접 고를 때는 호스트의 기본 호출**을 권한다. 위 표의 방식으로 11개 역할 모두를 고를 수 있다. 예를 들어 `tech-docs`에 “다음 세션 인계문만 써 줘”를 붙인다. `brightnote-`는 배포용 이름이다. 원본 조회는 `./brightnote show tech-docs`다. Codex의 `$` 표기는 대화 입력이지 셸 명령이 아니다. Claude의 `/review`나 다른 도구의 `/plan`을 Brightnote 것으로 바꾸지 않는다.
+**기본은 자연어, 직접 고를 때는 호스트의 기본 호출**을 권한다. 위 표에서 역할 이름만 바꿔 쓴다. 예를 들어 `tech-docs`에 “다음 세션 인계문만 써 줘”를 붙인다. `brightnote-`는 배포용 이름이다. 원본 조회는 `./brightnote show tech-docs`다. Codex의 `$` 표기는 대화 입력이지 셸 명령이 아니다. Claude의 `/review`나 다른 도구의 `/plan`을 Brightnote 것으로 바꾸지 않는다.
+
+| 요청 | Pi 개인 묶음 | Pi 일회용 원본 |
+|---|---|---|
+| [“새 라이브러리를 도입할지 비교만 해 줘”](../skills/research/SKILL.md) | `/skill:brightnote-research` | `/skill:research` |
+| [“모달을 닫을 때 포커스가 어디로 갈지 코드만 봐 줘”](../skills/web-accessibility/SKILL.md) | `/skill:brightnote-web-accessibility` | `/skill:web-accessibility` |
+| [“검색 지연이 어디서 생기는지 기록만 봐 줘”](../skills/performance/SKILL.md) | `/skill:brightnote-performance` | `/skill:performance` |
+| [“가끔 저장이 안 돼. 원인만 찾아 줘”](../skills/debugging/SKILL.md) | `/skill:brightnote-debugging` | `/skill:debugging` |
+| [“저장된 뒤 응답이 끊겨서 다시 보내면 두 번 반영될까?”](../skills/data-integrity/SKILL.md) | `/skill:brightnote-data-integrity` | `/skill:data-integrity` |
+| [“상태 전이 규칙을 어느 모듈에 둘까?”](../skills/architecture/SKILL.md) | `/skill:brightnote-architecture` | `/skill:architecture` |
+| [“리팩토링 전후에 동작이 같은지 확인할 테스트만 설계해 줘”](../skills/regression-proof/SKILL.md) | `/skill:brightnote-regression-proof` | `/skill:regression-proof` |
+| [“정식 브리프에서 더 합의할 항목을 짚어 줘”](../skills/intake/SKILL.md) | `/skill:brightnote-intake` | `/skill:intake` |
+| [“승인한 브리프대로 구현하고 인수 근거를 정리해 줘”](../skills/workflow/SKILL.md) | `/skill:brightnote-workflow` | `/skill:workflow` |
+
+위 역할에는 별도 단축 명령이 없다. 저장소를 갱신해도 이미 복사해 둔 개인 묶음에는 새 역할이 자동으로 추가되지 않는다.
 
 Pi에서 짧은 입력과 자동완성이 더 편하면 [기존 확장](../pi/brightnote.ts)을 한 번만 연결한다. 승인 후 검토한 `pi/` 폴더 전체(`brightnote.ts`, `aliases.json`, `prompts/`)를 별도 위치에 보존하고 사용자 설정의 기존 `extensions` 목록에 해당 `brightnote.ts` 경로 하나만 추가하는 방식이다. 다른 항목은 유지한다. 설정에 등록했다면 `-e`를 겹쳐 쓰거나 `prompts/`를 따로 등록하지 않는다. 필요 없으면 확장 연결만 빼고 기본 호출을 유지할 수 있다.
 
@@ -57,7 +79,11 @@ Pi에서 짧은 입력과 자동완성이 더 편하면 [기존 확장](../pi/br
 
 ## 프로젝트별 사용 예
 
+- **“정말 푸시 알림이 필요할까?”** 어떤 일을 놓쳤는지와 푸시가 그 문제를 풀지 구분한다. 푸시가 필수라고 이미 정했다면 임의로 다른 수단을 고르지 않는다.
+- **“받은 리뷰의 2번만 검증해 줘.”** 지적한 문제가 현재도 있는지, 제안대로 하면 다른 입력이 깨지는지 따로 답한다. 코드를 고치거나 댓글을 올리지 않는다.
+- **“이 안내의 띄어쓰기만 고쳐 줘.”** 허용되는 표기나 말투는 그대로 둔다. **“안내와 사용 예가 맞아?”**라면 대상 버전의 명령·용어와 예시 결과를 대조한다. 문서에 나온 명령을 임의로 실행하지 않는다.
 - **“이 코드 문제 없는지 봐 줘.”** 지적과 근거만 답한다. **“같은 동작으로 간단하게 고쳐 줘.”**라면 변경 범위의 호출부를 확인하고 수정 전후 같은 사례를 실행한다. 질문 하나에 브리프나 워커를 붙이지 않는다.
+- **“두 화면에서 말하는 승인이 같은 뜻이야?”** 누가 무엇을 승인하며 무엇이 달라지는지 사례로 대조한다. 규칙만 물으면 모듈 재편을 제안하거나 용어집을 만들지 않는다.
 - **“다른 서비스에 영향이 있을까?”** 공개 계약과 실제 소비자를 따라간다. 접근할 수 없는 서비스는 미확인이다. 여러 모듈을 바꾸라는 후속 요청이 있어야 순서와 호환 기간을 정해 구현한다.
 - **“이 프로젝트에 맞는 AGENTS.md 만들어 줘.”** 기존 문서·실행 환경·검사를 대조한다. 예를 들어 줄바꿈 도구가 실패해도 종료 코드가 0이라면 `루트에서 python3 -B check.py를 실행해 출력이 newline인지 본다`가 유용하다. 실제로 그런 프로젝트에만 해당한다. 이미 충분한 README가 있으면 필요 없는 새 규칙 대신 해당 절을 가리킨다. 요청이 단순 자문이면 파일을 만들지 않는다.
 - **“지금 지침이 맞는지 검토해 줘.”** 루트가 가리키는 스크립트는 없어졌지만 `make verify`가 CI와 같은 테스트를 실행한다면 근거와 교체안을 답한다. 그 검사가 계약 위반을 잡으면 코드를 이유로 계약부터 지우지 않는다. 검토만으로는 수정하지 않는다.

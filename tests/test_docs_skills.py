@@ -519,6 +519,38 @@ class SecondReviewTests(RepoCase):
                 (self.assertNotIn if reachable else self.assertIn)(missing, result.stdout)
                 self.assertEqual(result.returncode, 0 if reachable else 1, result.stdout)
 
+    def test_commented_headings_and_ids_are_not_anchors(self):
+        self.only_setup()
+        self.write('docs/README.md', '# Guide\n\n[Setup](guides/local-setup.md#install)\n'
+                   '[Old](guides/local-setup.md#old)\n[Current](guides/local-setup.md#current)\n')
+        self.write('docs/guides/local-setup.md', '# Setup\n\n<!--\n## Install\n<a id="old"></a>\n-->\n\n## Current\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        for anchor in ('install', 'old'):
+            self.assertIn(f'link guides/local-setup.md#{anchor} names no heading', result.stdout)
+        self.assertNotIn('#current', result.stdout)
+
+    def test_commented_layout_marker_does_not_enable_layout(self):
+        self.only_setup()
+        self.write('docs/README.md', '# Guide\n\n<!--\n## How this folder is organized\n-->\n\n'
+                   '[Setup](guides/local-setup.md)\n')
+        self.write('docs/guides/local-setup.md', '# Plain guide\n')
+        result = self.check('--team')
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('layout rules not checked', result.stdout)
+        self.assertIn('no frontmatter', self.check('--layout').stdout)
+
+    def test_only_first_reference_definition_is_reachable(self):
+        self.only_setup()
+        self.write('docs/guides/other.md', '---\nstatus: draft\n---\n\n# Other\n')
+        self.write('docs/README.md', self.INDEX.format(use='[Setup][INSTALL]') +
+                   '[Install]: guides/other.md\n[install]: guides/missing.md\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertNotIn('local-setup.md: not reachable', result.stdout)
+        self.assertIn('guides/other.md: not reachable', result.stdout)
+        self.assertIn('broken link guides/missing.md', result.stdout)
+
     def test_links_in_comments_are_still_checked(self):
         self.only_setup()
         self.write('docs/README.md', self.INDEX.format(use='[설치][install]\n\n<!-- [old](guides/gone.md) -->'))

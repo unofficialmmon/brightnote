@@ -4,6 +4,7 @@
   "entries": {
     "accessibility-react-native": {
       "group": "mobile",
+      "summary": "React Native·Expo 접근성: 화면 읽기, 레이블, 포커스와 조작",
       "repository": "https://github.com/ucdavis/ai-skills-registry.git",
       "revision": "c0b2e4b0289836a8db9cebf996869c7cc4344c41",
       "path": "skills/accessibility-react-native",
@@ -17,6 +18,7 @@
     },
     "android-clean-architecture": {
       "group": "mobile",
+      "summary": "안드로이드·KMP 클린 아키텍처, 모듈 의존 방향과 유스케이스 분리",
       "repository": "https://github.com/affaan-m/ECC",
       "revision": "9b081280bc52ee6f22a2e0463761b318936dd980",
       "path": "skills/android-clean-architecture",
@@ -27,6 +29,7 @@
     },
     "animate-expo": {
       "group": "mobile",
+      "summary": "React Native·Expo 애니메이션, 제스처와 Reanimated 실행 스레드",
       "repository": "https://github.com/emilkowalski/skills",
       "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "path": "skills/animate-expo",
@@ -42,6 +45,7 @@
     },
     "api-contract": {
       "group": "tools",
+      "summary": "HTTP API 계약, OpenAPI 응답 형식·오류·하위 호환과 재시도 멱등성",
       "repository": "OMP/CODEGEN-derived",
       "revision": "agent-reference-2026-08-28",
       "path": "skills/core/api-contract",
@@ -68,6 +72,7 @@
     },
     "archunit": {
       "group": "jvm",
+      "summary": "Java 의존 방향, 계층 경계와 순환 참조를 검증하는 ArchUnit 테스트",
       "repository": "unofficialmmon/veyrix",
       "revision": "local-authored-2026-12-01",
       "path": "skills/archunit",
@@ -78,6 +83,7 @@
     },
     "capacitor-expert": {
       "group": "mobile",
+      "summary": "Capacitor 버전, 앱 구성과 네이티브 플러그인 연동",
       "repository": "https://github.com/capawesome-team/skills.git",
       "revision": "e2b659c5bc42323f3362999abb69bb62655a87da",
       "path": "skills/capacitor-expert",
@@ -88,6 +94,7 @@
     },
     "capacitor-react": {
       "group": "mobile",
+      "summary": "React 컴포넌트에서 Capacitor 플러그인과 훅 사용",
       "repository": "https://github.com/capawesome-team/skills.git",
       "revision": "e2b659c5bc42323f3362999abb69bb62655a87da",
       "path": "skills/capacitor-react",
@@ -98,6 +105,7 @@
     },
     "compose-multiplatform-patterns": {
       "group": "mobile",
+      "summary": "Compose Multiplatform·KMP 화면의 상태 관리, 테마와 플랫폼별 UI",
       "repository": "https://github.com/affaan-m/ECC",
       "revision": "9b081280bc52ee6f22a2e0463761b318936dd980",
       "path": "skills/compose-multiplatform-patterns",
@@ -108,6 +116,7 @@
     },
     "compose-ui-testing-patterns": {
       "group": "mobile",
+      "summary": "Jetpack Compose UI 테스트, 시맨틱 속성·포커스·스크린샷 검증",
       "repository": "https://github.com/chrisbanes/skills",
       "revision": "9427b3a293dbb1f8c8331099020e0c419dbd1481",
       "path": "skills/compose-ui-testing-patterns",
@@ -122,6 +131,7 @@
     },
     "edge-to-edge": {
       "group": "mobile",
+      "summary": "Android Compose 시스템 바에 가려지는 화면과 insets 처리",
       "repository": "https://github.com/android/skills",
       "revision": "1e5e7ae6138bebd0835d0d5854b0b9adfeed3181",
       "path": "system/edge-to-edge",
@@ -132,6 +142,7 @@
     },
     "expo-data-fetching": {
       "group": "mobile",
+      "summary": "Expo 데이터 요청, React Query 캐시·재시도·오프라인 처리",
       "repository": "https://github.com/expo/skills.git",
       "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
       "path": "plugins/expo/skills/expo-data-fetching",
@@ -145,6 +156,7 @@
     },
     "expo-design-system": {
       "group": "mobile",
+      "summary": "Expo 디자인 시스템, 테마·디자인 토큰·공통 컴포넌트",
       "repository": "https://github.com/expo/skills.git",
       "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
       "path": "plugins/expo/skills/expo-design-system",
@@ -155,6 +167,7 @@
     },
     "expo-native-ui": {
       "group": "mobile",
+      "summary": "Expo 네이티브 화면, 플랫폼 컨트롤·아이콘·반응형 레이아웃",
       "repository": "https://github.com/expo/skills.git",
       "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
       "path": "plugins/expo/skills/expo-native-ui",
@@ -165,6 +178,7 @@
     },
     "expo-overview": {
       "group": "mobile",
+      "summary": "Expo SDK·EAS·Expo Go 환경과 버전 확인",
       "repository": "https://github.com/expo/skills.git",
       "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
       "path": "plugins/expo/skills/expo-overview",
@@ -175,6 +189,7 @@
     },
     "expo-router": {
       "group": "mobile",
+      "summary": "Expo 파일 기반 라우팅, 동적 경로·화면 이동·모달",
       "repository": "https://github.com/expo/skills.git",
       "revision": "1223b9b2e3e2081f6728369472601990515d9c58",
       "path": "plugins/expo/skills/expo-router",
@@ -185,6 +200,7 @@
     },
     "fastify-best-practices": {
       "group": "node",
+      "summary": "Fastify 서버 라우트, 플러그인과 요청 검증",
       "repository": "https://github.com/mcollina/skills.git",
       "revision": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
       "path": "skills/fastify",
@@ -198,6 +214,7 @@
     },
     "flutter-add-widget-test": {
       "group": "mobile",
+      "summary": "Flutter 위젯 테스트, 탭·스크롤·텍스트 입력 검증",
       "repository": "https://github.com/flutter/agent-plugins",
       "revision": "66b6d25a38a4bd2affc8f125562330c41bd46555",
       "path": "skills/flutter-add-widget-test",
@@ -208,6 +225,7 @@
     },
     "flutter-build-responsive-layout": {
       "group": "mobile",
+      "summary": "Flutter 반응형 화면과 기기 크기별 레이아웃",
       "repository": "https://github.com/flutter/agent-plugins",
       "revision": "66b6d25a38a4bd2affc8f125562330c41bd46555",
       "path": "skills/flutter-build-responsive-layout",
@@ -218,6 +236,7 @@
     },
     "flutter-setup-declarative-routing": {
       "group": "mobile",
+      "summary": "Flutter 선언형 라우팅, go_router와 딥 링크",
       "repository": "https://github.com/flutter/agent-plugins",
       "revision": "66b6d25a38a4bd2affc8f125562330c41bd46555",
       "path": "skills/flutter-setup-declarative-routing",
@@ -228,6 +247,7 @@
     },
     "generated-code": {
       "group": "tools",
+      "summary": "생성 코드의 수정 원본 찾기: OpenAPI 클라이언트·DTO, 스키마와 생성기 설정",
       "repository": "CODEGEN-derived",
       "revision": "agent-reference-2026-08-28",
       "path": "skills/core/generated-code",
@@ -243,6 +263,7 @@
     },
     "i18next": {
       "group": "web",
+      "summary": "국제화, 다국어 번역·복수형·숫자·통화 서식",
       "repository": "https://github.com/TerminalSkills/skills.git",
       "revision": "33b765f0904561257112a98d21df5383a6e77113",
       "path": "skills/i18next",
@@ -253,6 +274,7 @@
     },
     "java-style": {
       "group": "jvm",
+      "summary": "자바 수기 코드의 명명·서식, 상수·Optional·null 처리",
       "repository": "agent-reference java-style plus selected java-coding-standards conventions",
       "revision": "agent-reference-2026-08-31",
       "path": "skills/java-spring/java-style",
@@ -279,6 +301,7 @@
     },
     "jetpack-compose-performance": {
       "group": "mobile",
+      "summary": "Jetpack Compose 성능 분석, 리컴포지션 비용과 프레임 끊김",
       "repository": "https://github.com/android/skills",
       "revision": "3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9",
       "path": "jetpack-compose/jetpack-compose-performance",
@@ -293,6 +316,7 @@
     },
     "jpa-patterns": {
       "group": "jvm",
+      "summary": "JPA·Hibernate 엔티티 연관관계, 트랜잭션과 조회 성능",
       "repository": "https://github.com/affaan-m/ECC",
       "revision": "4da6deac1888690e7fb8572d097ee23db630f7a0",
       "path": "skills/jpa-patterns",
@@ -303,6 +327,7 @@
     },
     "kakao-maps": {
       "group": "web",
+      "summary": "카카오 지도 JavaScript SDK 로딩, 마커·오버레이·클러스터링",
       "repository": "unofficialmmon/veyrix",
       "revision": "local-authored-2026-12-01",
       "path": "skills/kakao-maps",
@@ -313,6 +338,7 @@
     },
     "kotlin-patterns": {
       "group": "jvm",
+      "summary": "코틀린 코루틴, null 안전성과 DSL 작성",
       "repository": "https://github.com/affaan-m/ECC",
       "revision": "9b081280bc52ee6f22a2e0463761b318936dd980",
       "path": "skills/kotlin-patterns",
@@ -323,6 +349,7 @@
     },
     "mariadb-features": {
       "group": "data",
+      "summary": "마리아DB 고유 기능, MySQL과의 차이와 Oracle 마이그레이션",
       "repository": "https://github.com/MariaDB/skills",
       "revision": "86623494f8051e766c973d35c1f07368c3b4c267",
       "path": "mariadb-features",
@@ -333,6 +360,7 @@
     },
     "mariadb-query-optimization": {
       "group": "data",
+      "summary": "마리아DB 쿼리 최적화, 느린 SQL의 EXPLAIN 실행 계획·인덱스·페이지네이션",
       "repository": "https://github.com/MariaDB/skills",
       "revision": "86623494f8051e766c973d35c1f07368c3b4c267",
       "path": "mariadb-query-optimization",
@@ -343,6 +371,7 @@
     },
     "markdown": {
       "group": "tools",
+      "summary": "마크다운 문법, CommonMark와 Bitbucket 호환 표기",
       "repository": "https://github.com/quatico-solutions/agent-skills.git",
       "revision": "eccdad1b3d1d01b983b228328946ca088ab9842e",
       "path": "skills/markdown",
@@ -353,6 +382,7 @@
     },
     "maven-build": {
       "group": "jvm",
+      "summary": "메이븐 pom.xml 의존성, 플러그인·프로필·멀티 모듈 빌드",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/maven-build",
@@ -368,6 +398,7 @@
     },
     "mermaid-diagrams": {
       "group": "tools",
+      "summary": "Mermaid 다이어그램, 흐름도·시퀀스·클래스 관계 표현",
       "repository": "https://github.com/softaworks/agent-toolkit.git",
       "revision": "3027f20f3181758385a1bb8c022d4041dfb4de84",
       "path": "skills/mermaid-diagrams",
@@ -378,6 +409,7 @@
     },
     "mobile-android-design": {
       "group": "mobile",
+      "summary": "안드로이드 네이티브 화면 설계, Material Design 3와 Jetpack Compose",
       "repository": "https://github.com/wshobson/agents",
       "revision": "c4b82b0ad771190355eb8e204b1329732a18449a",
       "path": "plugins/ui-design/skills/mobile-android-design",
@@ -388,6 +420,7 @@
     },
     "mobile-ios-design": {
       "group": "mobile",
+      "summary": "iOS 네이티브 화면 설계, Apple HIG와 SwiftUI",
       "repository": "https://github.com/wshobson/agents",
       "revision": "c4b82b0ad771190355eb8e204b1329732a18449a",
       "path": "plugins/ui-design/skills/mobile-ios-design",
@@ -398,6 +431,7 @@
     },
     "mobile-native": {
       "group": "web",
+      "summary": "모바일 웹·PWA의 터치 반응, CSS와 화면 표시 설정",
       "repository": "https://github.com/emilkowalski/skills",
       "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "path": "skills/mobile-native",
@@ -412,6 +446,7 @@
     },
     "mybatis": {
       "group": "jvm",
+      "summary": "마이바티스 Mapper XML 등록, namespace·statement id, 결과 매핑과 동적 SQL 조건절",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/mybatis",
@@ -427,6 +462,7 @@
     },
     "mybatis-dynamic-sql": {
       "group": "jvm",
+      "summary": "마이바티스 동적 SQL DSL, DynamicSqlSupport·조인·렌더링",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/mybatis-dynamic-sql",
@@ -442,6 +478,7 @@
     },
     "mybatis-generator": {
       "group": "jvm",
+      "summary": "마이바티스 MBG 설정, 스키마에서 매퍼·모델 재생성",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/mybatis-generator",
@@ -457,6 +494,7 @@
     },
     "navigation-3": {
       "group": "mobile",
+      "summary": "Android Jetpack Navigation 3 전환, 딥 링크와 백 스택",
       "repository": "https://github.com/android/skills",
       "revision": "7f7b21730a605d112ca9f79b6e40105ce7b670ee",
       "path": "navigation/navigation-3",
@@ -471,6 +509,7 @@
     },
     "nestjs-best-practices": {
       "group": "node",
+      "summary": "NestJS 모듈 설계, 의존성 주입과 서버 코드 리뷰",
       "repository": "https://github.com/Kadajett/agent-nestjs-skills",
       "revision": "3986e0cede33958e000f959031cbee0cd83c2941",
       "path": "skills/nestjs-best-practices",
@@ -485,6 +524,7 @@
     },
     "nodejs-backend-patterns": {
       "group": "node",
+      "summary": "Node.js 백엔드 서버 설계, 미들웨어와 오류 처리",
       "repository": "https://github.com/sickn33/agentic-awesome-skills",
       "revision": "a71166d97698d91aae29e943af2bbb7bb15add2c",
       "path": "skills/nodejs-backend-patterns",
@@ -495,6 +535,7 @@
     },
     "playwright-cli": {
       "group": "tools",
+      "summary": "Playwright CLI 브라우저 자동화, 웹 페이지 조작과 테스트",
       "repository": "microsoft/playwright",
       "revision": "2fd57cbd300fac9e4a07dc056c233c5fccce015d",
       "path": "packages/playwright-core/src/tools/skills/playwright-cli",
@@ -509,6 +550,7 @@
     },
     "pnpm": {
       "group": "node",
+      "summary": "패키지 의존성 관리, 워크스페이스·카탈로그·패치",
       "repository": "https://github.com/antfu/skills",
       "revision": "a74f281a27dadc02397bc1a174b0f2c97531b6ae",
       "path": "skills/pnpm",
@@ -519,6 +561,7 @@
     },
     "prisma-client-api": {
       "group": "data",
+      "summary": "Prisma Client 모델 조회, 필터와 데이터 생성·수정·삭제",
       "repository": "prisma/skills",
       "revision": "be16a8740d01363d13552b317042431ee8dfc581",
       "path": "prisma-client-api",
@@ -533,6 +576,7 @@
     },
     "python-code-style": {
       "group": "languages",
+      "summary": "파이썬 코드 스타일, 린트·포맷·명명과 docstring",
       "repository": "https://github.com/wshobson/agents",
       "revision": "156b7a5e7a8b93642628a339ee4039c925b34c7f",
       "path": "plugins/python-development/skills/python-code-style",
@@ -548,6 +592,7 @@
     },
     "python-type-safety": {
       "group": "languages",
+      "summary": "파이썬 타입 힌트, 제네릭·Protocol과 정적 타입 검사",
       "repository": "https://github.com/wshobson/agents",
       "revision": "156b7a5e7a8b93642628a339ee4039c925b34c7f",
       "path": "plugins/python-development/skills/python-type-safety",
@@ -563,6 +608,7 @@
     },
     "react-native-best-practices": {
       "group": "mobile",
+      "summary": "리액트 네이티브 성능, 렌더링·메모리·앱 시작 시간과 FPS",
       "repository": "https://github.com/callstackincubator/agent-skills.git",
       "revision": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
       "path": "skills/react-native-best-practices",
@@ -576,6 +622,7 @@
     },
     "react-native-testing": {
       "group": "mobile",
+      "summary": "리액트 네이티브 컴포넌트 테스트, RNTL 렌더링과 사용자 입력",
       "repository": "https://github.com/callstackincubator/agent-skills.git",
       "revision": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
       "path": "plugins/vendored/.agents/skills/react-native-testing",
@@ -586,6 +633,7 @@
     },
     "react-testing": {
       "group": "web",
+      "summary": "리액트 컴포넌트 테스트, Testing Library·MSW·axe 접근성 단언",
       "repository": "https://github.com/affaan-m/ECC",
       "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
       "path": "skills/react-testing",
@@ -642,6 +690,7 @@
     },
     "redis-connections": {
       "group": "data",
+      "summary": "레디스 연결 풀, 파이프라이닝·클라이언트 캐시·타임아웃",
       "repository": "https://github.com/redis/agent-skills",
       "revision": "fa7948e8ac364c440464a29cbe67d7620584a8d9",
       "path": "skills/redis-connections",
@@ -652,6 +701,7 @@
     },
     "redis-core": {
       "group": "data",
+      "summary": "레디스 키 설계, 자료구조 선택과 카운터·세션 저장",
       "repository": "https://github.com/redis/agent-skills",
       "revision": "fa7948e8ac364c440464a29cbe67d7620584a8d9",
       "path": "skills/redis-core",
@@ -662,6 +712,7 @@
     },
     "rust-skills": {
       "group": "languages",
+      "summary": "러스트 소유권·대여·수명, Send 오류와 Cargo 프로젝트",
       "repository": "https://github.com/leonardomso/rust-skills.git",
       "revision": "0e94a9e517cb2539bfd30694f5d785f610c27374",
       "path": ".",
@@ -676,6 +727,7 @@
     },
     "shadcn": {
       "group": "web",
+      "summary": "shadcn/ui 컴포넌트 검색·구성·스타일과 프로젝트 설정",
       "repository": "shadcn-ui/ui",
       "revision": "6ea090075cd537d3b792c6c1a625e2448b6ede26",
       "path": "skills/shadcn",
@@ -690,6 +742,7 @@
     },
     "skill-creator": {
       "group": "tools",
+      "summary": "Skill 작성, 호출 설명 개선과 성능 평가",
       "repository": "https://github.com/anthropics/skills",
       "revision": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "path": "skills/skill-creator",
@@ -703,6 +756,7 @@
     },
     "spring-batch": {
       "group": "jvm",
+      "summary": "스프링 배치 작업, 대량 데이터 처리·청크·재시작",
       "repository": "https://github.com/rrezartprebreza/spring-boot-skills.git",
       "revision": "b90c3dbd9699c0d0bfb81660c857ef58262168e6",
       "path": "skills/spring-boot-3/spring-batch",
@@ -713,6 +767,7 @@
     },
     "spring-boot": {
       "group": "jvm",
+      "summary": "스프링 부트 기동, 자동 설정·프로필·외부 설정과 슬라이스 테스트",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/spring-boot",
@@ -728,6 +783,7 @@
     },
     "spring-quartz": {
       "group": "jvm",
+      "summary": "스프링 Quartz 스케줄러, 예약 작업·트리거·JDBC 저장소와 클러스터링",
       "repository": "unofficialmmon/veyrix",
       "revision": "local-authored-2026-12-01",
       "path": "skills/spring-quartz",
@@ -738,6 +794,7 @@
     },
     "spring-security": {
       "group": "jvm",
+      "summary": "스프링 시큐리티 인증·인가, 필터 체인·CSRF·CORS·OAuth2",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/spring-security",
@@ -753,6 +810,7 @@
     },
     "storybook": {
       "group": "web",
+      "summary": "컴포넌트 스토리 작성, UI 문서화와 상호작용 테스트",
       "repository": "https://github.com/TerminalSkills/skills.git",
       "revision": "33b765f0904561257112a98d21df5383a6e77113",
       "path": "skills/storybook",
@@ -763,6 +821,7 @@
     },
     "supabase-postgres-best-practices": {
       "group": "data",
+      "summary": "PostgreSQL 스키마·RLS·잠금과 쿼리 최적화, EXPLAIN 실행 계획",
       "repository": "supabase/agent-skills",
       "revision": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "path": "skills/supabase-postgres-best-practices",
@@ -777,6 +836,7 @@
     },
     "swift-testing-expert": {
       "group": "mobile",
+      "summary": "Swift Testing 단위 테스트, 비동기 검증과 XCTest 이전",
       "repository": "https://github.com/AvdLee/Swift-Testing-Agent-Skill",
       "revision": "798e9b1a2bcac164d4f0c781908199e754f0bab6",
       "path": "swift-testing-expert",
@@ -793,6 +853,7 @@
     },
     "turborepo": {
       "group": "node",
+      "summary": "모노레포 빌드 작업 순서, 캐시와 패키지 필터",
       "repository": "vercel/turborepo",
       "revision": "39404a1b82c1a116499cdc93e86e2467fff72d36",
       "path": "skills/turborepo",
@@ -807,6 +868,7 @@
     },
     "using-git-worktrees": {
       "group": "tools",
+      "summary": "Git 작업 트리로 브랜치별 작업 공간 격리",
       "repository": "https://github.com/obra/superpowers",
       "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
       "path": "skills/using-git-worktrees",
@@ -822,6 +884,7 @@
     },
     "vercel-composition-patterns": {
       "group": "web",
+      "summary": "React 컴포넌트 합성, 불리언 props 증가와 재사용 API 설계",
       "repository": "https://github.com/vercel-labs/agent-skills",
       "revision": "b8caa260a420a73042e35521de4b5c8baf6446cc",
       "path": "skills/composition-patterns",
@@ -835,6 +898,7 @@
     },
     "vercel-react-best-practices": {
       "group": "web",
+      "summary": "리액트·Next.js 성능, 데이터 요청 순서·렌더링·번들 크기 최적화",
       "repository": "https://github.com/vercel-labs/agent-skills",
       "revision": "b8caa260a420a73042e35521de4b5c8baf6446cc",
       "path": "skills/react-best-practices",
@@ -874,6 +938,7 @@
     },
     "vite": {
       "group": "web",
+      "summary": "프런트엔드 빌드 설정, 플러그인·SSR과 Rolldown 이전",
       "repository": "https://github.com/antfu/skills",
       "revision": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
       "path": "skills/vite",
@@ -884,6 +949,7 @@
     },
     "vitest": {
       "group": "web",
+      "summary": "단위 테스트, 모의 객체·픽스처·커버리지와 테스트 필터",
       "repository": "https://github.com/antfu/skills",
       "revision": "a74f281a27dadc02397bc1a174b0f2c97531b6ae",
       "path": "skills/vitest",
