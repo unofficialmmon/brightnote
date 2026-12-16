@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import signal
 import sys
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parent
@@ -50,6 +51,21 @@ PACKAGES = {
     '@prisma/client': 'prisma-client-api', '@nestjs/core': 'nestjs-best-practices',
     'fastify': 'fastify-best-practices', 'redis': 'redis-core', 'turbo': 'turborepo',
 }
+# 키는 groupId 전체 또는 groupId:artifactId다. 이름이 같은 다른 그룹의 패키지는 추천하지 않는다.
+MAVEN = {
+    'org.springframework.boot': 'spring-boot', 'org.springframework.security': 'spring-security',
+    'org.springframework.boot:spring-boot-starter-security': 'spring-security',
+    'org.springframework.boot:spring-boot-starter-batch': 'spring-batch',
+    'org.springframework.boot:spring-boot-starter-quartz': 'spring-quartz',
+    'org.springframework.boot:spring-boot-starter-data-jpa': 'jpa-patterns',
+    'org.springframework.boot:spring-boot-starter-data-redis': 'redis-core',
+    'org.mybatis': 'mybatis', 'org.mybatis.spring.boot': 'mybatis',
+    'org.mybatis.dynamic-sql': 'mybatis-dynamic-sql', 'org.mybatis.generator': 'mybatis-generator',
+    'org.mariadb.jdbc': 'mariadb-query-optimization', 'org.postgresql': 'supabase-postgres-best-practices',
+    'com.tngtech.archunit': 'archunit',
+}
+MAVEN_SECTIONS = ('parent', 'dependencies/dependency', 'build/plugins/plugin',
+                  'profiles/profile/dependencies/dependency', 'profiles/profile/build/plugins/plugin')
 
 
 class UsageError(ValueError):
@@ -157,12 +173,31 @@ def usage_flags(entry):
     return {'conditional': entry.get('conditional', False), 'has_limitations': bool(entry.get('limitations'))}
 
 
+def pom_suggestions(path):
+    """직접 선언한 부모·의존성·플러그인만 근거로 쓴다. 버전만 관리하는 목록은 제외한다."""
+    root = ElementTree.fromstring(regular_file(path))
+    found = {}
+    for section in MAVEN_SECTIONS:
+        for node in root.iterfind('/'.join('{*}' + tag for tag in section.split('/'))):
+            group, artifact = ((node.findtext('{*}' + tag) or '').strip() for tag in ('groupId', 'artifactId'))
+            for key in (group, f'{group}:{artifact}'):
+                if key in MAVEN:
+                    found.setdefault(MAVEN[key], f"pom.xml → {section.split('/')[0]} → {artifact}")
+    return found
+
+
 def suggest(directory, entries):
     """루트의 알려진 파일명과 직접 선언된 패키지만 추천 근거로 쓴다."""
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError(f'프로젝트 폴더가 아닙니다: {directory}')
     found = {skill: name for name, skill in MARKERS.items()
              if not (directory / name).is_symlink() and (directory / name).is_file()}
+    if 'maven-build' in found:
+        try:
+            found.update(pom_suggestions(directory / 'pom.xml'))
+        except (ElementTree.ParseError, LookupError, ValueError):
+            # 파일이 있다는 근거는 남아 있으므로 Maven 추천까지 막지 않는다.
+            found['maven-build'] += ' (의존성을 읽지 못함)'
     path = directory / 'package.json'
     if path.exists() or path.is_symlink():
         package = read_object(path)

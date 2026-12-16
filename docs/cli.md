@@ -18,7 +18,7 @@ GitHub CLI와 uv는 네트워크 없는 임시 홈에서 실행했다. 나머지
 ## 구현 순서 및 완료 기준
 
 1. **조회** — `skills/`의 기본 역할과 `library/catalog.json`의 보존본을 분리한다. `find`로 이름·분야·용도를 찾고 `show`로 출처·제약과 본문을 읽는다. `show /plan`은 문서 조회다. 같은 [연결표](../pi/aliases.json)로 실제 명령을 등록하는 것은 [Pi 확장](../pi/brightnote.ts)이다.
-2. **추천** — `suggest [DIR]`은 루트의 알려진 파일과 `package.json`의 선언된 의존성만 본다. 추천마다 확인한 파일이나 패키지명을 보인다. 예를 들어 React가 보인다고 Vite까지 추천하거나 모든 JVM 프로젝트에 Spring을 붙이지 않는다. 모르면 빈 목록이다. 하위 프로젝트는 해당 경로를 직접 지정한다.
+2. **추천** — `suggest [DIR]`은 루트의 알려진 파일과 `package.json`·`pom.xml`에 선언된 의존성만 본다. 추천마다 확인한 파일이나 패키지명을 보인다. 예를 들어 React가 보인다고 Vite까지 추천하거나 모든 JVM 프로젝트에 Spring을 붙이지 않는다. 모르면 빈 목록이다. 하위 프로젝트는 해당 경로를 직접 지정한다.
 3. **검사** — `check`는 기본 역할과 공통 규칙 사이의 링크, 기술 자료의 개수·경로·해시·라이선스 파일을 검사한다. 원본 자료의 실행 권한, 품질, 호스트 호출 여부를 검사하지 않는다.
 4. **전달** — `bundle [기술 ID ...]`은 기본 역할과 공통 파일을 함께 묶는다. 추천은 동의가 아니므로 **직접 고른** 기술 ID만 추가한다. `--out`이 없으면 쓰지 않는다. 있으면 검사를 마친 뒤 이미 존재하는 부모 아래 새 폴더 하나에만 쓴다. 호스트 설정이나 상위 프로젝트 지침은 만들지 않는다.
 5. **검증** — 격리한 사본에서 명령별 성공과 실패, 비대화형 JSON, 손상·링크·중복 이름, 기존 파일 보존과 실제 내보낸 파일을 대조한다. 일반 사용 경로에서 네트워크·외부 패키지·Veyrix가 필요 없어야 한다.
@@ -82,7 +82,7 @@ CLI가 다루는 범위는 기본 역할 16개와 기술 자료 66개다. [문�
 - `find 리팩토링`은 두 역할을 찾는다. 모듈 구조를 바꿀 때는 `find 모듈 리팩토링`으로 `architecture`를, 동작 보존을 검증할 때는 `find 리팩토링 테스트`로 `regression-proof`를 찾는다.
 - 같은 용어로 기본 역할과 기술 자료를 함께 찾을 수 있다. 예를 들어 `find 트랜잭션`은 업무 규칙을 다루는 `data-integrity`와 JPA 구현 자료인 `jpa-patterns`를 찾는다. 기본 역할은 이미 묶음에 들어 있으므로 `bundle`에 기술 ID로 추가하지 않는다.
 - `find --json`의 `items`에는 `id`, `group`과 기술 자료의 용도 `summary`가 있다. `suggest --json`의 `suggestions`에는 `id`와 추천 근거 `reason`이 있다. 두 명령 모두 기술 자료에 `conditional`(조건부)과 `has_limitations`(제약 기록 유무)를 표시한다. 터미널에서는 `[조건부]`를 `[제약 있음]`보다 우선한다. `show ID --json`의 `limitations`에는 문자열과 객체가 섞일 수 있다. 표시가 없어도 실제 버전과 실행 권한은 따로 확인한다.
-- 추천은 루트의 `Cargo.toml`, `pyproject.toml`, `pom.xml`, `pnpm-lock.yaml`, `turbo.json`, `Package.swift`와 `package.json`의 직접 선언만 본다. 스크립트와 하위 폴더를 실행·탐색하지 않는다. 패키지 버전 호환성이나 설치 여부를 보증하지 않는다.
+- 추천은 루트의 `Cargo.toml`, `pyproject.toml`, `pom.xml`, `pnpm-lock.yaml`, `turbo.json`, `Package.swift`와 `package.json`·`pom.xml`의 직접 선언만 본다. `pom.xml`에서는 부모, 의존성, 플러그인과 프로필 안의 선언을 `groupId`까지 대조한다. `dependencyManagement`·`pluginManagement`, 부모 POM이나 하위 모듈의 내용은 근거로 쓰지 않는다. XML을 읽지 못하면 `maven-build`만 남기고 이유에 표시한다. 스크립트와 하위 폴더를 실행·탐색하지 않는다. 패키지 버전 호환성이나 설치 여부를 보증하지 않는다.
 - `check`는 [보관본의 파일 지문](../library/README.md)과 기본 역할의 이름·설명 위치를 확인한다. 각 역할의 공통 문서 연결은 필수다. 기본 묶음의 인라인 링크는 역할에서 `../`, 공통 문서에서 묶음 루트를 기준으로 파일 목록과 대조한다. `bundle --namespaced`는 이름을 바꾼 뒤에도 대조한다. 전체 Markdown·YAML 문법이나 기술 원본의 외부 참조를 검증하지 않는다. `bundle`과 `show`는 읽을 자료의 검사를 먼저 수행한다.
 - 내보내기는 `..`, 상위 폴더 링크, 원본 `skills/` 및 `library/` 내부를 거부한다. 없는 상위 폴더는 만들지 않는다. 묶음의 `conditional`은 조건부 ID만 담는다. [목록](../library/catalog.json)은 내보내지 않으므로 선택한 자료의 제약은 `show`에서 미리 확인한다. 묶음은 설정이나 실행 파일을 설치하지 않지만 원본 안의 스크립트·참조·라이선스를 포함한다.
 - [호스트 실험](../evals/results.md)에서는 별도로 준비한 임시 홈과 [시작 지침](../AGENTS.md)의 첫 두 항목을 썼다. Pi 1.10.0에는 `--no-skills --skill /skills`로 내보낸 폴더만 명시했다. `/skills`는 실험 환경의 경로다. 이 CLI만으로 호스트가 본문을 읽거나 슬래시 명령을 제공하는 것은 아니다.
@@ -105,7 +105,7 @@ CLI가 다루는 범위는 기본 역할 16개와 기술 자료 66개다. [문�
 
 ## 검증
 
-`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 24개, [Pi 연결 테스트](../tests/test_pi.py) 9개, [문서 관리 테스트](../tests/test_docs_skills.py) 46개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
+`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 26개, [Pi 연결 테스트](../tests/test_pi.py) 9개, [문서 관리 테스트](../tests/test_docs_skills.py) 46개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
 
 - `--json -- -test`가 내부 예외를 노출했고, 출력 파이프를 먼저 닫으면 오류가 섞였으며, `limitations: null`도 통과했다. 해당 검사들이 실패하는 것을 확인한 다음 고쳤다. 원본에 문자열과 구조화된 제약이 혼재하는 경우는 유지했다.
 - 임시 사본에서 Vitest 추천을 빼거나, 기술 파일을 내보내지 않거나, SHA-256 비교를 생략하거나, `/handoff`를 인수 절차로 연결하면 각각 대응 검사가 실패했다. 특히 본문은 훼손하되 이름과 설명은 그대로 둬야 해시 비교 자체를 검증할 수 있었다.

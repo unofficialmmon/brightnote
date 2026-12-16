@@ -89,7 +89,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 ./brightnote bundle mybatis vite     # 기본 역할 + 두 기술 자료 미리보기
 ```
 
-`suggest`는 루트 파일과 `package.json`의 선언만 본다. `pom.xml`만 있으면 Maven을 제안하고 Spring까지 추정하지 않는다. 추천이 비어도 `find`로 업무를 검색할 수 있다. 예를 들어 `find 쿼리 최적화`는 성능 분석 역할과 MariaDB·PostgreSQL 자료를 함께 보여 준다. 실제 DB에 맞는 항목만 `show`로 확인한다.
+`suggest`는 루트 파일과 `package.json`·`pom.xml`의 직접 선언만 본다. `pom.xml`에 Spring Boot나 MyBatis가 선언돼 있으면 근거와 함께 추천하고, 선언이 없으면 Maven만 제안한다. 추천이 비어도 `find`로 업무를 검색할 수 있다. 예를 들어 `find 쿼리 최적화`는 성능 분석 역할과 MariaDB·PostgreSQL 자료를 함께 보여 준다. 실제 DB에 맞는 항목만 `show`로 확인한다.
 
 `./brightnote bundle mybatis vite --out ./my-skills`는 **새 폴더**에만 18개 Skill과 공통 규칙·참조·라이선스를 내보낸다. 기존 폴더에는 쓰지 않는다. 호스트가 이 경로를 읽을 수 있도록 제공하는 일과 [시작 지침](AGENTS.md) 적용은 별개다. 원본의 도구 예시나 권한 표기는 실행 허가가 아니다.
 

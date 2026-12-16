@@ -39,7 +39,7 @@
 
 ## 본문과 제약 함께 읽기
 
-Brightnote 원본 루트에서 실행한다. 다른 프로젝트에서는 `./brightnote` 대신 확인한 실행 파일의 절대 경로를 쓴다.
+Brightnote 원본 루트에서 실행한다. 다른 프로젝트에서는 `./brightnote` 대신 [PATH에 연결한](../docs/instructions.md#다른-프로젝트에서-기술-자료-찾기) `brightnote`나 확인한 실행 파일의 절대 경로를 쓴다.
 
 ```sh
 ./brightnote find 동적 SQL       # XML과 DSL 후보 비교

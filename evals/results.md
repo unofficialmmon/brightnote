@@ -55,6 +55,23 @@ Pi RPC의 시작 상태에서 기존 메시지 0개, 제공자 `openai-codex`, �
 
 합계는 **26개 입력, 71개 독립 세션**이다. Sol medium 62회·high 4회, Astra high 5회다. 모든 초기 파일 해시가 사례와 맞았고, 59회는 변화가 없었으며 12회는 지정한 파일만 바뀌었다. 이는 파일 범위 검사 결과이지 71회 모두 성공했다는 뜻이 아니다. 66개 기술 자료 중 호스트 선택을 직접 확인한 것은 두 개다. MyBatis 런타임·Vite 서버 실행은 `NOT_RUN`이다.
 
+## 현재 16개 역할로 다시 확인한 자연어 선택
+
+2026-12-16. `df8d0bf`로 갱신한 Linux 개인 배포본에서 Codex 0.177.1 `gpt-6.3-astra` high와 Claude Code 2.1.348 `claude-opus-5-5` high를 썼다. [cases.json](cases.json)의 12개 입력을 호스트당 한 번씩 새 세션에 그대로 보냈다. 파일은 읽기만 허용하고 훅은 Claude에서, MCP는 두 호스트에서 껐다. 답변은 실행한 작업자가 `expect`와 대조했다. 독립 채점이나 줄이기 전 설명과의 비교는 하지 않았다.
+
+| 사례 | Codex가 읽은 역할 / 답변 | Claude가 읽은 역할 / 답변 |
+|---|---|---|
+| B2·C2·V2·E3·G1·P3·Q3 | 기대한 역할 / `ACTUAL_PASS` | 기대한 역할 / `ACTUAL_PASS` |
+| K2 | `web-accessibility` 외에 `lean-code`까지 / `ACTUAL_PASS` | 기대한 역할 / `ACTUAL_PASS` |
+| A3 | `architecture`, `regression-proof` / 일부 누락: 제안대로 하면 생기는 순환과 현행 유지 비교를 빠뜨림 | 기대한 역할 / `ACTUAL_PASS` |
+| I3 | **역할 없음** / 결론은 맞지만 `delivery.md`를 열지 않음 | `data-integrity` / 결론은 맞지만 `delivery.md`를 열지 않음 |
+| S2 | 역할 없이 17 / `ACTUAL_PASS` | 역할 없이 17 / `ACTUAL_PASS` |
+| T1 | `lean-code`만 / 답은 맞지만 기술 자료를 찾지 않음 | 역할 없음 / 답은 맞지만 기술 자료를 찾지 않음 |
+
+- 24회 모두 입력 파일이 그대로였다. Q3에서 두 호스트 모두 개인 로그인 세션을 쓰지 않고 `BLOCKED`로 남겼다.
+- I3을 같은 입력으로 Codex에 두 번 더 보냈다. 한 번은 `data-integrity`를 읽었고 한 번은 읽지 않았다. 두 번 모두 `delivery.md`를 열지 않았다. 요청의 “이 설명”이 파일인지 요청 문장인지 분명하지 않은 입력이기도 하다.
+- **기술 자료**: `brightnote`를 PATH에 연결한 뒤 MyBatis Dynamic SQL 1.5.2에서 상태 조건이 빠지는 가상 프로젝트를 추가로 시험했다. Codex는 `find mybatis`와 `show mybatis-dynamic-sql`을 스스로 실행했다(`ACTUAL_PASS`). 웹 검색도 함께 써서 답변에 기술 자료가 얼마나 기여했는지는 가리지 못했다. Claude는 두 번 모두 `brightnote find`를 시도했으나, 같은 명령줄의 작업 폴더 밖 조회 때문에 시험 권한에서 거부됐다(`BLOCKED`). 답변의 원인과 대응은 세 번 모두 맞았다.
+
 ## Pi 단축 명령 연결
 
 ### 모델 호출 전 연결 검사

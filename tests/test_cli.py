@@ -87,6 +87,42 @@ class BrightnoteTest(unittest.TestCase):
         self.assertIn('→ fastify\n', output)
         self.assertIn('brightnote show react-testing', output)
 
+    def test_pom_suggests_only_what_the_project_declares(self):
+        (self.project / 'pom.xml').write_text("""<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId></parent>
+  <dependencyManagement><dependencies><dependency>
+    <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-batch</artifactId>
+  </dependency></dependencies></dependencyManagement>
+  <dependencies>
+    <dependency><groupId>org.mybatis.spring.boot</groupId><artifactId>mybatis-spring-boot-starter</artifactId></dependency>
+    <dependency><groupId> org.springframework.boot </groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+    <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId></dependency>
+    <!-- <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit</artifactId></dependency> -->
+  </dependencies>
+  <profiles><profile><build><plugins><plugin>
+    <groupId>org.mybatis.generator</groupId><artifactId>mybatis-generator-maven-plugin</artifactId>
+  </plugin></plugins></build></profile></profiles>
+</project>""")
+        self.assertEqual({x['id']: x['reason'] for x in self.data()['suggestions']}, {
+            'maven-build': 'pom.xml',
+            'spring-boot': 'pom.xml → parent → spring-boot-starter-parent',
+            'mybatis': 'pom.xml → dependencies → mybatis-spring-boot-starter',
+            'spring-security': 'pom.xml → dependencies → spring-boot-starter-security',
+            'mybatis-generator': 'pom.xml → profiles → mybatis-generator-maven-plugin',
+        })
+
+    def test_pom_without_known_dependencies_or_readable_xml_still_suggests_maven(self):
+        for raw, reason in (
+            (b'<project><dependencies><dependency><groupId>junit</groupId></dependency></dependencies></project>', 'pom.xml'),
+            (b'<project><dependencies>', 'pom.xml (의존성을 읽지 못함)'),
+            ('<?xml version="1.0" encoding="EUC-KR"?><project><name>주문</name></project>'.encode('euc-kr'),
+             'pom.xml (의존성을 읽지 못함)'),
+        ):
+            with self.subTest(raw=raw):
+                (self.project / 'pom.xml').write_bytes(raw)
+                self.assertEqual([(x['id'], x['reason']) for x in self.data()['suggestions']], [('maven-build', reason)])
+
     def test_invalid_manifest_and_directory(self):
         self.data('suggest', 'missing', status=1)
         for raw in ('{', '[]', '{"dependencies": "react"}', '{"devDependencies":null}'):

@@ -21,9 +21,9 @@
 
 ## 다른 프로젝트에서 기술 자료 찾기
 
-기본 묶음에는 `library/`와 CLI가 없다. 기술 자료도 참고하려면 본인이 확인한 Brightnote 원본 경로를 세션에서 알려 주거나 개인 지침에만 적어 둔다. 팀 저장소에 개인 경로를 남기거나 호스트에 66개를 등록할 필요는 없다.
+기본 묶음에는 `library/`와 CLI가 없다. 기술 자료도 참고하려면 원본의 실행 파일을 개인 PATH에 한 번 연결한다. 예를 들어 `ln -s /path/to/brightnote/brightnote ~/.local/bin/brightnote`로 연결하면 개인 원칙의 `brightnote find`를 어느 프로젝트에서나 쓸 수 있다. 링크는 조회용이며 원본을 수정하면 결과도 바로 달라진다. 지워질 수 있는 임시 작업 트리에는 연결하지 않는다. 링크를 만들지 않으면 원본 경로를 세션에서 알려 주거나 개인 지침에만 적어 둔다. 팀 저장소에 개인 경로를 남기거나 호스트에 66개를 등록할 필요는 없다.
 
-예를 들어 “Brightnote 원본은 `/path/to/brightnote`야. 매퍼의 검색 조건이 빠지는 이유를 확인해 줘”라고 요청한다. 실제 경로로 바꿔 쓴다. AI는 해당 프로젝트가 쓰는 매퍼를 먼저 확인한다. XML이면 `/path/to/brightnote/brightnote find Mapper XML`로 좁혀 `show mybatis`에서 제약과 본문을 확인한다. CLI를 실행할 수 없다면 [업무별 안내](../library/README.md)에서 필요한 항목만 읽는다. 원본이 없어도 기본 역할은 그대로 쓸 수 있다.
+링크가 없다면 “Brightnote 원본은 `/path/to/brightnote`야. 매퍼의 검색 조건이 빠지는 이유를 확인해 줘”라고 요청한다. 실제 경로로 바꿔 쓴다. AI는 해당 프로젝트가 쓰는 매퍼를 먼저 확인한다. XML이면 `/path/to/brightnote/brightnote find Mapper XML`로 좁혀 `show mybatis`에서 제약과 본문을 확인한다. CLI를 실행할 수 없다면 [업무별 안내](../library/README.md)에서 필요한 항목만 읽는다. 원본이 없어도 기본 역할은 그대로 쓸 수 있다.
 
 ## 개인 기본값과 팀 규칙이 다를 때
 
