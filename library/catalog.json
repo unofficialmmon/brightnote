@@ -360,7 +360,7 @@
     },
     "mariadb-query-optimization": {
       "group": "data",
-      "summary": "마리아DB 쿼리 최적화, 느린 SQL의 EXPLAIN 실행 계획·인덱스·페이지네이션",
+      "summary": "마리아DB 쿼리 최적화(튜닝), 느린 SQL의 EXPLAIN 실행 계획·인덱스·페이지네이션(페이징)",
       "repository": "https://github.com/MariaDB/skills",
       "revision": "86623494f8051e766c973d35c1f07368c3b4c267",
       "path": "mariadb-query-optimization",
@@ -446,7 +446,7 @@
     },
     "mybatis": {
       "group": "jvm",
-      "summary": "마이바티스 Mapper XML 등록, namespace·statement id, 결과 매핑과 동적 SQL 조건절",
+      "summary": "마이바티스 Mapper XML 등록, namespace·statement id, 결과 매핑과 동적 SQL(동적 쿼리) 조건절",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/mybatis",
@@ -462,7 +462,7 @@
     },
     "mybatis-dynamic-sql": {
       "group": "jvm",
-      "summary": "마이바티스 동적 SQL DSL, DynamicSqlSupport·조인·렌더링",
+      "summary": "마이바티스 동적 SQL(동적 쿼리) DSL, DynamicSqlSupport·조인·렌더링",
       "repository": "pi-dev-kit:official-doc-derived",
       "revision": "curated-2026-08-21",
       "path": "skills/java-spring/mybatis-dynamic-sql",
@@ -821,7 +821,7 @@
     },
     "supabase-postgres-best-practices": {
       "group": "data",
-      "summary": "PostgreSQL 스키마·RLS·잠금과 쿼리 최적화, EXPLAIN 실행 계획",
+      "summary": "PostgreSQL 스키마·RLS·잠금과 쿼리 최적화(튜닝), EXPLAIN 실행 계획",
       "repository": "supabase/agent-skills",
       "revision": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "path": "skills/supabase-postgres-best-practices",
@@ -956,7 +956,10 @@
       "license": "MIT",
       "license_file": "LICENSE.md",
       "files": 22,
-      "sha256": "35691baa1c3b28b1bd2c810c3d1b6ecd81fd01ea5be6481920c190738c2b5095"
+      "sha256": "35691baa1c3b28b1bd2c810c3d1b6ecd81fd01ea5be6481920c190738c2b5095",
+      "limitations": [
+        "Vitest 5.x 베타 기준 자료다. 4.x 프로젝트에는 v5로 표시된 설정·API·동작을 적용하지 말고, 설치된 버전의 공식 문서와 대조한다."
+      ]
     }
   }
 }

@@ -84,6 +84,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 ./brightnote find API 계약           # 이전 앱과의 호환성, 멱등성
 ./brightnote find Mapper XML         # MyBatis DSL·생성기와 구분
 ./brightnote show mybatis            # 출처·제약과 원본 본문
+./brightnote show vitest references/features-mocking.md  # 본문이 가리키는 파일
 ./brightnote show /handoff           # 인계 절차가 있는 문서 조회
 ./brightnote check                   # 16개 역할과 66개 기술 자료 검사
 ./brightnote bundle mybatis vite     # 기본 역할 + 두 기술 자료 미리보기

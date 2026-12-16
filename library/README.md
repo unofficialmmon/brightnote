@@ -45,9 +45,11 @@ Brightnote 원본 루트에서 실행한다. 다른 프로젝트에서는 `./bri
 ./brightnote find 동적 SQL       # XML과 DSL 후보 비교
 ./brightnote find Mapper XML    # 변경 지점으로 좁히기
 ./brightnote show mybatis       # 출처·제약과 원본 본문 확인
+./brightnote show vitest references/features-mocking.md   # 본문이 가리키는 파일
 ```
 
 - `suggest`는 프로젝트 루트의 일부 단서만 본다. 추천이 없어도 `find`에서 ID·분야·업무 표현을 검색할 수 있다. 분야는 `jvm`, `web`, `node`, `data`, `mobile`, `tools`, `languages`다.
+- 본문이 목차이고 실제 설명은 딸린 파일에 있는 자료가 많다. 예를 들어 `vitest`·`pnpm`·`vite`는 본문만 읽고 판단하지 말고, 필요한 주제의 파일을 `show ID FILE`로 이어 읽는다. `vitest`는 5.x 베타 기준이므로 4.x 프로젝트에서 주의하도록 Brightnote가 제약을 덧붙였다.
 - `suggest`나 `find`에 `[조건부]` 또는 `[제약 있음]`이 보이면 적용 전에 `show ID`로 내용을 확인한다. 예를 들어 React 테스트의 JSDOM 결과는 색 대비를 증명하지 않는다. `react-testing`이 참조하는 ECC의 `accessibility`는 보관하지 않았다. Brightnote의 `web-accessibility`는 그 원본이 아니다. Swift 예제의 `.timeLimit(.seconds(10))`은 Swift 6.2.1에서 타입 검사를 통과하지 못했다.
 - `shadcn`과 `playwright-cli`에는 호스트가 도구 사용을 사전 허용하는 `allowed-tools`가 있다. `shadcn`에는 동적 셸 명령도 있다. 두 자료는 호스트에 등록하지 말고 [실행 경고](../docs/cli.md#호스트-실행-주의)를 확인한 뒤 원문으로만 읽는다.
 - CLI 없이 읽을 때는 [목록](catalog.json)의 해당 ID에서 `conditional`, `limitations`, 출처를 본 뒤 `library/<ID>/SKILL.md`를 읽는다. `summary`는 Brightnote가 붙인 검색용 설명이다. 원본 본문이나 내보낸 폴더에 목록의 제약이 모두 적혀 있지는 않다.

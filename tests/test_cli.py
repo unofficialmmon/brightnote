@@ -141,6 +141,56 @@ class BrightnoteTest(unittest.TestCase):
         self.assertTrue(show['repository'])
         self.assertIn('react-testing', self.invoke('show', 'react-testing'))
 
+    def test_show_reaches_the_files_a_body_points_to(self):
+        folder = ROOT / 'library/vitest'
+        shown = self.data('show', 'vitest')['items'][0]
+        self.assertEqual(set(shown['attachments']), {
+            str(path.relative_to(folder)) for path in folder.rglob('*') if path.is_file()
+        } - {'SKILL.md', shown['license_file']})
+        page = 'references/core-config.md'
+        self.assertIn(page, shown['body'])
+        for spelling in (page, './' + page):
+            with self.subTest(spelling=spelling):
+                item = self.data('show', 'vitest', spelling)['items'][0]
+                self.assertEqual((item['id'], item['file']), ('vitest', page))
+                self.assertEqual(item['body'], (folder / page).read_text())
+        output = self.invoke('show', 'vitest', page)
+        self.assertIn((folder / page).read_text(), output)
+        self.assertIn('brightnote show vitest\n', output)
+        self.assertRegex(self.invoke('show', 'vitest'), r'brightnote show vitest references/\S+\.md')
+        self.assertNotIn('딸린 파일', self.invoke('show', 'mybatis'))
+        self.assertNotIn('딸린 파일', self.invoke('show', 'lean-code'))
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_show_rejects_files_outside_the_chosen_skill(self):
+        (self.project / 'local.md').write_text('project file')
+        for args in (('vitest', '../vite/SKILL.md'), ('vitest', '/etc/hosts'), ('vitest', 'local.md'),
+                     ('vitest', 'references'), ('vitest', ''), ('lean-code', 'SKILL.md'), ('/write', 'SKILL.md')):
+            with self.subTest(args=args):
+                self.data('show', *args, status=2)
+        self.assertIn('references/core-config.md',
+                      self.data('show', 'vitest', 'references/core-confg.md', status=2)['error'])
+        image = 'references/images/bundle-treemap-source-map-explorer.png'
+        self.assertIn(image, self.data('show', 'react-native-best-practices', image, status=1)['error'])
+
+    def test_find_drops_version_numbers_only_when_nothing_matches(self):
+        for query in ('spring boot 4', 'Spring Boot v4.1.1', 'spring boot 4.x'):
+            with self.subTest(query=query):
+                result = self.data('find', query)
+                self.assertEqual([row['id'] for row in result['items']], ['spring-boot'])
+                self.assertEqual(result['ignored'], [query.split()[-1].casefold()])
+        self.assertIn('4', self.invoke('find', 'spring boot 4').splitlines()[0])
+        exact = self.data('find', 'navigation 3')
+        self.assertEqual(([row['id'] for row in exact['items']], exact['ignored']), (['navigation-3'], []))
+        for query in ('nothing-here 4', '99.9'):
+            with self.subTest(query=query):
+                self.assertEqual(self.data('find', query), {'items': [], 'ignored': []})
+
+    def test_vitest_beta_source_is_flagged_before_use(self):
+        (self.project / 'package.json').write_text('{"devDependencies":{"vitest":"^4.0.18"}}')
+        self.assertIn('vitest [제약 있음]', self.invoke('suggest'))
+        self.assertRegex(self.invoke('show', 'vitest').split('---')[0], r'5\.x.*4\.x')
+
     def test_core_roles_are_available_by_task_and_by_id(self):
         roles = self.data('bundle')['skills']
         for name, queries in {
@@ -204,6 +254,9 @@ class BrightnoteTest(unittest.TestCase):
             '성능 최적화': {'performance', 'vercel-react-best-practices'},
             '리액트 성능 최적화': {'vercel-react-best-practices'},
             '쿼리 최적화': {'performance', 'mariadb-query-optimization', 'supabase-postgres-best-practices'},
+            '쿼리 튜닝': {'mariadb-query-optimization', 'supabase-postgres-best-practices'},
+            '페이징': {'mariadb-query-optimization'},
+            '동적 쿼리': {'mybatis', 'mybatis-dynamic-sql'},
             '리팩토링': {'architecture', 'regression-proof'},
             '모듈 설계': {'architecture', 'nestjs-best-practices'},
             'NestJS 모듈 설계': {'nestjs-best-practices'},
