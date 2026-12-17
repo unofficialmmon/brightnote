@@ -7,6 +7,8 @@
 | 프로세스가 둘이어도 같은 호스트에 있으면 호스트 장애에 대비된 걸까? | [operations-review](operations-review/SKILL.md) | 운영 요구, 실효 설정, 함께 멈추는 범위와 대체 경로 |
 | 주문 서버 두 대에 이번 빌드가 모두 들어갔어? | [release-verification](release-verification/SKILL.md) | 목표 버전과 각 대상의 실제 실행 버전, 요청한 동작과 복구 결과 |
 
+설정도 마찬가지다. “어제 바꾼 값이 적용됐어?”는 `release-verification`, “재배포해도 그 값이 유지돼?”는 `operations-review`다. 이번 복구의 성공 여부와 다음 장애에 대한 복구 준비도 같은 기준으로 나눈다.
+
 배포 직후라도 실패 **원인**만 묻는다면 [debugging](../skills/debugging/SKILL.md), 병목은 [performance](../skills/performance/SKILL.md), 전환 순서는 [change-plan](../skills/change-plan/SKILL.md)이다. 운영이라는 말만 보고 두 역할을 모두 불러오지 않는다.
 
 ## 읽기 전용 범위
