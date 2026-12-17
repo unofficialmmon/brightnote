@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -35,16 +36,50 @@ export default function (pi) {
 '''
 
 
-class ReleaseVerificationTest(unittest.TestCase):
-    def test_release_verification_content_without_pi(self):
+OPS_CUES = {
+    'release-verification': ('반영', '복구', '읽기 전용'),
+    'operations-review': ('운영 구성', '복구', '읽기 전용'),
+}
+
+
+def ops_description(header):
+    """운영 Skill의 한 줄 또는 >- 형식 설명만 읽고 다음 필드는 제외한다."""
+    lines = iter(header.splitlines())
+    for line in lines:
+        if line.startswith('description:'):
+            value = line.removeprefix('description:').strip()
+            if value != '>-':
+                return value.partition(' #')[0]
+            parts = []
+            for continuation in lines:
+                if not continuation.startswith('  '):
+                    break
+                parts.append(continuation.strip())
+            return ' '.join(parts)
+    return ''
+
+
+class OperationsSkillTest(unittest.TestCase):
+    def assert_skill_content(self, name):
         # 기본 묶음 밖의 폴더라 brightnote check가 검사하지 않는다.
-        path = ROOT / 'ops-skills/release-verification/SKILL.md'
+        path = ROOT / 'ops-skills' / name / 'SKILL.md'
         _, header, body = path.read_text().split('---', 2)
-        self.assertIn('name: release-verification', header.splitlines())
-        description = header.partition('description:')[2]
-        for cue in ('반영', '복구', '읽기 전용'):
+        self.assertIn(f'name: {name}', header.splitlines())
+        description = ops_description(header)
+        for cue in OPS_CUES[name]:
             self.assertIn(cue, description)
         self.assertTrue(body.strip())
+
+    def test_operations_description_excludes_metadata(self):
+        for value in ('읽기 전용 문서 교정', '>-\n  읽기 전용\n  문서 교정'):
+            header = f'description: {value}\nmetadata:\n  topic: 운영 구성 복구'
+            self.assertEqual(ops_description(header), '읽기 전용 문서 교정')
+
+    def test_release_verification_content_without_pi(self):
+        self.assert_skill_content('release-verification')
+
+    def test_operations_review_content_without_pi(self):
+        self.assert_skill_content('operations-review')
 
 
 @unittest.skipUnless(PI, 'Pi CLI가 필요합니다.')
@@ -127,9 +162,20 @@ class PiTest(unittest.TestCase):
         self.assertEqual(original, {p.name: p.read_bytes() for p in self.project.iterdir()})
 
     def test_release_verification_is_opt_in(self):
-        name = 'release-verification'
+        self.assert_opt_in('release-verification', '이 기록만 보고 새 버전이 운영에 반영됐는지 알려 줘.')
+
+    def test_operations_review_is_opt_in(self):
+        self.assert_opt_in('operations-review', '이 구성으로 장애가 나도 주문을 받을 수 있는지 검토해 줘.')
+
+    def assert_ops_description(self, name, system):
+        # 다른 역할의 설명이나 시스템 지침에 같은 단서가 있는 경우를 제외한다.
+        match = re.search(rf'<name>{re.escape(name)}</name>\s*<description>([^<]*)</description>', system)
+        self.assertIsNotNone(match, name)
+        for cue in OPS_CUES[name]:
+            self.assertIn(cue, match.group(1))
+
+    def assert_opt_in(self, name, question):
         command = f'skill:{name}'
-        question = '이 기록만 보고 새 버전이 운영에 반영됐는지 알려 줘.'
         commands, _, _ = self.session(question)
         self.assertNotIn(command, commands)
 
@@ -149,12 +195,27 @@ class PiTest(unittest.TestCase):
         self.assertEqual(Path(commands[command]['sourceInfo']['path']).resolve(), path)
         self.assertEqual(natural['prompt'], question)
         self.assertIn(str(path), natural['system'])
-        self.assertIn('읽기 전용', natural['system'])
+        self.assert_ops_description(name, natural['system'])
         self.assertNotIn(body, natural['system'])
         _, direct, _ = self.session(f'/{command} {question}', *args, personal=True)
         self.assertEqual(direct['prompt'].count(body), 1)
         self.assertNotIn('다른 구현', direct['prompt'])
         self.assertTrue(direct['prompt'].endswith(question))
+
+    def test_operations_skills_coexist_with_default_roles(self):
+        question = '운영 요구와 설정이 맞는지 검토해 줘.'
+        defaults, _, _ = self.session(question)
+        root = ROOT / 'ops-skills'
+        commands, natural, warning = self.session(question, '--skill', root)
+        names = OPS_CUES
+        self.assertEqual(warning, '')
+        self.assertEqual(set(commands), set(defaults) | {f'skill:{name}' for name in names})
+        for name in names:
+            path = root / name / 'SKILL.md'
+            self.assertEqual(Path(commands[f'skill:{name}']['sourceInfo']['path']).resolve(), path.resolve())
+            self.assertIn(str(path), natural['system'])
+            self.assert_ops_description(name, natural['system'])
+            self.assertNotIn(path.read_text().split('---', 2)[2].strip(), natural['system'])
 
     def test_roles_without_aliases_use_native_skill_commands(self):
         for personal in (False, True):
