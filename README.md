@@ -66,22 +66,13 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 
 ## 배포·게시 결과 확인하기
 
-“패키지를 게시했는데 정산 앱도 그 버전을 써?”처럼 **어디까지 반영됐는지** 묻는다면 [release-verification](ops-skills/release-verification/SKILL.md)을 선택할 수 있다. 배포를 실행하거나 실패 원인을 찾지 않는다. **실험용이며, 기본 역할만 쓸 때보다 판단이 나아지는지는 아직 검증하지 않았다.**
+“패키지를 게시했는데 정산 앱도 그 버전을 써?”처럼 특정 변경이 어디까지 반영됐는지 묻는다면 [release-verification](ops-skills/release-verification/SKILL.md)을 쓴다.
 
-기본 역할 16개, CLI 묶음과 Pi 확장에는 포함되지 않는다. 호스트에 `ops-skills/release-verification/` 폴더를 제공하고 **실제로 불러온 경로가 이 폴더인지** 확인한다. 동명 Skill이 있거나 출처가 불분명하면 연결과 호출을 보류한다. Pi에서 `--skill`로 지정해도 기존 동명 Skill보다 우선한다는 보장은 없다.
+## 운영 구성 검토하기
 
-| Codex | Claude Code | Pi |
-| --- | --- | --- |
-| `$release-verification` | `/release-verification` | `/skill:release-verification` |
+“백업이 성공했어. 이 구성으로 한 시간 안에 업무를 재개할 수 있어?”처럼 현재 구성이 운영 요구를 충족하는지 묻는다면 [operations-review](ops-skills/operations-review/SKILL.md)를 쓴다.
 
-Pi에서 이번 세션에만 추가하려면 첫 줄을 사용한다. 단독 확인용인 둘째 줄은 **기존 자동 탐색 Skill도 제외**한다. 두 경우 모두 실제 경로로 바꾼다.
-
-```sh
-pi --skill /path/to/brightnote/ops-skills/release-verification
-pi --no-skills --skill /path/to/brightnote/ops-skills/release-verification
-```
-
-[평가 사례와 검증 범위](evals/README.md#배포-결과-판정) · [참고한 판단 기준](SOURCES.md#배포-결과-판정)
+두 운영 역할은 기본 묶음에 없는 **실험용 Skill**이며 읽기 전용이다. 기본 역할만 쓸 때보다 판단이 나아지는지는 아직 검증하지 않았다. [운영 Skill 선택과 호스트별 호출 방법](ops-skills/README.md)에서 동명 Skill 주의사항과 Pi 단독 호출 방법을 확인한다.
 
 ## 프로젝트 문서 관리하기
 
@@ -123,7 +114,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 
 가상 주문 사례에서 Codex의 Sol과 Pi의 Astra는 이전 대화 없이도 결정 문서에서 표를 유지한 이유를 찾아 설계와 QA에 반영했다. 두 호스트 모두 요청에 맞는 Skill과 공통 규칙을 먼저 읽으라는 지침을 함께 받았다. **파일만 제공했을 때는 이유를 놓친 경우도 있었다.**
 
-[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 83개와 확인 범위](evals/README.md)
+[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 101개와 확인 범위](evals/README.md)
 
 [Pi 새 세션 시험](evals/results.md#새-세션에서-실제-모델로-확인한-주문-비교)에서는 자연어 요청과 `/qa` 모두 `user-qa`를 사용했다. 두 세션 모두 첫 세션이 기록한 이유를 찾아 실제 Chrome에서 보류 주문을 가려냈다. **화면을 직접 확인하려면 Pi에서 사용할 수 있는 브라우저 도구가 별도로 필요하다.** 새 프로필이나 독립 컨텍스트에서 시작한다. 시험 계정이 없다고 개인 로그인 세션으로 대신하지 않는다.
 

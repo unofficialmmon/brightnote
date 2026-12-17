@@ -6,6 +6,13 @@
 
 **[문서 관리 Skill 2개](docs-skills/README.md)는 별도로 관리한다.** Veyrix용으로 작성한 두 Skill을 Brightnote에 옮긴 뒤 [PR #1](https://github.com/unofficialmmon/brightnote/pull/1)에서 기록 권한, 재편 승인 절차와 문서 검사기를 수정했다. 두 Skill은 MIT 라이선스다. 참고한 자료의 리비전·라이선스와 채택한 판단 기준은 [docs-upkeep의 NOTICE](docs-skills/docs-upkeep/NOTICE)와 [docs-reorg의 NOTICE](docs-skills/docs-reorg/NOTICE)에 있다. 기존 프로젝트에 일률적인 문서 구조나 frontmatter를 요구하지 않는다.
 
+## 운영 구성 검토
+
+선택형 [operations-review](ops-skills/operations-review/SKILL.md)는 질문에 필요한 운영 조건만 검토한다. 아래에서 판단 기준을 참고했고 본문과 [평가 입력](evals/README.md#운영-구성-검토)은 새로 썼다.
+
+- [AWS · Well-Architected Review](https://github.com/aws/agent-toolkit-for-aws/blob/1c879b7d41e8d1c8153fa92b01d240d8f17084a9/skills/core-skills/aws-well-architected-review/SKILL.md) · [Apache-2.0](https://github.com/aws/agent-toolkit-for-aws/blob/1c879b7d41e8d1c8153fa92b01d240d8f17084a9/LICENSE). 구현 여부를 확인할 수 없는 경우와 실제 미구현, 해당 없음을 구분한다. 전체 항목 조사나 점수 산정은 요구하지 않는다.
+- Flux CD의 [gitops-repo-audit](https://github.com/fluxcd/agent-skills/blob/bfacb2947586145ce78a6e4197ebe2105f54489c/skills/gitops-repo-audit/SKILL.md)와 [gitops-cluster-debug](https://github.com/fluxcd/agent-skills/blob/bfacb2947586145ce78a6e4197ebe2105f54489c/skills/gitops-cluster-debug/SKILL.md) · [Apache-2.0](https://github.com/fluxcd/agent-skills/blob/bfacb2947586145ce78a6e4197ebe2105f54489c/LICENSE). 저장소에서 확인할 수 있는 의도와 실행 환경에서만 알 수 있는 상태를 나눈다. 클러스터 접속이나 설정 변경 절차는 가져오지 않았다.
+
 ## 배포 결과 판정
 
 선택형 [release-verification](ops-skills/release-verification/SKILL.md)은 배포 도구를 실행하지 않고 제공된 근거로도 반영 범위를 판정할 수 있게 작성했다. 다음 자료에서 판단 기준만 참고했다. 예시와 [평가 입력](evals/README.md#배포-결과-판정)은 새로 썼다.
