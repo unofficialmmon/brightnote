@@ -68,6 +68,7 @@ def ops_description(header):
 class OperationsSkillTest(unittest.TestCase):
     def assert_skill_content(self, name):
         # 기본 묶음 밖의 폴더라 brightnote check가 검사하지 않는다.
+        # 핵심 문구가 남았는지만 본다. 판단이 맞는지는 evals의 입력으로 확인한다.
         path = opt_in_dir(name) / 'SKILL.md'
         _, header, body = path.read_text().split('---', 2)
         self.assertIn(f'name: {name}', header.splitlines())
