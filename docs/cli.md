@@ -33,7 +33,7 @@ Python 3.11 이상과 표준 라이브러리만 사용한다. 저장소 루트�
 
 ## 실제 사용
 
-CLI가 다루는 범위는 기본 역할 16개와 기술 자료 66개다. [문서 관리 Skill 2개](../docs-skills/README.md)와 [운영 Skill 2개](../ops-skills/README.md)는 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
+CLI가 다루는 범위는 기본 역할 16개와 기술 자료 66개다. [문서 관리 Skill 2개](../docs-skills/README.md), [운영 Skill 2개](../ops-skills/README.md), [시안 비교 Skill](../design-skills/mockup-rounds/SKILL.md)은 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
 
 ```sh
 ./brightnote suggest ./examples/orders/project --json

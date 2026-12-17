@@ -40,6 +40,12 @@ OPS_CUES = {
     'release-verification': ('반영', '복구', '읽기 전용'),
     'operations-review': ('운영 구성', '복구', '읽기 전용'),
 }
+DESIGN_CUES = {'mockup-rounds': ('시안', '회차', '제품 구현은 제외한다')}
+OPT_IN_CUES = {**OPS_CUES, **DESIGN_CUES}
+
+
+def opt_in_dir(name):
+    return ROOT / ('ops-skills' if name in OPS_CUES else 'design-skills') / name
 
 
 def ops_description(header):
@@ -62,13 +68,14 @@ def ops_description(header):
 class OperationsSkillTest(unittest.TestCase):
     def assert_skill_content(self, name):
         # 기본 묶음 밖의 폴더라 brightnote check가 검사하지 않는다.
-        path = ROOT / 'ops-skills' / name / 'SKILL.md'
+        # 핵심 문구가 남았는지만 본다. 판단이 맞는지는 evals의 입력으로 확인한다.
+        path = opt_in_dir(name) / 'SKILL.md'
         _, header, body = path.read_text().split('---', 2)
         self.assertIn(f'name: {name}', header.splitlines())
         description = ops_description(header)
-        for cue in OPS_CUES[name]:
+        for cue in OPT_IN_CUES[name]:
             self.assertIn(cue, description)
-        self.assertTrue(body.strip())
+        self.assertIn('- **경계**', body)
 
     def test_operations_description_excludes_metadata(self):
         for value in ('읽기 전용 문서 교정', '>-\n  읽기 전용\n  문서 교정'):
@@ -80,6 +87,9 @@ class OperationsSkillTest(unittest.TestCase):
 
     def test_operations_review_content_without_pi(self):
         self.assert_skill_content('operations-review')
+
+    def test_mockup_rounds_content_without_pi(self):
+        self.assert_skill_content('mockup-rounds')
 
 
 @unittest.skipUnless(PI, 'Pi CLI가 필요합니다.')
@@ -167,11 +177,14 @@ class PiTest(unittest.TestCase):
     def test_operations_review_is_opt_in(self):
         self.assert_opt_in('operations-review', '이 구성으로 장애가 나도 주문을 받을 수 있는지 검토해 줘.')
 
+    def test_mockup_rounds_is_opt_in(self):
+        self.assert_opt_in('mockup-rounds', '주문 화면 시안을 세 개씩 보면서 하나로 좁혀 가자.')
+
     def assert_ops_description(self, name, system):
         # 다른 역할의 설명이나 시스템 지침에 같은 단서가 있는 경우를 제외한다.
         match = re.search(rf'<name>{re.escape(name)}</name>\s*<description>([^<]*)</description>', system)
         self.assertIsNotNone(match, name)
-        for cue in OPS_CUES[name]:
+        for cue in OPT_IN_CUES[name]:
             self.assertIn(cue, match.group(1))
 
     def assert_opt_in(self, name, question):
@@ -184,7 +197,7 @@ class PiTest(unittest.TestCase):
         other.parent.mkdir(parents=True)
         other.write_text(f'---\nname: {name}\ndescription: 프로젝트용\n---\n다른 구현\n')
         skill = self.home.resolve() / name
-        shutil.copytree(ROOT / 'ops-skills' / name, skill)
+        shutil.copytree(opt_in_dir(name), skill)
         path = skill / 'SKILL.md'
         body = path.read_text().split('---', 2)[2].strip()
         self.assertTrue(body)

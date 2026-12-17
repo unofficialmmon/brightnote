@@ -6,6 +6,15 @@
 
 **[문서 관리 Skill 2개](docs-skills/README.md)는 별도로 관리한다.** Veyrix용으로 작성한 두 Skill을 Brightnote에 옮긴 뒤 [PR #1](https://github.com/unofficialmmon/brightnote/pull/1)에서 기록 권한, 재편 승인 절차와 문서 검사기를 수정했다. 두 Skill은 MIT 라이선스다. 참고한 자료의 리비전·라이선스와 채택한 판단 기준은 [docs-upkeep의 NOTICE](docs-skills/docs-upkeep/NOTICE)와 [docs-reorg의 NOTICE](docs-skills/docs-reorg/NOTICE)에 있다. 기존 프로젝트에 일률적인 문서 구조나 frontmatter를 요구하지 않는다.
 
+## 시안 비교와 선택
+
+선택형 [mockup-rounds](design-skills/mockup-rounds/SKILL.md)는 관리자 화면의 시안을 여러 회차에 걸쳐 고른 작업 한 건에서 출발했다. 인상과 밀도를 글로만 합의하고 세부 안건을 골랐는데, 나중에 전체 방향을 다시 정하게 됐다. **사례 하나에서 얻은 절차이므로 다른 작업에도 효과가 있다는 근거는 아니다.** 2026-12-17에 아래 원문과 대조했다. 본문과 [평가 입력](evals/README.md#시안-비교와-선택)은 새로 썼다.
+
+- [mattpocock/skills · prototype의 UI 안내](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/prototype/UI.md) · [MIT](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/LICENSE). 색이 아니라 구조가 다른 안을 만들고 여러 안의 일부를 섞어 고르는 방식, 시안을 실제 변경 요청에 연결하지 않는다는 기준을 참고했다. 한 질문에 한 번 답하는 절차라 여러 회차와 임시 선택은 다루지 않는다. 제품 경로에 시안을 넣는 방식, 안의 최대 개수, 별도 브랜치 커밋은 가져오지 않았다.
+- [obra/superpowers · brainstorming의 화면 안내](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming/visual-companion.md) · [MIT](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE). 글보다 보는 편이 이해하기 쉬운 질문만 화면으로 묻는다는 기준을 참고했다. 로컬 서버와 클릭 기록은 요구하지 않는다.
+- NN/g의 [반복·병렬 디자인과 경쟁 제품 시험](https://www.nngroup.com/articles/parallel-and-iterative-design/): 서로 다른 안을 먼저 비교하고 장점을 합친 뒤 반복해서 다듬는 순서를 참고했다. 글에 나온 사용성 향상 수치를 이 Skill의 효과로 쓰지 않는다.
+- Dow 외, [Parallel Prototyping Leads to Better Design Results, More Divergence, and Increased Self-Efficacy](https://hci.stanford.edu/publications/2010/parallel-prototyping/ParallelPrototyping2010.pdf)(2010): 33명이 웹 배너 광고를 만든 실험이다. 여러 시안을 만든 뒤 의견을 받은 쪽이 하나씩 의견을 받은 쪽보다 결과가 좋았다. 초록과 서론만 읽었다. 관리자 화면이나 AI가 만든 시안에서도 같다는 근거는 아니다.
+
 ## 운영 구성 검토
 
 선택형 [operations-review](ops-skills/operations-review/SKILL.md)는 질문에 필요한 운영 조건만 검토한다. 아래에서 판단 기준을 참고했고 본문과 [평가 입력](evals/README.md#운영-구성-검토)은 새로 썼다.
