@@ -40,7 +40,7 @@ OPS_CUES = {
     'release-verification': ('반영', '복구', '읽기 전용'),
     'operations-review': ('운영 구성', '복구', '읽기 전용'),
 }
-DESIGN_CUES = {'mockup-rounds': ('시안', '회차', '제품 구현')}
+DESIGN_CUES = {'mockup-rounds': ('시안', '회차', '제품 구현은 제외한다')}
 OPT_IN_CUES = {**OPS_CUES, **DESIGN_CUES}
 
 
@@ -74,7 +74,7 @@ class OperationsSkillTest(unittest.TestCase):
         description = ops_description(header)
         for cue in OPT_IN_CUES[name]:
             self.assertIn(cue, description)
-        self.assertTrue(body.strip())
+        self.assertIn('- **경계**', body)
 
     def test_operations_description_excludes_metadata(self):
         for value in ('읽기 전용 문서 교정', '>-\n  읽기 전용\n  문서 교정'):
