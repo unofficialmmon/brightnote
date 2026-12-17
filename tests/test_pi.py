@@ -35,6 +35,18 @@ export default function (pi) {
 '''
 
 
+class ReleaseVerificationTest(unittest.TestCase):
+    def test_release_verification_content_without_pi(self):
+        # 기본 묶음 밖의 폴더라 brightnote check가 검사하지 않는다.
+        path = ROOT / 'ops-skills/release-verification/SKILL.md'
+        _, header, body = path.read_text().split('---', 2)
+        self.assertIn('name: release-verification', header.splitlines())
+        description = header.partition('description:')[2]
+        for cue in ('반영', '복구', '읽기 전용'):
+            self.assertIn(cue, description)
+        self.assertTrue(body.strip())
+
+
 @unittest.skipUnless(PI, 'Pi CLI가 필요합니다.')
 class PiTest(unittest.TestCase):
     def setUp(self):
@@ -113,6 +125,36 @@ class PiTest(unittest.TestCase):
         self.assertIn(str(qa), direct['prompt'])
         self.assertIn(qa.read_text().split('---', 2)[2].strip(), direct['prompt'])
         self.assertEqual(original, {p.name: p.read_bytes() for p in self.project.iterdir()})
+
+    def test_release_verification_is_opt_in(self):
+        name = 'release-verification'
+        command = f'skill:{name}'
+        question = '이 기록만 보고 새 버전이 운영에 반영됐는지 알려 줘.'
+        commands, _, _ = self.session(question)
+        self.assertNotIn(command, commands)
+
+        # README의 단독 확인 방법은 프로젝트의 동명 Skill이 있어도 지정한 본문을 불러와야 한다.
+        other = self.project / '.pi/skills' / name / 'SKILL.md'
+        other.parent.mkdir(parents=True)
+        other.write_text(f'---\nname: {name}\ndescription: 프로젝트용\n---\n다른 구현\n')
+        skill = self.home.resolve() / name
+        shutil.copytree(ROOT / 'ops-skills' / name, skill)
+        path = skill / 'SKILL.md'
+        body = path.read_text().split('---', 2)[2].strip()
+        self.assertTrue(body)
+        args = ('--no-skills', '--skill', skill)
+        commands, natural, warning = self.session(question, *args, personal=True)
+        self.assertEqual(warning, '')
+        self.assertEqual({k for k in commands if k.startswith('skill:')}, {command})
+        self.assertEqual(Path(commands[command]['sourceInfo']['path']).resolve(), path)
+        self.assertEqual(natural['prompt'], question)
+        self.assertIn(str(path), natural['system'])
+        self.assertIn('읽기 전용', natural['system'])
+        self.assertNotIn(body, natural['system'])
+        _, direct, _ = self.session(f'/{command} {question}', *args, personal=True)
+        self.assertEqual(direct['prompt'].count(body), 1)
+        self.assertNotIn('다른 구현', direct['prompt'])
+        self.assertTrue(direct['prompt'].endswith(question))
 
     def test_roles_without_aliases_use_native_skill_commands(self):
         for personal in (False, True):
