@@ -114,6 +114,28 @@ class PiTest(unittest.TestCase):
         self.assertIn(qa.read_text().split('---', 2)[2].strip(), direct['prompt'])
         self.assertEqual(original, {p.name: p.read_bytes() for p in self.project.iterdir()})
 
+    def test_release_verification_is_opt_in(self):
+        name = 'release-verification'
+        command = f'skill:{name}'
+        question = '이 기록만 보고 새 버전이 운영에 반영됐는지 알려 줘.'
+        commands, _, _ = self.session(question)
+        self.assertNotIn(command, commands)
+
+        # 기본 역할이나 원본 저장소의 다른 파일 없이 이 폴더만 제공한다.
+        skill = self.home / name
+        shutil.copytree(ROOT / 'ops-skills' / name, skill)
+        args = ('--no-extensions', '--no-skills', '--skill', skill)
+        commands, natural, warning = self.session(question, *args, personal=True)
+        self.assertEqual(warning, '')
+        self.assertEqual({k for k in commands if k.startswith('skill:')}, {command})
+        self.assertEqual(commands[command]['sourceInfo']['path'], str(skill / 'SKILL.md'))
+        self.assertEqual(natural['prompt'], question)
+        self.assertIn(str(skill / 'SKILL.md'), natural['system'])
+        _, direct, _ = self.session(f'/{command} {question}', *args, personal=True)
+        body = (skill / 'SKILL.md').read_text().split('---', 2)[2].strip()
+        self.assertIn(body, direct['prompt'])
+        self.assertTrue(direct['prompt'].endswith(question))
+
     def test_roles_without_aliases_use_native_skill_commands(self):
         for personal in (False, True):
             root = self.personal() if personal else ROOT / 'skills'

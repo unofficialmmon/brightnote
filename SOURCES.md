@@ -6,6 +6,14 @@
 
 **[문서 관리 Skill 2개](docs-skills/README.md)는 별도로 관리한다.** Veyrix용으로 작성한 두 Skill을 Brightnote에 옮긴 뒤 [PR #1](https://github.com/unofficialmmon/brightnote/pull/1)에서 기록 권한, 재편 승인 절차와 문서 검사기를 수정했다. 두 Skill은 MIT 라이선스다. 참고한 자료의 리비전·라이선스와 채택한 판단 기준은 [docs-upkeep의 NOTICE](docs-skills/docs-upkeep/NOTICE)와 [docs-reorg의 NOTICE](docs-skills/docs-reorg/NOTICE)에 있다. 기존 프로젝트에 일률적인 문서 구조나 frontmatter를 요구하지 않는다.
 
+## 배포 결과 판정
+
+선택형 [release-verification](ops-skills/release-verification/SKILL.md)은 배포 도구를 실행하지 않고 제공된 근거로도 반영 범위를 판정할 수 있게 작성했다. 다음 자료에서 판단 기준만 참고했다. 예시와 [평가 입력](evals/README.md#배포-결과-판정)은 새로 썼다.
+
+- [Addy Osmani · shipping-and-launch](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/shipping-and-launch/SKILL.md) · [MIT](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE). 서비스가 준비된 상태와 사용자가 핵심 작업을 마친 상태를 나눈다. 관찰 시간과 오류율 기준은 대상 프로젝트에서 정한다.
+- [Garry Tan · land-and-deploy](https://github.com/garrytan/gstack/blob/dd73a71ae594fe65c82af1eef75059d47766714e/land-and-deploy/SKILL.md) · [MIT](https://github.com/garrytan/gstack/blob/dd73a71ae594fe65c82af1eef75059d47766714e/LICENSE). 이전 버전의 정상 응답을 새 배포 성공으로 보지 않는다. 복구를 요청한 결과와 실제 복구도 구분한다. 병합·재배포·복구 실행 절차는 가져오지 않았다.
+- [Vercel CLI · Deployment](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/skills/vercel-cli/references/deployment.md) · [Apache-2.0](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/LICENSE). 검증한 산출물과 실제 이용 경로가 가리키는 대상을 연결한다. 특정 플랫폼의 URL이나 명령을 필수 조건으로 두지 않는다.
+
 ## 오류 재현과 원인 추적
 
 [debugging](skills/debugging/SKILL.md)은 정상과 실패가 갈리는 조건을 찾는 방법을 참고했다. 원인 조사만 요청한 경우에는 파일을 바꾸지 않는다. 수정 전후의 증명은 기존 [회귀 증거](skills/regression-proof/SKILL.md) 기준을 따른다.
