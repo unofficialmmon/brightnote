@@ -74,6 +74,16 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 
 두 운영 역할은 기본 묶음에 없는 **실험용 Skill**이며 읽기 전용이다. 기본 역할만 쓸 때보다 판단이 나아지는지는 아직 검증하지 않았다. [운영 Skill 선택과 호스트별 호출 방법](ops-skills/README.md)에서 동명 Skill 주의사항과 Pi 단독 호출 방법을 확인한다.
 
+## 시안을 비교하며 좁혀 가기
+
+“시안 세 개씩 보면서 하나로 좁혀 가자”처럼 여러 화면의 시안을 만들고 고르는 일을 반복한다면 [mockup-rounds](design-skills/mockup-rounds/SKILL.md)를 쓴다. 화면 하나를 어떻게 배치할지는 [ui-benchmark](skills/ui-benchmark/SKILL.md)로 충분하다.
+
+이 역할도 기본 묶음에 없는 **실험용 Skill**이다. 시안 파일은 만들지만 제품 코드는 바꾸지 않는다. 기본 역할만 쓸 때보다 나은지는 아직 검증하지 않았다. 폴더만 호스트에 제공하고 Codex는 `$mockup-rounds`, Claude Code는 `/mockup-rounds`, Pi는 `/skill:mockup-rounds`로 부른다. 같은 이름의 Skill이 이미 있다면 [불러온 경로부터 확인한다](ops-skills/README.md#호스트에서-시작하기).
+
+```sh
+pi --skill /path/to/brightnote/design-skills/mockup-rounds
+```
+
 ## 프로젝트 문서 관리하기
 
 Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서의 관계를 확인하거나 정리할 때는 [문서 관리 Skill 2개](docs-skills/README.md) 중 필요한 것을 별도로 불러온다. 두 Skill은 기본 역할과 CLI 묶음, Pi 단축 명령에 포함되지 않는다.
@@ -114,7 +124,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 
 가상 주문 사례에서 Codex의 Sol과 Pi의 Astra는 이전 대화 없이도 결정 문서에서 표를 유지한 이유를 찾아 설계와 QA에 반영했다. 두 호스트 모두 요청에 맞는 Skill과 공통 규칙을 먼저 읽으라는 지침을 함께 받았다. **파일만 제공했을 때는 이유를 놓친 경우도 있었다.**
 
-[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 111개와 확인 범위](evals/README.md)
+[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 123개와 확인 범위](evals/README.md)
 
 [Pi 새 세션 시험](evals/results.md#새-세션에서-실제-모델로-확인한-주문-비교)에서는 자연어 요청과 `/qa` 모두 `user-qa`를 사용했다. 두 세션 모두 첫 세션이 기록한 이유를 찾아 실제 Chrome에서 보류 주문을 가려냈다. **화면을 직접 확인하려면 Pi에서 사용할 수 있는 브라우저 도구가 별도로 필요하다.** 새 프로필이나 독립 컨텍스트에서 시작한다. 시험 계정이 없다고 개인 로그인 세션으로 대신하지 않는다.
 
