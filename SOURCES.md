@@ -72,6 +72,14 @@
 - [Martin Fowler · Bounded Context](https://martinfowler.com/bliki/BoundedContext.html)와 [Microsoft · Tactical DDD](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-domain-driven-design): 업무마다 달라지는 의미, 같은 대상을 식별하는 기준, 함께 지켜야 할 규칙을 구분한다. 업무 경계마다 마이크로서비스나 특정 클래스 구성을 요구하지 않는다.
 - [Spring Modulith 1.4.14 · 모듈 검증](https://github.com/spring-projects/spring-modulith/blob/997928a9bff733dbf92457c42d46a77ca61b425f/src/docs/antora/modules/ROOT/pages/verification.adoc) · [Apache-2.0](https://github.com/spring-projects/spring-modulith/blob/997928a9bff733dbf92457c42d46a77ca61b425f/LICENSE): 순환 의존, 내부 구현 직접 참조와 명시적 허용 규칙을 구분한다. 해당 프레임워크의 규칙을 다른 프로젝트에 강제하지 않는다. [ArchUnit 자료](library/archunit/SKILL.md)는 프로젝트에서 그 도구를 쓸 때만 참고한다.
 
+### 여러 차례 이어지는 설계 논의
+
+2026-12-18에 아래 자료를 대조했다. 외부 Skill과 Model Spec은 해당 경로의 변경 이력도 확인했다. [설계 논의](skills/architecture/SKILL.md)의 범위와 [결정 재사용](skills/project-decisions.md)의 기준에 반영했다. [공연 시각 대조](evals/README.md#여러-차례-이어지는-설계-논의)는 가상 사례이며 실제 모델의 개선을 확인한 결과가 아니다.
+
+- Matt Pocock의 [grilling](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/skills/productivity/grilling/SKILL.md) · [MIT](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/LICENSE): 앞서 참고한 `dc4eb4d7e`와 같은 본문이다. 선행 결정에 따라 달라지는 질문을 구분하되, 모든 갈래를 소진하거나 별도 에이전트를 실행하지 않고 이번 결론을 바꾸는 문제만 다룬다.
+- [Superpowers의 질문·리뷰 절차](#받은-리뷰와-제품-요구사항-검증)에서 이미 답한 질문을 반복하지 않는 기준과 반론을 근거로 판단하는 방식을 참고했다. OpenAI Model Spec의 [동조 방지](https://github.com/openai/model_spec/blob/38fe813406f7bdcbee07b18a058e90ec09ae117a/model_spec.md#L3343-L3349)·[확인 질문의 비용](https://github.com/openai/model_spec/blob/38fe813406f7bdcbee07b18a058e90ec09ae117a/model_spec.md#L3511-L3530) · [CC0 1.0](https://github.com/openai/model_spec/blob/38fe813406f7bdcbee07b18a058e90ec09ae117a/LICENSE)과 대조했다. 사용자의 우선순위는 존중하되 사실 판단과 구분한다.
+- Microsoft의 [아키텍처 결정 기록](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)은 결정 상태와 확신 수준을 따로 다룬다. 여기서는 사용자가 정한 범위와 실제로 검증한 동작을 나눈다. ADR 작성이나 고정 상태표는 요구하지 않는다.
+
 ## 성능 분석과 최적화
 
 [performance](skills/performance/SKILL.md)는 측정한 구간이 전체 과업을 얼마나 지연시키는지 확인한다. 도구 설치, 외부 측정 서비스 호출, 운영 부하 시험이나 고정 점수 기준은 가져오지 않았다.

@@ -50,7 +50,7 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 | “검색이 왜 느려졌어?”, “캐시를 넣고 정말 빨라졌어?” | [performance](skills/performance/SKILL.md) — 기다린 시간을 구간별로 대조하고, 같은 결과를 더 빨리 얻었는지 확인한다. | 자연어 |
 | “CI에서만 왜 깨져?”, “접수는 됐는데 결과가 없어. 이 로그만 봐 줘” | [debugging](skills/debugging/SKILL.md) — 정상·실패를 비교하고 로그·지표·추적으로 확인한 단계와 더 필요한 기록을 구분한다. | 자연어 |
 | “재시도하면 두 번 적립될 수 있어?” | [data-integrity](skills/data-integrity/SKILL.md) — 중복 요청·동시 실행·부분 실패 뒤의 저장값과 외부 처리 결과를 대조한다. | 자연어 |
-| “이 상태가 두 업무에서 같은 뜻이야?”, “어느 모듈이 판단해야 해?” | [architecture](skills/architecture/SKILL.md) — 업무 규칙을 사례로 대조한다. 설계까지 요청하면 모듈 책임과 소비자 영향을 짚는다. | 자연어 |
+| “이 상태가 두 업무에서 같은 뜻이야?”, “모듈 설계에서 더 정할 게 있어?” | [architecture](skills/architecture/SKILL.md) — 업무 규칙을 사례로 대조한다. [모듈 설계 논의](evals/README.md#여러-차례-이어지는-설계-논의)에서는 책임과 소비자 영향을 짚고 이번에 정할 일과 후속 과제를 구분한다. | 자연어 |
 | “이 리팩토링에서 어떤 테스트가 필요해?” | [regression-proof](skills/regression-proof/SKILL.md) — 어떤 동작을 어디서 비교할지 정한다. 설계만 요청하면 실행하지 않는다. | 자연어 |
 | “이 브랜치 리뷰해 줘”, “받은 리뷰 의견이 아직 맞아?” | [lean-code](skills/lean-code/SKILL.md) — 지적한 문제가 생기는 조건과 제안한 수정의 부작용을 따로 검토한다. | `/review` |
 | “좁은 화면에서도 긴 이름 두 개를 구별할 수 있는지 직접 봐 줘” | [user-qa](skills/user-qa/SKILL.md) — 실제 진입점에서 과업을 수행하고 조건별 결과와 미확인 범위를 구분한다. | `/qa` |
