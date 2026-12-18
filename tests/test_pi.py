@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 
 
@@ -123,19 +124,46 @@ class PiTest(unittest.TestCase):
         shutil.copyfile(ROOT / 'instructions/global.md', self.agent / 'AGENTS.md')
         return bundle
 
+    def _rpc_events(self, command, env, requests):
+        # 요청 직후 EOF를 보내면 Pi가 agent_settled를 내보내기 전에 끝날 수 있다.
+        with tempfile.TemporaryFile() as errors, subprocess.Popen(
+            command, cwd=self.project, env=env, stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=errors,
+        ) as proc:
+            deadline = threading.Timer(15, proc.kill)
+            deadline.start()
+            events = []
+            try:
+                proc.stdin.write(b''.join(json.dumps(req).encode() + b'\n' for req in requests))
+                proc.stdin.flush()
+                for line in proc.stdout:
+                    if line == b'\n':
+                        continue
+                    event = json.loads(line)
+                    events.append(event)
+                    if event['type'] == 'agent_settled':
+                        proc.stdin.close()  # 뒤따르는 출력도 검사한다.
+                proc.wait()
+            finally:
+                deadline.cancel()
+                if proc.poll() is None:
+                    proc.kill()
+            errors.seek(0)
+            stderr = errors.read()
+            self.assertEqual(proc.returncode, 0, stderr)
+            return events, stderr
+
     def session(self, prompt, *options, personal=False):
         activation = [] if personal else ['--no-extensions', '--no-skills', '-e', ROOT / 'pi/brightnote.ts']
         requests = [{'type': 'get_state'}, {'type': 'get_commands'}, {'type': 'prompt', 'message': prompt}]
-        result = subprocess.run([
+        events, stderr = self._rpc_events([
             PI, '--mode', 'rpc', '--offline', '--no-session', '--no-mcp',
             '--no-themes', '--approve', '--provider', 'fixture', '--model', 'no-server',
             *options, *activation, '-e', self.home / 'observe.ts',
-        ], cwd=self.project, capture_output=True, timeout=15, env={
+        ], {
             'HOME': str(self.home), 'PI_CODING_AGENT_DIR': str(self.agent),
             'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8', 'PI_OFFLINE': '1',
-        }, input=b''.join(json.dumps(req).encode() + b'\n' for req in requests))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        events = [json.loads(line) for line in result.stdout.split(b'\n') if line]
+        }, requests)
         self.assertFalse([e for e in events if e['type'] == 'extension_error' or e.get('success') is False])
         replies = {e['command']: e['data'] for e in events if e['type'] == 'response'}
         self.assertEqual(replies['get_state']['messageCount'], 0)
@@ -145,7 +173,7 @@ class PiTest(unittest.TestCase):
         notifications = [e for e in events if e.get('method') == 'notify']
         warnings = [e['message'] for e in notifications if e['notifyType'] == 'warning']
         snapshots = [json.loads(e['message']) for e in notifications if e['notifyType'] == 'info']
-        self.assertEqual(len(snapshots), 1, result.stderr)
+        self.assertEqual(len(snapshots), 1, stderr)
         self.assertIn('agent_settled', [e['type'] for e in events])
         return {cmd['name']: cmd for cmd in commands}, snapshots[0], '\n'.join(warnings)
 
