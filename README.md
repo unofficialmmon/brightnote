@@ -58,6 +58,7 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 | “다음 세션이 이어갈 수 있게 정리해 줘” | [tech-docs](skills/tech-docs/SKILL.md) — 중단 지점, 근거, 다음 행동과 승인 범위 | `/handoff` |
 
 - 계획이나 설계만 요청하면 거기서 멈춘다. 화면까지 바꾸면 설계에서 정한 과업을 실제로 확인한다. [창고별 재고 예제](evals/README.md#디자인과-화면-qa-추가-사례)처럼 수량이 보여도 어느 창고의 수량인지 알 수 없다면 과업은 실패다.
+- 선택형 [mockup-rounds](design-skills/mockup-rounds/SKILL.md)로 만든 시안은 [최종본에서 약속한 일을 끝낼 수 있는지](evals/README.md#시안의-선택과-완료-확인) 확인한다. 목록이 열려도 필요한 상세로 갈 수 없으면 미완성이다. 시안 확인은 제품 검증이 아니다.
 - [데이터 이전·운영 진단 예제](evals/README.md#마이그레이션과-운영-진단-추가-사례)처럼 재고 총합만으로 구역별 수량을, 실패 로그 수만으로 영향을 받은 고객 수를 판단하지 않는다. 계획이나 기록 검토를 요청해도 실제 데이터 이전이나 운영 조회는 하지 않는다.
 - “이 저장소에서 지울 것 찾아 줘”, “주석이 맞는지 봐 줘”도 [읽기 전용 점검](skills/lean-code/SKILL.md)이다. “2번만 고쳐 줘”처럼 수정을 요청해야 해당 항목을 다시 확인하고 고친다.
 - 리뷰는 변경에 따라 [모듈과 소비자](skills/architecture/SKILL.md), [신뢰 경계](skills/security-review/SKILL.md), [수정 전후의 회귀 증거](skills/regression-proof/SKILL.md)를 추가로 본다.

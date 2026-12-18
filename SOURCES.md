@@ -120,6 +120,14 @@
 - GOV.UK의 [표](https://design-system.service.gov.uk/components/table/)와 [오류 메시지](https://design-system.service.gov.uk/components/error-message/), Carbon의 [타이포그래피](https://carbondesignsystem.com/elements/typography/overview/), [간격](https://carbondesignsystem.com/elements/spacing/overview/), [빈 상태](https://carbondesignsystem.com/patterns/empty-states-pattern/): 숫자를 비교하기 쉬운 정렬과 정보 묶음, 입력 보존, 검색 결과 없음과 조회 실패에 맞는 다음 행동을 구분한다.
 - [USWDS 표](https://designsystem.digital.gov/components/table/), W3C의 [번역과 문자열 길이](https://www.w3.org/International/articles/article-text-size/) 및 [리플로우](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), MDN의 [text-overflow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-overflow), web.dev의 [레이아웃 이동 원인](https://web.dev/articles/optimize-cls): 화면 전체뿐 아니라 개별 셀에서 정보가 가려지는지, 내용이 늦게 들어와 조작 위치가 밀리는지 확인한다. 특정 폭을 모든 프로젝트의 합격선으로 삼지 않는다.
 
+### 시안의 선택을 최종본까지 확인하기
+
+2026-12-18에 [시안 역할의 병합본](https://github.com/unofficialmmon/brightnote/blob/f4df936187a8232060dbc7118c91a2d0b322881e/design-skills/mockup-rounds/SKILL.md)과 실사용 회고를 대조했다. [mockup-rounds](design-skills/mockup-rounds/SKILL.md)에서 화면을 빠짐없이 열어도 처음부터 만들지 않은 상세는 발견할 수 없다. 그래서 약속한 경로를 따라 확인하고 이미 전달한 판을 보존하도록 절차를 바꿨다. [대출 시안 대조](evals/README.md#시안의-선택과-완료-확인)는 가상 사례다. 실제 산출물이나 모델의 개선을 확인한 결과가 아니다.
+
+- 위 UI Craft·Anthropic 원문과 변경 이력을 다시 확인했다. [frontend-design의 변경 리비전](https://github.com/anthropics/skills/blob/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f/skills/frontend-design/SKILL.md)도 위와 같은 본문이다. 기존 요구와 시각적 기본값을 대조하되 장식 금지 목록, 글꼴·숫자 서식의 일괄 적용은 제외했다. [Carbon 표](https://carbondesignsystem.com/components/data-table/usage/)의 배치와 행 크기는 비교할 값에 맞게 공간을 쓰는 근거이지 공통 픽셀 기준이 아니다.
+- Matt Pocock의 [UI Prototype](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/prototype/UI.md) · [MIT](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/LICENSE)과 변경 이력, [GOV.UK의 시안 제작](https://www.gov.uk/service-manual/design/making-prototypes)을 대조했다. 선택한 안과 이유는 남기되 실제 제품 경로·계정·데이터 연결이나 구현 전환은 따르지 않는다.
+- [Playwright 검사 원칙](https://playwright.dev/docs/best-practices#test-user-visible-behavior)과 W3C의 [링크](https://www.w3.org/WAI/ARIA/apg/patterns/link/)·[버튼](https://www.w3.org/WAI/ARIA/apg/patterns/button/)처럼 사용자가 조작하고 구별할 결과를 확인한다. 도구나 호출 상한은 고정하지 않는다. [Python 3.12 HTTP 서버](https://docs.python.org/3.12/library/http.server.html#security-considerations)는 디렉터리 밖으로 이어지는 심볼릭 링크도 따른다. 로컬 주소만으로 파일 범위가 제한되지는 않는다.
+
 ## 마이그레이션과 운영 진단
 
 2026-12-15에 아래 원문과 Skill별 변경 이력을 대조했다. [변경 계획](skills/change-plan/SKILL.md)은 버전을 올리는 순서와 전환·복구 조건을, [디버깅](skills/debugging/SKILL.md)은 운영에서 확인할 수 있는 결과와 부족한 기록을 다룬다. Veyrix에 보존된 [writing-plans](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md)와 위의 `systematic-debugging`(같은 리비전, MIT)은 원문과 같았다. 단계별 검증과 원인 비교는 유지하되 계획서 저장·실행 절차를 추가하지 않았다.

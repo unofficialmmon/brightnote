@@ -449,6 +449,7 @@ class BrightnoteTest(unittest.TestCase):
         design = (out / 'brightnote-ui-benchmark/SKILL.md').read_text()
         self.assertIn('brightnote-user-qa', design.split('---', 2)[1])
         self.assertIn('](../brightnote-user-qa/SKILL.md)', design)
+        self.assertIn('](../brightnote-natural-writing/SKILL.md)', design)
         for body in (design, qa, review):
             self.assertIn('](../brightnote-web-accessibility/SKILL.md)', body)
         web = (out / 'brightnote-web-accessibility/SKILL.md').read_text()
