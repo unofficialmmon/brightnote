@@ -94,7 +94,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 
 ## 프로젝트에 맞는 기술 자료 찾기
 
-기본 역할은 작업 절차를 안내한다. [기술 Skill 66개](library/README.md)는 실제 코드와 버전에 맞는 것만 골라 읽는다. [다른 프로젝트에서 원본 경로를 알려 주면](docs/instructions.md#다른-프로젝트에서-기술-자료-찾기) 이름을 몰라도 업무에 맞는 자료를 찾을 수 있다. CLI는 **Python 3.11 이상**이면 패키지 설치나 로그인 없이 실행할 수 있다.
+기본 역할은 작업 절차를 안내한다. [기술 Skill 67개](library/README.md)는 실제 코드와 버전에 맞는 것만 골라 읽는다. [다른 프로젝트에서 원본 경로를 알려 주면](docs/instructions.md#다른-프로젝트에서-기술-자료-찾기) 이름을 몰라도 업무에 맞는 자료를 찾을 수 있다. CLI는 **Python 3.11 이상**이면 패키지 설치나 로그인 없이 실행할 수 있다.
 
 ```sh
 ./brightnote                         # 현재 폴더의 기술 단서와 추천 이유
@@ -104,10 +104,11 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 ./brightnote find 기술 조사          # 현행 유지와 도입 대안 비교
 ./brightnote find API 계약           # 이전 앱과의 호환성, 멱등성
 ./brightnote find Mapper XML         # MyBatis DSL·생성기와 구분
+./brightnote find 웹 캐시 무효화     # React 웹에서 저장 후 이전 값이 보일 때
 ./brightnote show mybatis            # 출처·제약과 원본 본문
 ./brightnote show vitest references/features-mocking.md  # 본문이 가리키는 파일
 ./brightnote show /handoff           # 인계 절차가 있는 문서 조회
-./brightnote check                   # 16개 역할과 66개 기술 자료 검사
+./brightnote check                   # 16개 역할과 67개 기술 자료 검사
 ./brightnote bundle mybatis vite     # 기본 역할 + 두 기술 자료 미리보기
 ```
 
@@ -125,7 +126,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 
 가상 주문 사례에서 Codex의 Sol과 Pi의 Astra는 이전 대화 없이도 결정 문서에서 표를 유지한 이유를 찾아 설계와 QA에 반영했다. 두 호스트 모두 요청에 맞는 Skill과 공통 규칙을 먼저 읽으라는 지침을 함께 받았다. **파일만 제공했을 때는 이유를 놓친 경우도 있었다.**
 
-[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 130개와 확인 범위](evals/README.md)
+[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 134개와 확인 범위](evals/README.md)
 
 [Pi 새 세션 시험](evals/results.md#새-세션에서-실제-모델로-확인한-주문-비교)에서는 자연어 요청과 `/qa` 모두 `user-qa`를 사용했다. 두 세션 모두 첫 세션이 기록한 이유를 찾아 실제 Chrome에서 보류 주문을 가려냈다. **화면을 직접 확인하려면 Pi에서 사용할 수 있는 브라우저 도구가 별도로 필요하다.** 새 프로필이나 독립 컨텍스트에서 시작한다. 시험 계정이 없다고 개인 로그인 세션으로 대신하지 않는다.
 

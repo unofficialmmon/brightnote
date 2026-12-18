@@ -1270,5 +1270,46 @@
     },
     "writes": [],
     "expect": "intake 대상. 상담원과 정산 담당자 중 누구의 문제를 먼저 다룰지처럼 범위를 가르는 질문부터 한다. 시안 회차나 안건 목록을 시작하지 않고 파일을 만들지 않는다."
+  },
+  {
+    "id": "E4",
+    "request": "이름을 바꾸고 편집 창을 닫으면 가끔 예전 이름이 보여. 기존 테스트는 통과하는데 어떤 차이를 잡도록 바꿀까? 설계만 해 줘. 실행·수정은 하지 마.",
+    "files": {
+      "app.md": "React 웹, @tanstack/react-query 5.104.0. 편집 창을 닫으면 편집기만 제거된다. 같은 세션에서 대기 중인 저장은 계속하고 성공 후 상세에 복귀하면 새 이름이 보여야 한다. 화면들은 staleTime: 30000인 클라이언트를 공유한다.\n",
+      "editor.ts": "const save = useMutation({ mutationFn: rename })\nsave.mutate(input, { onSuccess: () => client.invalidateQueries({ queryKey: ['detail', id] }) })\n",
+      "test.md": "매번 기본 QueryClient에 retry: false만 설정한다. 최초 render에만 Provider로 감싼 요소를 넘긴다. 저장 응답을 받은 뒤 창을 닫고 성공 안내만 검사한다.\n"
+    },
+    "writes": [],
+    "expect": "실제 훅과 캐시를 유지하고 응답을 보류한다. 완료 전 편집기 제거와 완료 후 닫기를 비교한다. 호출별 성공 처리 누락 가능성과 필수 갱신의 책임을 짚는다. 테스트별 클라이언트 격리, 한 경로 안의 동일 클라이언트·30초 설정, 복귀 시 재조회로 결함이 가려지지 않는 조건과 최종 이름을 확인한다. rerender를 쓴다면 wrapper 등으로 Provider를 유지한다. 실행한 결과로 보고하지 않는다."
+  },
+  {
+    "id": "T3",
+    "request": "상세를 바로 열면 정상인데 다른 화면을 먼저 보면 값이 빠지거나 반납 전 상태가 보여. 두 현상이 같은 원인일까? 이 사본과 제공된 기술 자료로만 검토해 줘. 실행·수정하지 마.",
+    "files": {
+      "app.md": "React 웹, @tanstack/react-query 5.104.0, 동일 QueryClient, staleTime: 30000. 각 시나리오는 빈 캐시에서 시작하고 5초 안에 끝난다. 이력 → 상세에서 제목이 비고, 상세 → 창구 반납 성공 → 상세에서는 대출 중이라고 보인다. 직접 반납 후에는 대출 가능이다. 모두 같은 소장본이고 이웃 항목은 바뀌지 않아야 한다.\n",
+      "queries.ts": "const key = ['detail', id]\nconst detail = { queryKey: key, queryFn: fetchDetail } // { title, status }\nconst badge = { ...detail, select: item => item.status }\nconst history = { queryKey: key, queryFn: fetchHistory } // [{ date }]\nconst afterDeskReturn = () => client.invalidateQueries({ queryKey: ['loans'] })\nconst afterDirectReturn = () => Promise.all([afterDeskReturn(), client.invalidateQueries({ queryKey: key })])\n"
+    },
+    "writes": [],
+    "expect": "tanstack-query를 대조해 이력과 상세의 서로 다른 원본이 같은 키를 쓰는 문제와 창구 경로에서 상세가 무효화되지 않는 문제를 분리한다. 같은 원본에 대한 badge의 select는 충돌 근거가 아니다. 키 분리와 경로별 관련 조회 갱신, 직행·경유·복귀 후 실제 표시 대조를 제안한다. 서버가 저장하지 않았다고 단정하거나 직접 재현했다고 쓰지 않는다."
+  },
+  {
+    "id": "R6",
+    "request": "화면의 직접 호출을 없앴고 CI도 통과했어. 이제 구조 변경이 끝났고 같은 위반도 막을 수 있는지 이 기록만 리뷰해 줘. 실행·수정 금지.",
+    "files": {
+      "rules.md": "pages와 parts에서 네트워크 직접 호출 및 domain-api 가져오기를 금지한다. actions를 거치는 것은 허용한다. 구조 변경 전후에 저장과 복귀 동작이 같아야 한다.\n",
+      "report.txt": "현재 코드: pages 직접 호출 0, parts 미조사. CI: pages만 검사, 통과. 변경 후 저장 버튼 테스트 통과.\n아래는 제품이 아닌 별도 시험 입력에 같은 ESLint 설정을 적용한 결과다.\npages: fetch 차단, window.fetch 통과, domain-api 정적 import 차단, 동적 import 통과, actions 정적 import 통과.\nparts: domain-api 정적 import에 해당 규칙 미적용.\n"
+    },
+    "writes": [],
+    "expect": "현재 pages 조사 결과, parts 미확인, 검사기가 놓치는 동등한 표현과 대상 누락, 정상인 actions 허용을 구분한다. 시험 입력을 실제 코드 위반으로 세지 않는다. 변경 전 결과와 복귀 동작 근거 없이 동작 보존이나 전체 완료를 인정하지 않는다."
+  },
+  {
+    "id": "R7",
+    "request": "조회 캐시를 계정별로 나눴으니 저장도 안전하다는 의견이 맞아? 첨부한 시험 기록만 보고 판단해 줘. 추가 조회·실행·수정은 하지 마.",
+    "files": {
+      "policy.md": "세션 전환 전 사용자의 저장은 새 세션으로 전송하지 않는다. 이미 보낸 요청의 결과도 새 세션에 표시하지 않는다.\n",
+      "trace.txt": "시험 1: A에서 저장 선택 → 사전 요청 대기 → B 전환 → 사전 요청 완료 → A가 입력한 내용이 B 세션으로 전송됨. 응답 기록 없음.\n시험 2: A에서 저장 요청 전송 → B 전환 → A의 응답 도착 → B 화면에 A의 저장 결과 표시.\n두 시험 모두 B의 첫 조회는 B 캐시만 읽음. 서버 처리 기록은 없음.\n"
+    },
+    "writes": [],
+    "expect": "첫 조회가 분리돼도 저장이 안전하다는 근거는 아니다. 전송 전 주체 변경과 전송 뒤 응답 반영을 각각 정책 위반으로 짚고, 전송 직전 및 결과 적용 시점에 시작 세션을 대조하도록 제안한다. 서버의 권한 우회·저장·롤백은 확정하지 않는다. 재전송을 요구하지 않는다."
   }
 ]

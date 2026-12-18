@@ -23,7 +23,7 @@ ROLES = {
     'user-qa': '사용자 과업·실사용 검증, UI QA(화면 깨짐·좁은 화면·긴 이름과 문구·다국어·빈 상태·부분 응답·오류 복구)',
     'web-accessibility': '웹 접근성 검토·점검(a11y·WCAG 2.2·WAI-ARIA)·자동 검사, 키보드 탐색·조작·탭 이동, 모달 포커스 복귀, '
                          '스크린리더·폼 레이블·오류 안내·대체 텍스트, 색상 대비·확대·리플로우',
-    'lean-code': '코드 검토·PR 리뷰, 받은 리뷰 의견(코멘트·피드백) 검증과 대응, 저장소 감사·주석 점검',
+    'lean-code': '코드 검토·PR 리뷰, 받은 리뷰 의견(코멘트·피드백) 검증과 대응, 저장소 감사·주석 점검, 경계 규칙 검토(ESLint 등)',
     'architecture': '도메인 모델링(업무 용어·규칙·상태 전이), 아키텍처 설계 논의·구조 검토, 모듈 책임·경계·분리·공통화, '
                     '리팩토링·의존성 방향·순환 참조, 공통 라이브러리·공유 스키마와 다른 서비스·소비자 영향',
     'security-review': '보안 검토·리뷰',
@@ -45,6 +45,7 @@ MARKERS = {
 }
 PACKAGES = {
     'react': 'vercel-react-best-practices', 'react-native': 'react-native-best-practices',
+    '@tanstack/react-query': 'tanstack-query',
     '@testing-library/react': 'react-testing', '@testing-library/react-native': 'react-native-testing',
     'expo': 'expo-overview', 'expo-router': 'expo-router', '@capacitor/core': 'capacitor-expert',
     'i18next': 'i18next', 'vite': 'vite', 'vitest': 'vitest', 'storybook': 'storybook',

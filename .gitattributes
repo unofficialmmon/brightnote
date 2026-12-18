@@ -2,3 +2,4 @@
 library/** -text linguist-vendored
 library/*.md text eol=lf -linguist-vendored
 library/catalog.json text eol=lf -linguist-vendored
+library/tanstack-query/** text eol=lf -linguist-vendored

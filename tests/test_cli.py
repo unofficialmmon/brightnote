@@ -87,6 +87,19 @@ class BrightnoteTest(unittest.TestCase):
         self.assertIn('→ fastify\n', output)
         self.assertIn('brightnote show react-testing', output)
 
+    def test_react_query_requires_direct_evidence_and_flags_the_web_scope(self):
+        manifest = self.project / 'package.json'
+        deps = {'@tanstack/query-core': '5', '@tanstack/vue-query': '5', 'react-query': '3'}
+        manifest.write_text(json.dumps({'dependencies': deps}))
+        self.assertEqual(self.data('suggest')['suggestions'], [])
+        deps['@tanstack/react-query'] = '^5.104.0'
+        manifest.write_text(json.dumps({'dependencies': deps}))
+        self.assertEqual(self.data('suggest')['suggestions'], [{
+            'id': 'tanstack-query', 'reason': 'package.json → dependencies → @tanstack/react-query',
+            'conditional': True, 'has_limitations': True,
+        }])
+        self.assertIn('[조건부]', self.invoke('suggest'))
+
     def test_pom_suggests_only_what_the_project_declares(self):
         (self.project / 'pom.xml').write_text("""<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -131,7 +144,7 @@ class BrightnoteTest(unittest.TestCase):
 
     def test_find_and_read(self):
         all_items = self.data('find')['items']
-        self.assertEqual(len({x['id'] for x in all_items}), 82)
+        self.assertEqual(len({x['id'] for x in all_items}), 83)
         self.assertEqual(self.data('find', 'nothing-here')['items'], [])
         self.assertIn('react-testing', self.invoke('find', 'ReAcT'))
         self.assertIn('change-plan', self.invoke('find', '계획'))
@@ -269,6 +282,12 @@ class BrightnoteTest(unittest.TestCase):
             '멱등성': {'data-integrity', 'api-contract'}, 'API 멱등성': {'api-contract'},
             '트랜잭션': {'data-integrity', 'jpa-patterns'}, 'JPA 트랜잭션': {'jpa-patterns'},
             '재시도': {'data-integrity', 'api-contract', 'expo-data-fetching'},
+            'React Query': {'expo-data-fetching', 'tanstack-query'},
+            'web React Query': {'tanstack-query'}, 'Expo 캐시': {'expo-data-fetching'},
+            'TanStack Query': {'tanstack-query'}, 'cache': {'tanstack-query'},
+            '리액트 쿼리': {'tanstack-query'}, '캐시 무효화': {'tanstack-query'},
+            'useMutation': {'tanstack-query'}, 'invalidateQueries': {'tanstack-query'},
+            'rerender': {'react-testing'}, 'ESLint': {'lean-code'},
             '생성 코드': {'generated-code'}, 'Security spring': {'spring-security'},
             'Mapper XML': {'mybatis'}, '동적 SQL': {'mybatis', 'mybatis-dynamic-sql'},
             'SQL DSL': {'mybatis-dynamic-sql'}, 'MBG': {'mybatis-generator'},
@@ -338,7 +357,7 @@ class BrightnoteTest(unittest.TestCase):
 
     def test_check_counts(self):
         report = self.data('check')
-        self.assertEqual((report['roles'], report['technical'], report['files']), (16, 66, 878))
+        self.assertEqual((report['roles'], report['technical'], report['files']), (16, 67, 880))
 
     def test_bundle_preview_export_and_no_overwrite(self):
         self.assertEqual(len(self.data('bundle')['skills']), 16)
@@ -384,6 +403,26 @@ class BrightnoteTest(unittest.TestCase):
         self.assertIn('shadcn (allowed-tools, dynamic-shell)', message)
         self.assertIn('playwright-cli (allowed-tools)', message)
         self.assertLess(message.index('호스트 실행 주의'), message.index('내보낸 위치'))
+
+    def test_query_reference_is_opt_in_and_exports_its_own_notice(self):
+        name = 'tanstack-query'
+        item = self.data('show', name)['items'][0]
+        self.assertEqual((item['source'], item['group'], item['host_directives']), ('brightnote', 'web', []))
+        self.assertEqual((item['path'], item['license'], item['license_file']),
+                         ('library/tanstack-query', 'NOASSERTION', 'NOTICE'))
+        self.assertIn('5.104.0', ' '.join(item['limitations']))
+        self.assertNotIn(name, self.data('bundle')['skills'])
+        out = self.project / 'reference'
+        saved = self.data('bundle', name, '--out', out)
+        self.assertEqual(saved['conditional'], [name])
+        self.assertEqual((out / name / 'SKILL.md').read_text(), item['body'])
+        notice = Path(name, item['license_file'])
+        self.assertEqual((out / notice).read_bytes(), (ROOT / 'library' / notice).read_bytes())
+
+    def test_react_testing_warns_before_the_unmodified_provider_example(self):
+        warning = self.invoke('show', 'react-testing').split('---', 1)[0]
+        for term in ('rerender', 'wrapper', 'staleTime'):
+            self.assertIn(term, warning)
 
     def test_web_accessibility_does_not_replace_missing_ecc_skill(self):
         out = self.project / 'react'
@@ -440,6 +479,7 @@ class BrightnoteTest(unittest.TestCase):
         proof = (out / 'brightnote-regression-proof/SKILL.md').read_text()
         self.assertIn('](../brightnote-data-integrity/SKILL.md)', proof)
         self.assertIn('](../brightnote-user-qa/SKILL.md)', proof)
+        self.assertIn('`tanstack-query`', proof)
         review = (out / 'brightnote-lean-code/SKILL.md').read_text()
         self.assertIn('](../brightnote-data-integrity/SKILL.md)', review)
         self.assertIn('](../brightnote-performance/SKILL.md)', review)

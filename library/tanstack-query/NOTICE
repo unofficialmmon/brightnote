@@ -1,0 +1,13 @@
+tanstack-query — Brightnote 자체 작성 자료
+
+이 문서와 예제는 외부 Skill 사본이나 TanStack의 공식 배포물이 아니다.
+Brightnote에서 이 자료에 별도 라이선스를 지정하지 않았다(NOASSERTION).
+참고한 소프트웨어의 라이선스는 이 문서에 대한 이용 허락을 뜻하지 않는다.
+
+동작 대조 기준:
+- TanStack Query 5.104.0 (MIT)
+  https://github.com/TanStack/query/tree/d4033eb1e5bdef3c8aa72a6cc614bcdd98b1ddca
+- React Testing Library 16.3.3 (MIT)
+  https://github.com/testing-library/react-testing-library/blob/20ce75f2907ca0e5c5a8ae595c0e9a4e368c7800/src/pure.js
+
+비교 자료와 채택 범위는 Brightnote 저장소의 SOURCES.md에 기록한다.

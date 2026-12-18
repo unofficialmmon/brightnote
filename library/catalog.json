@@ -633,7 +633,7 @@
     },
     "react-testing": {
       "group": "web",
-      "summary": "리액트 컴포넌트 테스트, Testing Library·MSW·axe 접근성 단언",
+      "summary": "리액트 컴포넌트 테스트, Testing Library의 Provider·rerender, MSW·axe 접근성 단언",
       "repository": "https://github.com/affaan-m/ECC",
       "revision": "d3b8a3e908904e242ed2dbe66af62cca71131419",
       "path": "skills/react-testing",
@@ -643,6 +643,8 @@
       "sha256": "f0a1665c04f28b04660da467410481bbf340e726cc4b3ec2024bfea62ad47cec",
       "conditional": true,
       "limitations": [
+        "Brightnote 보완: Provider Wrapping 예제에서 rerender(ui)로 자식만 다시 넘기면 처음 감싼 Provider가 사라진다. render(ui, { wrapper: Providers })로 감싸고 테스트마다 새 QueryClient를 wrapper 밖에서 만들어 같은 시나리오에서는 유지한다.",
+        "캐시를 검증할 때는 앱의 staleTime·복귀 시 재조회 설정 등을 유지한다. 예제처럼 retry만 끄고 staleTime을 기본값 0으로 두면 복귀 시 재조회가 갱신 누락을 가릴 수 있다. React 웹에서 TanStack Query v5를 쓴다면 brightnote show tanstack-query의 예제를 대조한다.",
         "The color-contrast claim in the jest-axe example is not supported in JSDOM: jest-axe disables that check. A passing JSDOM axe assertion is not a color-contrast or complete-accessibility PASS. Confirm contrast with an appropriate browser/manual check; React/RTL/MSW/axe execution was NOT RUN in this intake.",
         "The original includes TDD and coverage targets for new components. Select for an explicitly accepted testing task/methodology, not every React edit. Keep existing runners, thresholds and app contracts; examples need application components/imports and test-runner setup.",
         "Sibling accessibility, e2e-testing, react-patterns, tdd-workflow, rules/react/testing.md, react-reviewer/tdd-guide agents and /react-test or /react-review commands are NOT supplied. They are unavailable handoffs, not authorization to install ECC, create agents, or replace OMO orchestration.",
@@ -849,6 +851,22 @@
         "ACTUAL FAIL with Swift 6.2.1: references/traits-and-tags.md uses .timeLimit(.seconds(10)); type checking rejects seconds as unavailable because test time limits must be specified in minutes. The rest of the selected snippets passing does not validate this example.",
         "The intake ran 20 selected self-contained Swift fences (24 tests, 3 suites) on Linux only. Xcode test plans, Apple-device/UI behavior, XCTest performance/UI automation, all concurrency/migration examples and model/host behavior remain NOT RUN.",
         "Some snippets rely on surrounding application types or Foundation imports; InlineArray examples require the supporting Swift version. references/_index.md points to the upstream root README, which is not a bundled runtime dependency. No sibling Skill or plugin is installed."
+      ]
+    },
+    "tanstack-query": {
+      "source": "brightnote",
+      "group": "web",
+      "summary": "React Query v5(@tanstack/react-query): 리액트 웹 쿼리 캐시(cache)와 QueryClient, useQuery의 queryKey·staleTime·gcTime, useMutation 후 무효화(invalidateQueries)·낙관적 갱신·세션 전환",
+      "repository": "https://github.com/unofficialmmon/brightnote",
+      "revision": "local-authored-2026-12-18",
+      "path": "library/tanstack-query",
+      "license": "NOASSERTION",
+      "license_file": "NOTICE",
+      "files": 2,
+      "sha256": "d6464635a2c1293887bd5df9b00a4d4f1ac007c7850e4997c1398142abdea6b4",
+      "conditional": true,
+      "limitations": [
+        "React 웹의 @tanstack/react-query 5.104.0 기준. 패키지 선언만으로 웹 환경이나 버전을 확정하지 않는다. React Native·Expo의 앱 상태와 네트워크 처리는 별도로 확인한다."
       ]
     },
     "turborepo": {
