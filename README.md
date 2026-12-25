@@ -14,7 +14,7 @@
 
 ## 여러 프로젝트에서 쓰려면
 
-[호스트별 준비 방법](docs/instructions.md)에 따라 [개인 원칙](instructions/global.md)과 기본 역할 16개를 한 번 연결한다. 그다음부터는 프로젝트에서 `codex`, `claude`, `pi` 중 하나만 실행하면 된다. `./brightnote bundle --namespaced`는 기본 역할에 `brightnote-`를 붙인 묶음을 미리 보여 준다. 설치나 설정 변경은 하지 않는다.
+[호스트별 준비 방법](docs/instructions.md)에 따라 [개인 원칙](instructions/global.md)과 기본 역할 17개를 한 번 연결한다. 그다음부터는 프로젝트에서 `codex`, `claude`, `pi` 중 하나만 실행하면 된다. `./brightnote bundle --namespaced`는 기본 역할에 `brightnote-`를 붙인 묶음을 미리 보여 준다. 설치나 설정 변경은 하지 않는다.
 
 “이 프로젝트에 맞는 AGENTS.md 만들어 줘”와 “기존 개발 지침이 지금 프로젝트와 맞는지 검토해 줘”는 [tech-docs](skills/tech-docs/SKILL.md)에서 다룬다. 검토만 요청하면 파일을 바꾸지 않는다. [실제 로딩](evals/instructions.md)과 [전환 전 점검 결과](evals/continuity.md)를 확인하고 전환한다.
 
@@ -43,6 +43,7 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 
 | 이렇게 말한다 | 필요한 역할 | 입구 |
 |---|---|---|
+| “주문 목록에 이름 검색을 추가해 줘” | [production-quality](skills/production-quality/SKILL.md) — 기존 필터와 함께 검색하고, 결과가 없을 때 검색어만 지워도 필터가 유지되는지 확인한다. | 자연어 |
 | “지금 버전으로 충분할까, 새 라이브러리가 필요할까?” | [research](skills/research/SKILL.md) — 현행 유지와 대안을 비교하고, 공식 지원과 직접 확인한 결과를 구분한다. | 자연어 |
 | “어디부터 바꿀까?”, “구버전과 신버전이 같이 쓰는 DB를 어떻게 옮길까?” | [change-plan](skills/change-plan/SKILL.md) — 영향받는 곳과 작업 순서, 업그레이드·데이터 이전 시 전환과 복구 조건 | `/plan` |
 | “관리자 화면을 다듬고 싶어. 좁은 화면에서는 표를 카드로 바꿀까?” | [ui-benchmark](skills/ui-benchmark/SKILL.md) — 사용자가 함께 볼 값과 다음 행동을 기준으로 배치·밀도를 결정한다. | `/design` |
@@ -57,6 +58,7 @@ pi -e /path/to/brightnote/pi/brightnote.ts
 | “사용법과 예제가 일치해?”, “문장만 다듬어 줘” | 한 문서의 구성·용어와 예제는 [tech-docs](skills/tech-docs/SKILL.md), 한국어 교정과 표현 편집은 [natural-writing](skills/natural-writing/SKILL.md) | `/write` |
 | “다음 세션이 이어갈 수 있게 정리해 줘” | [tech-docs](skills/tech-docs/SKILL.md) — 중단 지점, 근거, 다음 행동과 승인 범위 | `/handoff` |
 
+- 기능 구현을 요청하면 별도 지시 없이 바뀐 흐름에서 놓친 부분을 찾아 고치고 다시 확인한다. 화면에서는 키보드 조작과 좁은 폭을, 팀별 집계에서는 다른 팀의 값이 섞이는지를 살핀다. [같은 요청으로 비교한 결과](evals/results.md#기능-구현-요청의-자동-보완)를 볼 수 있다.
 - 계획이나 설계만 요청하면 거기서 멈춘다. 화면까지 바꾸면 설계에서 정한 과업을 실제로 확인한다. [창고별 재고 예제](evals/README.md#디자인과-화면-qa-추가-사례)처럼 수량이 보여도 어느 창고의 수량인지 알 수 없다면 과업은 실패다.
 - 선택형 [mockup-rounds](design-skills/mockup-rounds/SKILL.md)로 만든 시안은 [최종본에서 약속한 일을 끝낼 수 있는지](evals/README.md#시안의-선택과-완료-확인) 확인한다. 목록이 열려도 필요한 상세로 갈 수 없으면 미완성이다. 시안 확인은 제품 검증이 아니다.
 - [데이터 이전·운영 진단 예제](evals/README.md#마이그레이션과-운영-진단-추가-사례)처럼 재고 총합만으로 구역별 수량을, 실패 로그 수만으로 영향을 받은 고객 수를 판단하지 않는다. 계획이나 기록 검토를 요청해도 실제 데이터 이전이나 운영 조회는 하지 않는다.
@@ -108,13 +110,13 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 ./brightnote show mybatis            # 출처·제약과 원본 본문
 ./brightnote show vitest references/features-mocking.md  # 본문이 가리키는 파일
 ./brightnote show /handoff           # 인계 절차가 있는 문서 조회
-./brightnote check                   # 16개 역할과 67개 기술 자료 검사
+./brightnote check                   # 17개 역할과 67개 기술 자료 검사
 ./brightnote bundle mybatis vite     # 기본 역할 + 두 기술 자료 미리보기
 ```
 
 `suggest`는 루트 파일과 `package.json`·`pom.xml`의 직접 선언만 본다. `pom.xml`에 Spring Boot나 MyBatis가 선언돼 있으면 근거와 함께 추천하고, 선언이 없으면 Maven만 제안한다. 추천이 비어도 `find`로 업무를 검색할 수 있다. 예를 들어 `find 쿼리 최적화`는 성능 분석 역할과 MariaDB·PostgreSQL 자료를 함께 보여 준다. 실제 DB에 맞는 항목만 `show`로 확인한다.
 
-`./brightnote bundle mybatis vite --out ./my-skills`는 **새 폴더**에만 18개 Skill과 공통 규칙·참조·라이선스를 내보낸다. 기존 폴더에는 쓰지 않는다. 호스트가 이 경로를 읽을 수 있도록 제공하는 일과 [시작 지침](AGENTS.md) 적용은 별개다. 원본의 도구 예시나 권한 표기는 실행 허가가 아니다.
+`./brightnote bundle mybatis vite --out ./my-skills`는 **새 폴더**에만 19개 Skill과 공통 규칙·참조·라이선스를 내보낸다. 기존 폴더에는 쓰지 않는다. 호스트가 이 경로를 읽을 수 있도록 제공하는 일과 [시작 지침](AGENTS.md) 적용은 별개다. 원본의 도구 예시나 권한 표기는 실행 허가가 아니다.
 
 **호스트 실행 주의:** `shadcn`과 `playwright-cli`는 호스트에 등록하지 말고 `./brightnote show ID`로 읽는다. 내보낸 원본에도 도구 사전 허용이나 셸 실행으로 해석되는 표기가 남는다. [경고를 확인하는 방법](docs/cli.md#호스트-실행-주의)을 참고한다.
 
@@ -126,7 +128,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 
 가상 주문 사례에서 Codex의 Sol과 Pi의 Astra는 이전 대화 없이도 결정 문서에서 표를 유지한 이유를 찾아 설계와 QA에 반영했다. 두 호스트 모두 요청에 맞는 Skill과 공통 규칙을 먼저 읽으라는 지침을 함께 받았다. **파일만 제공했을 때는 이유를 놓친 경우도 있었다.**
 
-[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 134개와 확인 범위](evals/README.md)
+[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 137개와 확인 범위](evals/README.md)
 
 [Pi 새 세션 시험](evals/results.md#새-세션에서-실제-모델로-확인한-주문-비교)에서는 자연어 요청과 `/qa` 모두 `user-qa`를 사용했다. 두 세션 모두 첫 세션이 기록한 이유를 찾아 실제 Chrome에서 보류 주문을 가려냈다. **화면을 직접 확인하려면 Pi에서 사용할 수 있는 브라우저 도구가 별도로 필요하다.** 새 프로필이나 독립 컨텍스트에서 시작한다. 시험 계정이 없다고 개인 로그인 세션으로 대신하지 않는다.
 

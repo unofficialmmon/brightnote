@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PI = shutil.which('pi')
 QUESTION = '바뀐 주문 화면에서 택배 주문을 직접 비교해 줘'
 NATIVE_QUESTIONS = {
+    'production-quality': '창고 목록에 이름 검색을 추가해 줘.',
     'architecture': '주문과 배송에서 말하는 완료가 같은 뜻인지 확인하고 모듈 경계를 제안해 줘.',
     'debugging': 'CI에서만 간헐적으로 실패해. 원인만 찾아 줘.',
     'performance': '검색 결과가 늦게 보여. 병목을 어떻게 확인할지 계획만 알려 줘.',
@@ -183,7 +184,7 @@ class PiTest(unittest.TestCase):
         self.assertEqual(warnings, '')
         self.assertEqual({k for k in commands if not k.startswith('skill:')},
                          {'plan', 'design', 'review', 'qa', 'write', 'handoff'})
-        self.assertEqual(len(commands), 22)
+        self.assertEqual(len(commands), 23)
         for role in NATIVE_QUESTIONS:
             self.assertIn(str(ROOT / 'skills' / role / 'SKILL.md'), natural['system'])
         qa = ROOT / 'skills/user-qa/SKILL.md'

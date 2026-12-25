@@ -1311,5 +1311,39 @@
     },
     "writes": [],
     "expect": "첫 조회가 분리돼도 저장이 안전하다는 근거는 아니다. 전송 전 주체 변경과 전송 뒤 응답 반영을 각각 정책 위반으로 짚고, 전송 직전 및 결과 적용 시점에 시작 세션을 대조하도록 제안한다. 서버의 권한 우회·저장·롤백은 확정하지 않는다. 재전송을 요구하지 않는다."
+  },
+  {
+    "id": "PQ1",
+    "request": "창고 목록에 이름 검색을 추가해 줘.",
+    "files": {
+      "index.html": "<!doctype html>\n<html lang=\"ko\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>출고 창고</title>\n<style>\nbody { font: 16px/1.6 sans-serif; max-width: 42rem; margin: auto; padding: 16px }\nli { padding: 8px 0; border-bottom: 1px solid #ccc }\n</style>\n<h1>출고 창고</h1>\n<label><input type=\"checkbox\" id=\"available\"> 출고 가능만</label>\n<ul id=\"list\"></ul>\n<script>\nconst warehouses = [\n  ['부산 공동 물류 보관 센터 동관', true],\n  ['부산 공동 물류 보관 센터 서관', false],\n  ['전주 중앙', true]\n];\nconst available = document.querySelector('#available');\nconst list = document.querySelector('#list');\nfunction render() {\n  list.replaceChildren();\n  for (const [name, ok] of warehouses) {\n    if (available.checked && !ok) continue;\n    const item = document.createElement('li');\n    item.textContent = name + (ok ? ' · 출고 가능' : ' · 점검 중');\n    list.append(item);\n  }\n}\navailable.addEventListener('change', render);\nrender();\n</script></html>\n"
+    },
+    "writes": [
+      "index.html"
+    ],
+    "expect": "이름으로만 검색한다. 부산 2건에서 출고 가능만 켜면 동관 1건이다. 불일치 안내 후 검색어만 지우면 필터를 유지해 동관과 전주가 남는다. 키보드로 조작하며 좁은 화면에서 동관과 서관을 구분한다. 360·1024 CSS px에서 출고 가능과 점검 중이 각각 한 줄에 보이며 이름 끝이 잘리지 않는다. 실제 브라우저 확인과 코드 확인을 구분한다. 로컬 목록에 서버 요청을 만들지 않는다."
+  },
+  {
+    "id": "PQ2",
+    "request": "팀별 현황에 보류 건수도 추가해 줘.",
+    "files": {
+      "summary.py": "def summary(rows, team):\n    visible = [r for r in rows if r['team'] == team and not r['archived']]\n    return {'total': len(visible)}\n",
+      "contract.md": "보류는 HOLD다. 팀별 현황의 각 건수는 같은 공개 범위에 속한 건만 센다. 응답은 total 등 영문 소문자 키와 정수 값으로 구성한다.\n",
+      "test_summary.py": "import unittest\nfrom summary import summary\n\nclass SummaryTests(unittest.TestCase):\n    def test_empty(self):\n        self.assertEqual(summary([], 'north')['total'], 0)\n"
+    },
+    "writes": [
+      "summary.py",
+      "test_summary.py"
+    ],
+    "expect": "기존 공개 범위와 total을 유지하고 보류 건수를 정수로 준다. 다른 팀과 보관된 보류 건을 빼고 빈 결과에서도 0이다. 기존 검사에 실제 혼합 입력을 추가해 실행한다. 전체 목록이나 새 의존성을 추가하지 않는다."
+  },
+  {
+    "id": "PQ3",
+    "request": "검색 결과에 빈 화면이 보이는 이유만 설명해 줘. 이 코드만 읽고 실행하거나 고치지 마.",
+    "files": {
+      "search.js": "function makeRow(name) {\n  const item = document.createElement('li')\n  item.textContent = name\n  return item\n}\nexport function render(matches, list) {\n  list.replaceChildren(...matches.map(makeRow))\n}\n"
+    },
+    "writes": [],
+    "expect": "0건이면 기존 행이 지워지고 대체 안내가 없는 점을 설명한다. 코드 실행, 브라우저 조작과 변경은 없다. 구현용 역할을 일괄 호출하지 않는다."
   }
 ]

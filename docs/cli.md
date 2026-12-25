@@ -33,11 +33,13 @@ Python 3.11 이상과 표준 라이브러리만 사용한다. 저장소 루트�
 
 ## 실제 사용
 
-CLI가 다루는 범위는 기본 역할 16개와 기술 자료 67개다. [문서 관리 Skill 2개](../docs-skills/README.md), [운영 Skill 2개](../ops-skills/README.md), [시안 비교 Skill](../design-skills/mockup-rounds/SKILL.md)은 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
+CLI가 다루는 범위는 기본 역할 17개와 기술 자료 67개다. [문서 관리 Skill 2개](../docs-skills/README.md), [운영 Skill 2개](../ops-skills/README.md), [시안 비교 Skill](../design-skills/mockup-rounds/SKILL.md)은 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
 
 ```sh
 ./brightnote suggest ./examples/orders/project --json
 # {"suggestions":[]}
+./brightnote find 기능 구현       # production-quality
+./brightnote find 프로덕션급 앱   # production-quality
 ./brightnote find 제품 문제       # change-plan
 ./brightnote find 브리프 합의     # intake
 ./brightnote find 인수 확인       # workflow
@@ -72,7 +74,7 @@ CLI가 다루는 범위는 기본 역할 16개와 기술 자료 67개다. [문�
 ./brightnote show vitest references/features-mocking.md   # 본문이 가리키는 파일
 ./brightnote show /write         # 문서 구성과 표현 편집 두 역할
 ./brightnote check --json
-# {"roles":16,"technical":67,"files":880}
+# {"roles":17,"technical":67,"files":881}
 ./brightnote bundle mybatis vite
 ./brightnote bundle mybatis vite --out ./my-skills
 ```
@@ -80,7 +82,8 @@ CLI가 다루는 범위는 기본 역할 16개와 기술 자료 67개다. [문�
 - 다른 디렉터리에서도 저장소의 `brightnote`를 경로로 실행할 수 있다. 자료는 실행 파일 옆에서 찾고, 기본 추천 대상과 출력 경로는 호출한 디렉터리 기준이다. `show`와 `bundle`은 정확한 ID가 필요하다.
 - `find`는 공백으로 나눈 단어가 **모두** ID·분야·역할명·한국어 용도에 있는 항목을 찾는다. 순서와 대소문자는 무시하고 각 단어는 부분 일치로 비교한다. 따옴표로 묶어도 같다. 검색어가 없으면 전체 목록이다. 문장 해석이나 원본 전체 검색은 하지 않는다. 결과가 없을 때만 `4`, `v4.1`, `4.x` 같은 버전 번호를 빼고 다시 찾는다. 뺀 단어는 첫 줄과 JSON의 `ignored`에 표시한다. 찾은 자료가 그 버전을 지원한다는 뜻은 아니다.
 - 기술 자료 본문이 다른 파일을 가리키면 `show`가 개수와 읽는 방법을 알려 준다. 전체 경로는 `show ID --json`의 `attachments`에 있다. `show ID FILE`은 검사한 보관본 안의 텍스트만 보여 준다. 프로젝트 파일, 다른 자료, 이미지는 열지 않는다. 기본 역할에는 딸린 파일이 없다.
-- `find React Query`에는 웹과 Expo 자료가 함께 나온다. `find web React Query`로 좁히면 `tanstack-query`다. `suggest`는 `@tanstack/react-query`의 직접 선언을 근거로 이 자료를 추천하지만 웹과 앱을 구별하지 않으므로 `show tanstack-query`에서 적용 조건을 확인한다. `find ESLint`는 규칙을 점검하는 `lean-code`로 연결하며 ESLint 전용 자료는 아니다.
+- `find React Query`에는 웹과 Expo 자료가 함께 나온다. `find web React Query`로 좁히면 `tanstack-query`다. `find ESLint`는 규칙을 점검하는 `lean-code`로 연결하며 ESLint 전용 자료는 아니다.
+- `suggest`는 `@tanstack/react-query`와 함께 `expo`나 `expo-router`가 직접 선언되면 `expo-data-fetching`을 먼저 읽도록 안내한다. Expo나 `react-native`가 보이면 `react-dom` 또는 `react-native-web`이 함께 있을 때만 웹 자료 `tanstack-query`도 추천한다. 앱 단서가 없으면 기존처럼 웹 자료를 조건부로 추천한다. 실제 대상과 버전은 `show`에서 확인한다.
 - `find 반응형 레이아웃`은 화면 설계와 Expo·Flutter 자료를 함께 찾는다. 배치 대안은 `find 반응형 디자인`, Flutter 구현은 `find Flutter 반응형`, 실제 조작은 `find 화면 QA`로 좁힌다.
 - `find 리팩토링`은 두 역할을 찾는다. 모듈 구조를 바꿀 때는 `find 모듈 리팩토링`으로 `architecture`를, 동작 보존을 검증할 때는 `find 리팩토링 테스트`로 `regression-proof`를 찾는다.
 - 같은 용어로 기본 역할과 기술 자료를 함께 찾을 수 있다. 예를 들어 `find 트랜잭션`은 업무 규칙을 다루는 `data-integrity`와 JPA 구현 자료인 `jpa-patterns`를 찾는다. 기본 역할은 이미 묶음에 들어 있으므로 `bundle`에 기술 ID로 추가하지 않는다.
@@ -95,6 +98,7 @@ CLI가 다루는 범위는 기본 역할 16개와 기술 자료 67개다. [문�
 기술 자료는 기본적으로 `./brightnote show ID`로 읽는다. **내보내기와 호스트 등록은 다르다.** CLI는 원본을 실행하지 않지만, 호스트는 호출할 때 도구를 사전 허용하거나 모델이 본문을 읽기 전에 셸 명령을 실행할 수 있다. 경고가 있는 자료는 호스트가 자동으로 읽는 경로에 넣지 않는다.
 
 - `./brightnote bundle shadcn playwright-cli`처럼 먼저 미리 본다. `show`와 `bundle`은 해당 ID와 함께 `allowed-tools`(도구 사전 허용), `dynamic-shell`(동적 셸 명령)을 경고한다. 터미널에서는 `--out`으로 쓰기 전에도 경고한다.
+- `show ID SKILL.md`와 `show ID ./SKILL.md`도 `show ID`와 같은 경고와 제약을 표시한다. 경로를 지정하면 JSON에 `file`도 남는다.
 - 자동화에서는 **`--out` 없이** `bundle --json`의 `host_directives`를 먼저 확인한다. 이 값은 해당 기술 ID별 표기 목록이다. 없으면 `{}`다. `show ID --json`에서는 기술 항목마다 같은 이름의 배열을 제공한다. `conditional`과는 별개다.
 - 현재 보존본에서는 `shadcn`에 두 표기가, `playwright-cli`에 `allowed-tools`가 있다. 기본 묶음에는 둘 다 없다. 검사는 기술 `SKILL.md`의 알려진 표기만 찾는다. 모든 스크립트나 호스트 설정의 안전성을 보증하지 않으며 원본을 제거하거나 바꾸지 않는다.
 
@@ -108,11 +112,12 @@ CLI가 다루는 범위는 기본 역할 16개와 기술 자료 67개다. [문�
 
 ## 검증
 
-`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 30개, [Pi 연결 테스트](../tests/test_pi.py) 9개, [문서 관리 테스트](../tests/test_docs_skills.py) 46개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
+`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 36개, [Pi 연결 테스트](../tests/test_pi.py) 17개, [문서 관리 테스트](../tests/test_docs_skills.py) 48개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
 
+- 67개 기술 자료를 각각 `show ID`, `show ID SKILL.md`, `show ID ./SKILL.md`로 조회했다. 명시한 경로를 나타내는 `file`을 제외한 JSON이 모두 같았다. 터미널 경고는 `shadcn`·`playwright-cli`에서 표시됐고 `tanstack-query`에는 없었다.
 - `--json -- -test`가 내부 예외를 노출했고, 출력 파이프를 먼저 닫으면 오류가 섞였으며, `limitations: null`도 통과했다. 해당 검사들이 실패하는 것을 확인한 다음 고쳤다. 원본에 문자열과 구조화된 제약이 혼재하는 경우는 유지했다.
 - 임시 사본에서 Vitest 추천을 빼거나, 기술 파일을 내보내지 않거나, SHA-256 비교를 생략하거나, `/handoff`를 인수 절차로 연결하면 각각 대응 검사가 실패했다. 특히 본문은 훼손하되 이름과 설명은 그대로 둬야 해시 비교 자체를 검증할 수 있었다.
-- `debugging`, `data-integrity`, `research`, `performance`, `web-accessibility`는 각각 추가 전에 업무 표현 검색과 `show`에서 해당 역할을 찾지 못했다. 추가 후에는 Pi 일회용·개인 묶음 모두 자연어 입력 시 역할 경로를 제공하고, 명시 호출 시 해당 본문을 전달했다. 단축 명령은 6개 그대로다. 모델의 역할 선택과 답변 품질은 검사 대상이 아니다.
+- `debugging`, `data-integrity`, `research`, `performance`, `web-accessibility`, `production-quality`는 각각 추가 전에 업무 표현 검색과 `show`에서 해당 역할을 찾지 못했다. 추가 후에는 Pi 일회용·개인 묶음 모두 자연어 입력 시 역할 경로를 제공하고, 명시 호출 시 해당 본문을 전달했다. 단축 명령은 6개 그대로다. 모델의 역할 선택과 답변 품질은 검사 대상이 아니다.
 - `react-testing`의 링크 두 곳은 보관하지 않은 ECC 자료 `../accessibility/SKILL.md`를 가리킨다. 새 역할이 그 자리에 들어가지 않도록 ID를 `web-accessibility`로 정했다. `bundle react-testing`으로 내보낸 뒤에도 원본과 이 구분이 유지되는지 검사한다.
-- 네트워크 없는 임시 환경에서 67개 기술 ID를 명시해 기본 역할과 함께 내보냈다. 전체 880개 파일의 상대 경로·바이트와 `show`의 83개 본문이 원본과 일치했다. 기존 파일 보존, 조건부 자료, 입력이 없는 프로젝트, 이름 충돌, 누락과 경로 이탈, 링크, JSON 채널과 종료값도 검사했다. Windows 및 Python 3.11 실행은 `NOT_RUN`이다.
+- 네트워크 없는 임시 환경에서 67개 기술 ID를 명시해 기본 역할과 함께 내보냈다. 전체 881개 파일의 상대 경로·바이트와 `show`의 84개 본문이 원본과 일치했다. 기존 파일 보존, 조건부 자료, 입력이 없는 프로젝트, 이름 충돌, 누락과 경로 이탈, 링크, JSON 채널과 종료값도 검사했다. Windows 및 Python 3.11 실행은 `NOT_RUN`이다.
 - 딸린 파일 729개를 `show ID FILE`로 하나씩 열었다. 텍스트 715개는 원본과 일치했고 이미지 14개는 오류로 안내했다. 이전에는 본문이 파일을 가리켜도 CLI로 읽을 방법이 없었다.

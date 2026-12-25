@@ -100,6 +100,29 @@ class BrightnoteTest(unittest.TestCase):
         }])
         self.assertIn('[조건부]', self.invoke('suggest'))
 
+    def test_query_suggestions_follow_direct_app_and_web_evidence(self):
+        manifest = self.project / 'package.json'
+        for packages, expected in [
+            (['expo'], set()),
+            (['react-native', '@tanstack/react-query'], set()),
+            (['expo-router', '@tanstack/react-query'], {'expo-data-fetching'}),
+            (['expo', 'react-native', '@tanstack/react-query'], {'expo-data-fetching'}),
+            (['expo', 'react-dom', '@tanstack/react-query'], {'expo-data-fetching', 'tanstack-query'}),
+            (['react-native', 'react-native-web', '@tanstack/react-query'], {'tanstack-query'}),
+        ]:
+            with self.subTest(packages=packages):
+                manifest.write_text(json.dumps({
+                    'dependencies': {packages[0]: '*'},
+                    'devDependencies': dict.fromkeys(packages[1:], '*'),
+                }))
+                rows = {row['id']: row for row in self.data('suggest')['suggestions']}
+                self.assertEqual(rows.keys() & {'tanstack-query', 'expo-data-fetching'}, expected)
+                if 'expo-data-fetching' in rows:
+                    reason = rows['expo-data-fetching']['reason']
+                    self.assertIn('dependencies → ' + packages[0], reason)
+                    self.assertIn('devDependencies → @tanstack/react-query', reason)
+                    self.assertIn('brightnote show expo-data-fetching', self.invoke('suggest'))
+
     def test_pom_suggests_only_what_the_project_declares(self):
         (self.project / 'pom.xml').write_text("""<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -144,7 +167,7 @@ class BrightnoteTest(unittest.TestCase):
 
     def test_find_and_read(self):
         all_items = self.data('find')['items']
-        self.assertEqual(len({x['id'] for x in all_items}), 83)
+        self.assertEqual(len({x['id'] for x in all_items}), 84)
         self.assertEqual(self.data('find', 'nothing-here')['items'], [])
         self.assertIn('react-testing', self.invoke('find', 'ReAcT'))
         self.assertIn('change-plan', self.invoke('find', '계획'))
@@ -203,6 +226,24 @@ class BrightnoteTest(unittest.TestCase):
         (self.project / 'package.json').write_text('{"devDependencies":{"vitest":"^4.0.18"}}')
         self.assertIn('vitest [제약 있음]', self.invoke('suggest'))
         self.assertRegex(self.invoke('show', 'vitest').split('---')[0], r'5\.x.*4\.x')
+
+    def test_implementation_role_connects_only_to_bundled_checks(self):
+        name = 'production-quality'
+        self.assertIn(f'`brightnote-{name}`', (ROOT / 'instructions/global.md').read_text())
+        self.assertIn(f'](skills/{name}/SKILL.md)', (ROOT / 'AGENTS.md').read_text())
+        for query in ('기능 구현', '프로덕션 품질', '프로덕션급 앱', '앱 기능 추가'):
+            self.assertEqual([row['id'] for row in self.data('find', query)['items']], [name])
+        body = self.data('show', name)['items'][0]['body']
+        self.assertEqual(body, (ROOT / 'skills' / name / 'SKILL.md').read_text())
+        out = self.project / 'personal'
+        self.data('bundle', '--namespaced', '--out', out)
+        personal = (out / f'brightnote-{name}/SKILL.md').read_text()
+        for role in ('debugging', 'ui-benchmark', 'user-qa', 'web-accessibility', 'regression-proof',
+                     'security-review', 'data-integrity', 'performance'):
+            self.assertIn(f'](../{role}/SKILL.md)', body)
+            self.assertIn(f'](../brightnote-{role}/SKILL.md)', personal)
+        self.assertNotIn(name, {x['id'] for x in self.data('find', '코드 검토')['items']})
+        self.assertNotIn(name, {x['id'] for x in self.data('show', '/qa')['items']})
 
     def test_core_roles_are_available_by_task_and_by_id(self):
         roles = self.data('bundle')['skills']
@@ -357,13 +398,13 @@ class BrightnoteTest(unittest.TestCase):
 
     def test_check_counts(self):
         report = self.data('check')
-        self.assertEqual((report['roles'], report['technical'], report['files']), (16, 67, 880))
+        self.assertEqual((report['roles'], report['technical'], report['files']), (17, 67, 881))
 
     def test_bundle_preview_export_and_no_overwrite(self):
-        self.assertEqual(len(self.data('bundle')['skills']), 16)
+        self.assertEqual(len(self.data('bundle')['skills']), 17)
         preview = self.data('bundle', 'vite', 'rust-skills')
         self.assertIsNone(preview['out'])
-        self.assertEqual(len(preview['skills']), 18)
+        self.assertEqual(len(preview['skills']), 19)
         self.assertEqual(list(self.project.iterdir()), [])
         out = self.project / '새 묶음'
         saved = self.data('bundle', 'vite', 'rust-skills', '--out', out)
@@ -403,6 +444,18 @@ class BrightnoteTest(unittest.TestCase):
         self.assertIn('shadcn (allowed-tools, dynamic-shell)', message)
         self.assertIn('playwright-cli (allowed-tools)', message)
         self.assertLess(message.index('호스트 실행 주의'), message.index('내보낸 위치'))
+
+    def test_explicit_skill_path_keeps_body_warnings(self):
+        for name, path in [('shadcn', 'SKILL.md'), ('playwright-cli', './SKILL.md'),
+                           ('tanstack-query', 'SKILL.md')]:
+            with self.subTest(name=name):
+                standard = self.data('show', name)['items'][0]
+                explicit = self.data('show', name, path)['items'][0]
+                self.assertEqual(explicit.pop('file'), 'SKILL.md')
+                self.assertEqual(explicit.get('host_directives'), standard['host_directives'])
+                self.assertEqual(explicit, standard)
+                header = self.invoke('show', name, path).split('---', 1)[0]
+                self.assertEqual('호스트 실행 주의' in header, bool(standard['host_directives']))
 
     def test_query_reference_is_opt_in_and_exports_its_own_notice(self):
         name = 'tanstack-query'

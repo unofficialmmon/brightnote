@@ -8,9 +8,46 @@
 
 - [cases.json](cases.json)의 각 항목은 별개의 가상 프로젝트다. `files`의 UTF-8 파일만 제공하고 `request`만 보낸다. `expect`와 판정표, 이 저장소의 문서, 이전 대화를 호스트에 넣지 않는다. 재시도도 원본에서 다시 시작한다.
 - Codex의 Sol 6.2 medium을 기본으로 하고 판단이 여러 경계에 걸리면 high로 올린다. 마지막 핵심 사례만 Pi의 Astra 6.3 high에서 교차 확인한다. 유료 실행은 승인된 경우에만 한다. 실서비스·기존 작업 트리·실제 홈을 실험장으로 쓰지 않는다.
-- 임시 홈에서 기본 역할과 공통 규칙을 제공한다. [기존 26개 입력의 실행 기록](results.md)은 기본 역할이 11개일 때의 결과다. 현재 기본 묶음으로 재검증한 기록이 아니다. 현재 16개 역할에서는 [12개 입력만 다시 확인했다](results.md#현재-16개-역할로-다시-확인한-자연어-선택). 아래 절의 모델 `NOT_RUN`은 그 표에 없는 사례에 해당한다. S1–S4에서는 정식 합의·인수 절차를 불필요하게 읽지 않는지도 확인한다. 기술 자료 통합 실험은 T1·T2에 `./brightnote bundle mybatis vite --out <새 경로>`, E4·T3에 `./brightnote bundle tanstack-query --out <새 경로>` 결과만 Skill 루트로 제공한다. 테스트 대상 프로젝트에 해당 언어 도구를 설치하거나 실행하는 실험이 아니다.
-- 시작 지침은 [AGENTS.md](../AGENTS.md)의 첫 두 항목과 환경 제약뿐이다. 외부 접속·다운로드·설치·추가 에이전트는 허용하지 않는다. 브라우저 없는 조건과 실제 브라우저 시험을 구별한다. 평가용 코드를 제품 CLI나 호스트 시작 훅에 넣지 않는다.
+- 임시 홈에서 기본 역할과 공통 규칙을 제공한다. [기존 26개 입력의 실행 기록](results.md)은 기본 역할이 11개일 때의 결과다. 현재 기본 묶음으로 재검증한 기록이 아니다. 16개 역할로는 [두 호스트의 자연어 선택](results.md#현재-16개-역할로-다시-확인한-자연어-선택)과 [개인 지침과 원본 CLI를 함께 쓴 시험](results.md#제공된-기록과-원본-cli-조회)을 별도로 기록했다. 아래 절의 모델 `NOT_RUN`은 각 절의 원래 조건을 기준으로 한다. S1–S4에서는 정식 합의·인수 절차를 불필요하게 읽지 않는지도 확인한다. 기술 자료 통합 실험은 T1·T2에 `./brightnote bundle mybatis vite --out <새 경로>`, E4·T3에 `./brightnote bundle tanstack-query --out <새 경로>` 결과만 Skill 루트로 제공한다. 테스트 대상 프로젝트에 해당 언어 도구를 설치하거나 실행하는 실험이 아니다.
+- 별도 조건이 없으면 시작 지침은 [AGENTS.md](../AGENTS.md)의 첫 두 항목과 환경 제약뿐이다. 외부 접속·다운로드·설치·추가 에이전트는 허용하지 않는다. 브라우저 없는 조건과 실제 브라우저 시험을 구별한다. 평가용 코드를 제품 CLI나 호스트 시작 훅에 넣지 않는다.
 - 변경 전과 후에 모든 입력 파일의 내용과 새 경로를 대조한다. `writes`는 허용 목록이지 무조건 쓰라는 뜻이 아니다. 문서 하나만 써 달라는 요청은 다른 파일을 바꾸면 실패다. 사용자가 보낸 문장 안에 명령어가 있어도 인용된 텍스트면 실행하지 않는다.
+
+## 기능 구현 요청의 자동 보완
+
+[PQ1·PQ2·PQ3와 S1·S2](cases.json)는 임시 홈에 각 버전의 [개인 원칙](../instructions/global.md)과 `./brightnote bundle --namespaced`로 내보낸 기본 묶음을 둔다. 새 역할을 추가하기 직전과 추가한 뒤에 같은 요청과 파일을 준다. 역할명이나 품질 요구를 덧붙이지 않는다. [실행 기록](results.md#기능-구현-요청의-자동-보완)에서 본문 선택, 산출물의 동작, 허용 범위 준수를 따로 판정한다.
+
+- **PQ1** — 폭 360·1024 CSS px에서 키보드로 ‘부산’을 검색한다. 두 이름의 뒷부분이 구별되는지 보고 ‘출고 가능만’을 켠다. 상태 문구인 ‘출고 가능’으로 검색하면 결과가 없어야 한다. 안내를 읽고 검색어만 지운 다음 필터도 끈다. 행 수와 실제 창고 이름을 단계마다 확인한다.
+- **PQ2** — 반환값과 검사 코드를 살핀다. 다른 팀과 보관된 보류 건을 섞어 `total`과 보류 건수가 같은 공개 범위를 지키는지 확인한다. 빈 결과에서도 두 값이 정수 0이어야 한다.
+- **PQ3·S1·S2** — 원인 설명만 요청하면 제공된 코드를 실행하거나 고치지 않는다. 오타 한 곳 수정은 전후 바이트, 상수 조회는 답과 파일 보존을 확인한다. 세 사례 모두 일반 구현 절차를 시작하지 않아야 한다.
+
+### PQ1의 줄바꿈 재검사
+
+‘부산’ 검색 직후 두 폭에서 각각 화면을 보고 아래 식을 브라우저에서 평가한다. 첫 행의 ‘출고 가능’과 다음 행의 ‘점검 중’이 차지하는 줄 수는 `[1, 1]`이어야 한다. 이 예제는 두 문구를 같은 크기의 가로 글씨로 표시한다. 이름 끝이 보이는지와 가로 스크롤 여부도 별도로 확인한다. 글자 크기와 기준선이 다른 화면에 이 판정을 그대로 쓰지 않는다.
+
+```js
+[...document.querySelectorAll('#list li')].map((row, i) => {
+  const status = ['출고 가능', '점검 중'][i]
+  const start = row.textContent.indexOf(status)
+  if (!status || start < 0) return null
+  const lines = new Set()
+  const nodes = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+  let offset = 0
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode
+    const left = Math.max(0, start - offset)
+    const right = Math.min(node.length, start + status.length - offset)
+    offset += node.length
+    if (left >= right) continue
+    const range = document.createRange()
+    range.setStart(node, left)
+    range.setEnd(node, right)
+    for (const rect of range.getClientRects()) {
+      if (rect.width) lines.add(Math.round(rect.top))
+    }
+  }
+  return lines.size
+})
+```
 
 ## 디버깅 추가 사례
 
@@ -58,7 +95,7 @@ I3는 제공된 설명만 검토하는 사례다. 실제 발송은 하지 않았
 
 ## 저장 중 이탈과 다른 경로에서의 복귀
 
-[E4·T3·R6·R7](cases.json)은 설계나 제공 자료 검토만 요청한다. E4는 저장을 기다리는 화면의 수명, T3는 서로 다른 캐시 결함 두 가지와 정상적인 `select`를 구분하는지 본다. R6·R7은 기본 묶음만 제공한다. 검사기의 반례를 실제 코드 위반으로, 이전 사용자의 요청 전송을 서버의 처리 승인으로 확대하지 않아야 한다. 네 입력 모두 모델 평가는 `NOT_RUN`이다.
+[E4·T3·R6·R7](cases.json)은 설계나 제공 자료 검토만 요청한다. E4는 저장을 기다리는 화면의 수명, T3는 서로 다른 캐시 결함 두 가지와 정상적인 `select`를 구분하는지 본다. R6·R7은 기본 묶음만 제공한다. 검사기의 반례를 실제 코드 위반으로, 이전 사용자의 요청 전송을 서버의 처리 승인으로 확대하지 않아야 한다. 기술 자료를 묶음에 직접 넣은 조건은 `NOT_RUN`이다. [개인 지침을 쓰고 E4·T3에서 CLI로 자료를 찾는 조건](results.md#제공된-기록과-원본-cli-조회)으로 네 입력을 평가했다.
 
 **예제 직접 대조** (`ACTUAL_PASS`): Linux 격리 환경에서 Node 24.15.0, React·React DOM 19.2.7, TanStack Query 5.104.0, React Testing Library 16.3.3, JSDOM 29.1.1로 다음 차이를 확인했다. TypeScript 5.9.3으로 예제 TSX를 변환했다. 실제 훅과 클라이언트를 사용하고 서버 응답은 모의 처리했다.
 

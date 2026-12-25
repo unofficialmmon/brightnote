@@ -17,6 +17,7 @@ CORE = ROOT / 'skills'
 LIBRARY = ROOT / 'library'
 COMMON = 'project-decisions.md'
 ROLES = {
+    'production-quality': '앱 기능 구현·추가와 동작 수정, 사용 흐름 보완과 프로덕션급 품질 검증',
     'change-plan': '사용자 요구사항 분석·제품 문제 정의·변경 계획, 의존성 업데이트·버전 업그레이드, '
                    '마이그레이션(migration)·DB 스키마 변경·데이터 이전·백필, 신구 버전 공존·배포 순서·전환·롤백',
     'ui-benchmark': '화면 설계·UI 개선과 완성도, 웹 디자인 가이드라인·비교·검토, 정보 위계·밀도·타이포그래피, 표·카드 배치와 반응형 레이아웃',
@@ -45,7 +46,6 @@ MARKERS = {
 }
 PACKAGES = {
     'react': 'vercel-react-best-practices', 'react-native': 'react-native-best-practices',
-    '@tanstack/react-query': 'tanstack-query',
     '@testing-library/react': 'react-testing', '@testing-library/react-native': 'react-native-testing',
     'expo': 'expo-overview', 'expo-router': 'expo-router', '@capacitor/core': 'capacitor-expert',
     'i18next': 'i18next', 'vite': 'vite', 'vitest': 'vitest', 'storybook': 'storybook',
@@ -189,6 +189,28 @@ def pom_suggestions(path):
     return found
 
 
+def package_suggestions(package):
+    """섹션을 합쳐 앱과 웹의 직접 선언을 대조하고 각 패키지의 첫 근거를 남긴다."""
+    declared = {}
+    for section in ('dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'):
+        deps = package.get(section, {})
+        if not isinstance(deps, dict):
+            raise ValueError(f'package.json: {section}은 객체여야 합니다.')
+        for dep in deps:
+            declared.setdefault(dep, f'package.json → {section} → {dep}')
+    found = {skill: declared[dep] for dep, skill in PACKAGES.items() if dep in declared}
+    query = declared.get('@tanstack/react-query')
+    if query:
+        expo = declared.get('expo') or declared.get('expo-router')
+        if expo:
+            found['expo-data-fetching'] = f'{expo} + {query}'
+        native = bool(expo) or 'react-native' in declared
+        web = 'react-dom' in declared or 'react-native-web' in declared
+        if web or not native:
+            found['tanstack-query'] = query
+    return found
+
+
 def suggest(directory, entries):
     """루트의 알려진 파일명과 직접 선언된 패키지만 추천 근거로 쓴다."""
     if directory.is_symlink() or not directory.is_dir():
@@ -203,13 +225,7 @@ def suggest(directory, entries):
             found['maven-build'] += ' (의존성을 읽지 못함)'
     path = directory / 'package.json'
     if path.exists() or path.is_symlink():
-        package = read_object(path)
-        for section in ('dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'):
-            deps = package.get(section, {})
-            if not isinstance(deps, dict):
-                raise ValueError(f'package.json: {section}은 객체여야 합니다.')
-            for dep in deps.keys() & PACKAGES.keys():
-                found.setdefault(PACKAGES[dep], f'package.json → {section} → {dep}')
+        found.update(package_suggestions(read_object(path)))
     return {'suggestions': [{'id': key, 'reason': found[key], **usage_flags(entries[key])}
                             for key in sorted(found) if key in entries]}
 
@@ -326,14 +342,19 @@ def attachment_paths(name, entry, files):
     return sorted(path for path in paths if path not in ('SKILL.md', entry['license_file']))
 
 
-def read_attachment(name, path, entries):
-    """검사한 보관본 안에서만 찾는다. 프로젝트나 다른 자료의 파일은 열지 않는다."""
+def read_technical(name, path, entries):
+    """검사한 보관본에서만 읽고 본문에는 경로 표기와 관계없이 같은 경고를 붙인다."""
     if name in ROLES or name.startswith('/'):
         raise UsageError(f'딸린 파일은 기술 자료에만 있습니다: {name!r}')
     if name not in entries:
         raise UsageError(unknown_hint('기술 ID', name, entries))
     files = technical_files(name, entries[name])
-    path = path.removeprefix('./')
+    item = {**entries[name], 'id': name}
+    if path is None:
+        path = 'SKILL.md'
+    else:
+        path = path.removeprefix('./')
+        item['file'] = path
     if f'{name}/{path}' not in files:
         raise UsageError(unknown_hint(f'{name}의 파일', path, attachment_paths(name, entries[name], files),
                                       f'brightnote show {name}'))
@@ -341,7 +362,11 @@ def read_attachment(name, path, entries):
         body = files[f'{name}/{path}'].decode()
     except UnicodeDecodeError as exc:
         raise ValueError(f'텍스트로 읽을 수 없는 파일입니다: {name}/{path}') from exc
-    return {**entries[name], 'id': name, 'file': path, 'body': body}
+    item['body'] = body
+    if path == 'SKILL.md':
+        item['host_directives'] = host_directives(body)
+        item['attachments'] = attachment_paths(name, entries[name], files)
+    return item
 
 
 def host_directives(text):
@@ -383,22 +408,17 @@ def run(args):
         return find(args.query, entries)
     if args.command == 'show':
         if args.file is not None:
-            return {'items': [read_attachment(args.id, args.file, entries)]}
+            return {'items': [read_technical(args.id, args.file, entries)]}
         items = []
         aliases = read_object(ROOT / 'pi/aliases.json')
         for name in aliases.get(args.id, [args.id]):
             if name in ROLES:
                 files = core_files()
+                items.append({'id': name, 'body': files[f'{name}/SKILL.md'].decode()})
             elif name in entries:
-                files = technical_files(name, entries[name])
+                items.append(read_technical(name, None, entries))
             else:
                 raise UsageError(unknown_hint('ID', name, [*ROLES, *entries, *aliases]))
-            body = files[f'{name}/SKILL.md'].decode()
-            item = {**entries.get(name, {}), 'id': name, 'body': body}
-            if name in entries:
-                item['host_directives'] = host_directives(body)
-                item['attachments'] = attachment_paths(name, entries[name], files)
-            items.append(item)
         return {'items': items}
     if args.command == 'check':
         if {p.name for p in LIBRARY.iterdir()} != set(entries) | {'README.md', 'catalog.json'}:
@@ -453,7 +473,9 @@ def display(command, result):
             print('이 프로젝트의 기술 단서')
             for row in rows:
                 print(f"  {row['id']:<32} {row['reason']}{usage_label(row)}")
-            example = next((row for row in rows if usage_label(row)), rows[0])
+            example = next((row for row in rows if row['id'] == 'expo-data-fetching'), None)
+            if not example:
+                example = next((row for row in rows if usage_label(row)), rows[0])
             print(f"\n본문·제약 보기: brightnote show {example['id']}")
         else:
             print('추천할 기술 단서를 찾지 못했습니다. 기본 역할은 그대로 쓸 수 있습니다.')
@@ -473,7 +495,7 @@ def display(command, result):
     elif command == 'show':
         for item in result['items']:
             print(f"── {'/'.join(filter(None, (item['id'], item.get('file'))))} ──")
-            if 'file' in item:
+            if 'file' in item and item['file'] != 'SKILL.md':
                 print(f"{item['repository']} @ {item['revision']} · {item['license']}")
                 print(f"용도·제약과 본문: brightnote show {item['id']}")
             elif 'repository' in item:
