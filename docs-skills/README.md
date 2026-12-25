@@ -9,7 +9,7 @@
 
 ## 호스트에서 시작하기
 
-호스트에 필요한 Skill 폴더를 **통째로** 제공한다. `SKILL.md`만 복사하면 참조 문서와 검사기가 빠진다. 예를 들어 Pi에서 두 Skill을 이번 실행에만 추가하려면 작업할 프로젝트에서 다음과 같이 시작한다.
+호스트에 필요한 Skill 폴더를 **통째로** 제공한다. `SKILL.md`만 복사하면 참조 문서와 검사기가 빠진다. `docs-reorg`만 옮길 때는 [검사기도 일반 파일로 복사한다](#docs-reorg만-복사하기). Pi에서 두 Skill을 이번 실행에만 추가하려면 작업할 프로젝트에서 다음과 같이 시작한다.
 
 ```sh
 pi --skill /path/to/brightnote/docs-skills
@@ -24,6 +24,29 @@ pi --skill /path/to/brightnote/docs-skills
 | Pi | `/skill:docs-upkeep` | `/skill:docs-reorg` |
 
 예를 들어 Pi에서 `/skill:docs-reorg 배포 문서를 조사하고 정리안만 보여 줘`라고 요청하면 파일을 옮기지 않는다. **호출은 재편 승인이 아니다.**
+
+## docs-reorg만 복사하기
+
+검사기 원본은 [docs-upkeep/scripts/check_docs.py](docs-upkeep/scripts/check_docs.py) 하나다. `docs-reorg/scripts/check_docs.py`는 같은 저장소 안에서 원본을 가리키는 상대 링크다. 링크만 옮기면 단독으로 실행할 수 없다.
+
+Brightnote 루트에서 `/path/to/skills`를 기존 부모 폴더로 바꾸고 **새 경로**에 복사한다. `cp -RL`은 링크가 가리키는 실제 파일을 복사한다. [Git의 `core.symlinks`](https://git-scm.com/docs/git-config)가 `false`여서 경로 한 줄만 체크아웃된 경우에는 원본을 직접 복사한다. 이 환경에서는 저장소에서 검사할 때도 `docs-upkeep` 쪽을 쓴다.
+
+```sh
+(
+    set -e
+    dest=/path/to/skills/docs-reorg
+    test ! -e "$dest"
+    test ! -L "$dest"
+    cp -RL docs-skills/docs-reorg "$dest"
+    if test ! -L docs-skills/docs-reorg/scripts/check_docs.py; then
+        cp docs-skills/docs-upkeep/scripts/check_docs.py "$dest/scripts/check_docs.py"
+    fi
+    test ! -L "$dest/scripts/check_docs.py"
+    cmp docs-skills/docs-upkeep/scripts/check_docs.py "$dest/scripts/check_docs.py"
+)
+```
+
+종료 코드가 0이면 복사한 검사기가 일반 파일이고 원본과 내용이 같다. 기존 경로가 있거나 복사에 실패하면 새 대상 경로를 확인한다.
 
 ## 어떤 변경을 허용할까
 
@@ -47,6 +70,6 @@ python3 -I docs-skills/docs-upkeep/scripts/check_docs.py /path/to/my-project
 - 색인이 `docs/index.md`라면 `--index index.md`를 쓴다. 도구가 관리하는 `docs/superpowers/`를 제외하려면 `--skip superpowers`를 붙인다.
 - 오류가 있으면 종료 코드 `1`, 경고만 있으면 `0`이다. `docs/`가 없어 검사를 건너뛴 경우도 `0`이므로 요약과 경고를 함께 확인한다.
 
-각 Skill을 단독으로 쓸 수 있도록 `references/layout.md`, `references/templates.md`, `scripts/check_docs.py`, `LICENSE`를 두 폴더에 모두 둔다. [자동화 테스트](../tests/test_docs_skills.py)가 두 사본의 일치를 확인한다.
+두 폴더에 있는 `references/layout.md`, `references/templates.md`, `LICENSE`는 [자동화 테스트](../tests/test_docs_skills.py)에서 서로 대조한다. 검사기는 단독 복사본에서 정상 링크와 깨진 링크를 확인하고 원본의 출력과 종료 코드를 비교한다.
 
 [Brightnote에서 확인한 범위](../evals/docs-skills.md#brightnote에서-확인한-범위) · [이전 Veyrix 시범과 한계](../evals/docs-skills.md) · [출처와 라이선스](../SOURCES.md)

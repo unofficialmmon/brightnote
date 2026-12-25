@@ -53,7 +53,10 @@ user's approval (report the survey and stop), or for documents outside the repos
 ## Process
 
 1. **Baseline.** Run `python3 scripts/check_docs.py <repo-root>` from this Skill's folder when Python 3 is
-   available (read-only). Add `--team` only if the docs index has both the "How this folder is organized"
+   available (read-only). In a Brightnote checkout where Git left the literal link text
+   `../../docs-upkeep/scripts/check_docs.py`, use the original `../docs-upkeep/scripts/check_docs.py`
+   from this Skill's folder. A standalone copy needs the actual script.
+   Add `--team` only if the docs index has both the "How this folder is organized"
    section and its "Team project" line, `--skip <folder>` for each tool-owned folder, given relative to `docs/`
    (for example `--skip superpowers` for `docs/superpowers/` from writing-plans), and `--index index.md` for a
    docs site. Keep the output: it is the "before" of the report, and existing errors are not yours to hide.

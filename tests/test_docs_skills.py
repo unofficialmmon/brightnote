@@ -12,7 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 UPKEEP = REPO / 'docs-skills/docs-upkeep'
 REORG = REPO / 'docs-skills/docs-reorg'
-SHARED = ('references/layout.md', 'references/templates.md', 'scripts/check_docs.py', 'LICENSE')
+SHARED = ('references/layout.md', 'references/templates.md', 'LICENSE')
 SCRIPT = UPKEEP / 'scripts/check_docs.py'
 
 GOOD = {
@@ -43,6 +43,17 @@ def run(root: Path, *extra: str) -> subprocess.CompletedProcess:
 
 
 class SharedFilesTests(unittest.TestCase):
+    def test_checker_has_one_source_and_a_relative_link(self):
+        link = REORG / 'scripts/check_docs.py'
+        target = '../../docs-upkeep/scripts/check_docs.py'
+        self.assertFalse(SCRIPT.is_symlink())
+        if link.is_symlink():
+            self.assertEqual(link.readlink().as_posix(), target)
+            self.assertTrue(link.samefile(SCRIPT))
+        else:
+            # Git can check out symlinks as plain text with core.symlinks=false.
+            self.assertEqual(link.read_bytes(), target.encode())
+
     def test_shared_files_are_identical(self):
         for rel in SHARED:
             with self.subTest(rel=rel):
@@ -75,6 +86,26 @@ class CheckDocsTests(unittest.TestCase):
         result = run(self.root, '--skip', 'superpowers')
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn('checked 6 documents: 0 errors', result.stdout)
+
+    def test_standalone_docs_reorg_checks_valid_and_broken_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            standalone = Path(folder) / 'docs-reorg'
+            shutil.copytree(REORG, standalone)
+            checker = standalone / 'scripts/check_docs.py'
+            if not (REORG / 'scripts/check_docs.py').is_symlink():
+                shutil.copyfile(SCRIPT, checker)
+            self.assertFalse(checker.is_symlink())
+            self.assertEqual(checker.read_bytes(), SCRIPT.read_bytes())
+            for broken in (False, True):
+                if broken:
+                    self.write('README.md', '[broken](docs/missing.md)\n')
+                expected = run(self.root, '--skip', 'superpowers')
+                actual = subprocess.run(
+                    [sys.executable, '-I', 'scripts/check_docs.py', str(self.root), '--skip', 'superpowers'],
+                    cwd=standalone, capture_output=True, text=True,
+                )
+                self.assertEqual(actual.returncode, int(broken))
+                self.assertEqual((actual.stdout, actual.stderr), (expected.stdout, expected.stderr))
 
     def test_tool_owned_folder_needs_skip(self):
         self.assert_error('docs/superpowers/plans/2026-12-02-whatever.md: no frontmatter (status)')

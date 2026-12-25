@@ -2,9 +2,10 @@ docs-reorg
 ==========
 
 docs-reorg is a locally authored Skill, written for the Veyrix catalog (2026-12-14) and kept in Brightnote since 2026-12-15. Its text is under the MIT license in
-LICENSE. It takes ideas from the sources below; no text was copied. references/layout.md,
-references/templates.md and scripts/check_docs.py are the same files as in docs-upkeep; their sources are
-listed at the end.
+LICENSE. It takes ideas from the sources below. No text was copied from those sources.
+The two Skills share references/layout.md,
+references/templates.md and scripts/check_docs.py. In the repository the checker links to the
+docs-upkeep original. Standalone packages include the script itself. Sources are listed at the end.
 
 Sources (ideas only)
 --------------------
