@@ -39,7 +39,7 @@ GOOD = {
 
 def run(root: Path, *extra: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, '-I', str(SCRIPT), str(root), *extra],
-                          capture_output=True, text=True, check=False)
+                          capture_output=True, text=True, check=False, timeout=10)
 
 
 class SharedFilesTests(unittest.TestCase):
@@ -249,6 +249,14 @@ class CheckDocsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.write('docs/README.md', GOOD['docs/README.md'] + '- [e](reference/errors.md#retry-codes-2)\n')
         self.assert_error('names no heading', '--skip', 'superpowers')
+
+    def test_long_heading_keeps_internal_spaces_and_drops_closing_hashes(self):
+        gap = ' ' * 5000
+        self.write('docs/reference/errors.md', GOOD['docs/reference/errors.md'] + f'   ###  Error{gap}types  ###\t\n')
+        self.write('docs/README.md', GOOD['docs/README.md'] +
+                   f'[Types](reference/errors.md#error{"-" * len(gap)}types)\n')
+        result = run(self.root, '--skip', 'superpowers')
+        self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_root_relative_link(self):
         self.write('docs/README.md', GOOD['docs/README.md'] + '- [Home](/README.md)\n')
@@ -549,6 +557,18 @@ class SecondReviewTests(RepoCase):
                 missing = 'docs/guides/local-setup.md: not reachable from docs/README.md'
                 (self.assertNotIn if reachable else self.assertIn)(missing, result.stdout)
                 self.assertEqual(result.returncode, 0 if reachable else 1, result.stdout)
+
+    def test_reference_titles_are_neither_targets_nor_uses(self):
+        self.only_setup()
+        self.write('docs/README.md', self.INDEX.format(use='[Home][home]') +
+                   '[home]: README.md "[install]"\n[other]: <guides/missing file.md> "More"\n'
+                   '<!-- [old]: <guides/old file.md> "Old" -->\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('guides/local-setup.md: not reachable', result.stdout)
+        self.assertIn('broken link guides/missing file.md', result.stdout)
+        self.assertIn('broken link guides/old file.md', result.stdout)
+        self.assertIn('checked 2 documents: 3 errors,', result.stdout)
 
     def test_commented_headings_and_ids_are_not_anchors(self):
         self.only_setup()

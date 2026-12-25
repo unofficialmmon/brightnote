@@ -112,7 +112,7 @@ CLI가 다루는 범위는 기본 역할 17개와 기술 자료 67개다. [문�
 
 ## 검증
 
-`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 36개, [Pi 연결 테스트](../tests/test_pi.py) 17개, [문서 관리 테스트](../tests/test_docs_skills.py) 48개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
+`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 36개, [Pi 연결 테스트](../tests/test_pi.py) 17개, [문서 관리 테스트](../tests/test_docs_skills.py) 50개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
 
 - 67개 기술 자료를 각각 `show ID`, `show ID SKILL.md`, `show ID ./SKILL.md`로 조회했다. 명시한 경로를 나타내는 `file`을 제외한 JSON이 모두 같았다. 터미널 경고는 `shadcn`·`playwright-cli`에서 표시됐고 `tanstack-query`에는 없었다.
 - `--json -- -test`가 내부 예외를 노출했고, 출력 파이프를 먼저 닫으면 오류가 섞였으며, `limitations: null`도 통과했다. 해당 검사들이 실패하는 것을 확인한 다음 고쳤다. 원본에 문자열과 구조화된 제약이 혼재하는 경우는 유지했다.

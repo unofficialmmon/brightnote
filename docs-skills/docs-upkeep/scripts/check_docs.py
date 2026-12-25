@@ -37,12 +37,12 @@ STATUSES = {
 ANY_STATUS = set().union(*STATUSES.values())
 ROOT_FILES = ("README.md", "AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "GLOSSARY-MAP.md")
 LINK = re.compile(r"(!?)\[[^\]]*\]\((?:<([^>\n]+)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)")
-REF_DEF = re.compile(r"^ {0,3}\[(?!\^)([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+)).*$", re.M)
+REF_DEF = re.compile(r"^ {0,3}\[(?!\^)([^\]]+)\]:[ \t]*(\S.*)", re.M)
 # A full or collapsed reference counts whatever follows it; a shortcut [label] not before "(", ":" or "[".
 REF_USE = re.compile(r"(?<![\]\\!])\[([^\]]+)\](?:\[([^\]]*)\]|(?![(:\[]))")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MARKERS = {"how this folder is organized", "how this folder is organised"}
-HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$")
+HEADING = re.compile(r"^ {0,3}(#{1,6})\s")
 HTML_ID = re.compile(r"<[a-z][^>]*\s(?:id|name)=\"([^\"]+)\"", re.I)
 FENCE = re.compile(r"^(```|~~~)")
 SETEXT = re.compile(r"^(=+|-+)\s*$")
@@ -117,7 +117,8 @@ def heading(lines: list[str], i: int) -> tuple[int, str | None]:
     """Level and title of an ATX or setext heading at lines[i], or (0, None)."""
     head = HEADING.match(lines[i])
     if head:
-        return len(lines[i].strip()) - len(lines[i].strip().lstrip("#")), head.group(1)
+        title = lines[i][head.end():].strip().rstrip("#").rstrip()
+        return len(head.group(1)), title
     if lines[i].strip() and i + 1 < len(lines) and SETEXT.match(lines[i + 1]):
         return (1 if lines[i + 1].startswith("=") else 2), lines[i].strip()
     return 0, None
@@ -141,6 +142,15 @@ def anchors(text: str) -> set[str]:
 
 def label(text: str) -> str:
     return " ".join(text.split()).casefold()
+
+
+def reference_target(value: str) -> str:
+    """Keep spaces inside angle brackets and discard any trailing reference title."""
+    if value.startswith("<"):
+        target, end, _ = value[1:].partition(">")
+        if target and end:
+            return target
+    return value.split(maxsplit=1)[0]
 
 
 def organized_section(text: str) -> str | None:
@@ -271,10 +281,10 @@ def main() -> int:
         links = [(b or c, not bang) for bang, b, c in LINK.findall(shown)]
         hidden = "\n".join(c[4:-3] for c in COMMENT.findall(body))
         links += [(b or c, False) for _, b, c in LINK.findall(hidden)]
-        links += [(b or c, False) for _, b, c in REF_DEF.findall(hidden)]
-        for name, angle, plain in defs:
+        links += [(reference_target(value), False) for _, value in REF_DEF.findall(hidden)]
+        for name, value in defs:
             key = label(name)
-            links.append((angle or plain, key in used))
+            links.append((reference_target(value), key in used))
             used.discard(key)  # Later definitions are checked but cannot be clicked.
         for target, clickable in links:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
