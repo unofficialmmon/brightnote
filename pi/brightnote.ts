@@ -1,6 +1,6 @@
-import { lstatSync, readFileSync, readdirSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
@@ -15,10 +15,21 @@ function warn(ctx: ExtensionContext, names: string[]) {
   else console.error(message);
 }
 
+/** 명시한 경로가 유효하지 않더라도 홈이나 저장소로 대체하지 않는다. */
+function trustedDirectory(path: string) {
+  if (!isAbsolute(path) || path.split(/[\\/]/).includes("..")) return false;
+  try {
+    return lstatSync(path).isDirectory() && realpathSync(path) === resolve(path);
+  } catch {
+    return false;
+  }
+}
+
 /** 개인 묶음이 있으면 이미 로드된 역할에만 연결하고, 없으면 일회용 원본을 제공한다. */
 export default function brightnote(pi: ExtensionAPI) {
-  const personal = join(homedir(), ".agents", "skills", "brightnote");
-  const installed = lstatSync(personal, { throwIfNoEntry: false });
+  const custom = process.env.BRIGHTNOTE_SKILLS_DIR;
+  const personal = custom ?? join(homedir(), ".agents", "skills", "brightnote");
+  const installed = custom !== undefined || !!lstatSync(personal, { throwIfNoEntry: false });
   const root = installed ? personal : fileURLToPath(new URL("../skills/", import.meta.url));
   const prefix = installed ? "brightnote-" : "";
   const offered = new Map<string, string>();
@@ -32,7 +43,7 @@ export default function brightnote(pi: ExtensionAPI) {
     offered.clear();
 
     // 상시 배치에서는 Pi가 제외했거나 다른 출처에서 읽은 역할을 원본으로 대체하지 않는다.
-    const ready = (!installed || installed.isDirectory()) &&
+    const ready = (!installed || trustedDirectory(root)) &&
       lstatSync(join(root, "project-decisions.md"), { throwIfNoEntry: false })?.isFile();
     for (const entry of ready ? readdirSync(root, { withFileTypes: true }) : []) {
       if (!entry.isDirectory() || !entry.name.startsWith(prefix)) continue;

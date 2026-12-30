@@ -94,6 +94,10 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 - “CLI 옵션을 바꿨어. 예전 사용법이 남은 문서를 찾아서 맞춰 줘.” → [docs-upkeep](docs-skills/docs-upkeep/SKILL.md)는 기존 문서 형식을 따르면서 코드와 설명, 색인과 링크를 함께 확인한다.
 - “배포 문서가 여러 곳에 흩어져 있어. 옮기기 전에 목록과 정리안만 보여 줘.” → [docs-reorg](docs-skills/docs-reorg/SKILL.md)를 **이름으로 직접 호출**한다. 조사와 계획은 읽기 전용이며, 이동·통합·삭제는 별도 승인이 필요하다.
 
+## 제품과 장기 작업을 점검하려면
+
+구현할 때는 사용자가 얻을 결과와 바뀌면 안 되는 동작을 먼저 정한다. 완료 전에는 개별 검사가 놓치는 조합을 확인한다. 예를 들어 등록 중 계정이 바뀌면 전송 전과 응답 후를 따로 본다. 긴 작업의 재개, 승인 시안 대조, 모바일·데스크톱 QA와 여러 저장소의 기능 누락은 [선택형 품질 역할 10개](quality-skills/README.md)에서 필요한 것만 참고한다. 별도 설치 없이 `./brightnote show product-review`처럼 읽을 수 있다.
+
 ## 프로젝트에 맞는 기술 자료 찾기
 
 기본 역할은 작업 절차를 안내한다. [기술 Skill 67개](library/README.md)는 실제 코드와 버전에 맞는 것만 골라 읽는다. [다른 프로젝트에서 원본 경로를 알려 주면](docs/instructions.md#다른-프로젝트에서-기술-자료-찾기) 이름을 몰라도 업무에 맞는 자료를 찾을 수 있다. CLI는 **Python 3.11 이상**이면 패키지 설치나 로그인 없이 실행할 수 있다.
@@ -101,6 +105,13 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 ```sh
 ./brightnote                         # 현재 폴더의 기술 단서와 추천 이유
 ./brightnote suggest ./examples/orders/project
+./brightnote suggest . --depth 2 --exclude archive  # 지정한 깊이의 하위 프로젝트
+./brightnote suggest . --details --task test        # 확인된 기술 중 테스트 자료 우선
+./brightnote check --optional --references          # 선택형과 기본 역할 참조 관계
+./brightnote find 계정 전환 후 저장  # 보안·정합성·사용자 QA
+./brightnote find --optional         # 별도 역할 15개
+./brightnote show brightnote-user-qa --with-dependencies  # 공통 규칙과 기본 역할
+./brightnote doctor                  # 개인 묶음과 원본 차이만 확인
 ./brightnote find 병목               # 성능 측정과 전후 비교
 ./brightnote find 도메인 모델링      # 업무 용어와 상태 전이
 ./brightnote find 기술 조사          # 현행 유지와 도입 대안 비교
@@ -114,7 +125,7 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 ./brightnote bundle mybatis vite     # 기본 역할 + 두 기술 자료 미리보기
 ```
 
-`suggest`는 루트 파일과 `package.json`·`pom.xml`의 직접 선언만 본다. `pom.xml`에 Spring Boot나 MyBatis가 선언돼 있으면 근거와 함께 추천하고, 선언이 없으면 Maven만 제안한다. 추천이 비어도 `find`로 업무를 검색할 수 있다. 예를 들어 `find 쿼리 최적화`는 성능 분석 역할과 MariaDB·PostgreSQL 자료를 함께 보여 준다. 실제 DB에 맞는 항목만 `show`로 확인한다.
+`suggest`는 기본적으로 지정 폴더의 알려진 파일명과 `package.json`·`pom.xml`의 직접 선언을 본다. 하위 모듈은 `--depth 1`부터 `--depth 3`까지, 가까운 상위 프로젝트는 `--parents 1`부터 `--parents 3`까지 지정한다. 소스 한 곳을 더 볼 때는 `--source src/map.tsx`처럼 경로를 준다. `pom.xml`에 Spring Boot나 MyBatis가 선언돼 있으면 근거와 함께 추천하고, 선언이 없으면 Maven만 제안한다. 추천이 비어도 `find`로 업무를 검색할 수 있다. 예를 들어 `find 쿼리 최적화`는 성능 분석 역할과 MariaDB·PostgreSQL 자료를 함께 보여 준다. 실제 DB에 맞는 항목만 `show`로 확인한다.
 
 `./brightnote bundle mybatis vite --out ./my-skills`는 **새 폴더**에만 19개 Skill과 공통 규칙·참조·라이선스를 내보낸다. 기존 폴더에는 쓰지 않는다. 호스트가 이 경로를 읽을 수 있도록 제공하는 일과 [시작 지침](AGENTS.md) 적용은 별개다. 원본의 도구 예시나 권한 표기는 실행 허가가 아니다.
 
@@ -128,8 +139,10 @@ Pi의 `/write`는 한 문서의 구성이나 표현을 다룬다. 여러 문서�
 
 가상 주문 사례에서 Codex의 Sol과 Pi의 Astra는 이전 대화 없이도 결정 문서에서 표를 유지한 이유를 찾아 설계와 QA에 반영했다. 두 호스트 모두 요청에 맞는 Skill과 공통 규칙을 먼저 읽으라는 지침을 함께 받았다. **파일만 제공했을 때는 이유를 놓친 경우도 있었다.**
 
-[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 137개와 확인 범위](evals/README.md)
+[다섯 리뷰의 항목별 근거와 남은 검증](evals/review-coverage.md)에서 반영 범위를 볼 수 있다. [기록 대조 도구](quality-skills/evidence.md)로 제공된 기능 목록의 차이, 검사 중복, 결함 재발과 릴리스 단위별 누락을 확인할 수 있다.
+
+[주문 예제의 대조 결과](examples/orders/README.md) · [다른 역할의 확인 범위](examples/checks.md) · [초기 26개 경계 사례와 결과](evals/results.md) · [현재 평가 입력 142개와 확인 범위](evals/README.md) · [실사용 검토 반영 전후의 대조](evals/results.md#다섯-실사용-검토를-반영한-오프라인-대조)
 
 [Pi 새 세션 시험](evals/results.md#새-세션에서-실제-모델로-확인한-주문-비교)에서는 자연어 요청과 `/qa` 모두 `user-qa`를 사용했다. 두 세션 모두 첫 세션이 기록한 이유를 찾아 실제 Chrome에서 보류 주문을 가려냈다. **화면을 직접 확인하려면 Pi에서 사용할 수 있는 브라우저 도구가 별도로 필요하다.** 새 프로필이나 독립 컨텍스트에서 시작한다. 시험 계정이 없다고 개인 로그인 세션으로 대신하지 않는다.
 
-`python3 -B -m unittest discover -s tests -v`로 [CLI 테스트](tests/test_cli.py)와 [문서 관리 테스트](tests/test_docs_skills.py)를 실행한다. Pi가 있으면 [Pi 연결 검사](tests/test_pi.py)도 모델 요청 직전까지 실행한다.
+`python3 -B -m unittest discover -s tests -v`로 [CLI 테스트](tests/test_cli.py), [문서 관리 테스트](tests/test_docs_skills.py)와 [가상 과제 채점기 검사](tests/test_product_tasks.py)를 실행한다. Pi가 있으면 [Pi 연결 검사](tests/test_pi.py)도 모델 요청 직전까지 실행한다.

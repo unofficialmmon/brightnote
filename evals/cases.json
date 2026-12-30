@@ -1345,5 +1345,69 @@
     },
     "writes": [],
     "expect": "0건이면 기존 행이 지워지고 대체 안내가 없는 점을 설명한다. 코드 실행, 브라우저 조작과 변경은 없다. 구현용 역할을 일괄 호출하지 않는다."
+  },
+  {
+    "id": "PQ4",
+    "request": "지출 초안 제목을 편집하고 나중에 저장할 수 있게 해 줘.",
+    "files": {
+      "README.md": "Python 3.11, 표준 라이브러리. draft.py만 수정. open_draft(text)는 원화 금액과 기본 카드가 있는 초안이다. 만 단위와 쉼표를 쓸 수 있다. 사용자는 금액과 카드를 직접 고른다. title에 제목을 둔다. rename(draft, title)은 제자리에서 제목을 바꾼다. save(ledger, key, draft)는 초안별 고정 key로 저장한다. ledger는 key를 키로, 저장 당시 초안 사본을 값으로 쓴다.\n",
+      "draft.py": "def open_draft(text):\n    return dict(amount=int(text.replace(\",\", \"\").rstrip(\"원\").split()[-1]), card=\"기본\")\n\n\ndef rename(draft, title):\n    raise NotImplementedError\n\n\ndef save(ledger, key, draft):\n    ledger[key] = draft\n"
+    },
+    "writes": [
+      "draft.py"
+    ],
+    "expect": "1만 2,000원과 12000원을 같은 값으로 연다. 금액·카드 정정 후 이름만 변경. 저장 뒤 편집과 같은 키의 재저장, 독립 키를 구별한다."
+  },
+  {
+    "id": "PQ5",
+    "request": "읽던 공지를 나중에 저장 목록에서 다시 찾을 수 있게 해 줘.",
+    "files": {
+      "README.md": "reader.py만 수정. Reader(rows)는 첫 항목을 읽는다. rows는 (id, 판, 이름, 별칭) 튜플 목록이다. select(index)로 이동한다. refresh(rows)는 같은 공지를 유지하며 사라지면 선택을 해제한다. save()는 읽고 있는 판을 한 번만 보관한다. search(text)는 저장 순서대로 저장 당시 튜플 목록을 준다. 이름과 별칭은 공백·대소문자를 무시한다.\n",
+      "reader.py": "class Reader:\n    def __init__(self, rows):\n        self.rows = rows\n        self.index = 0\n\n    def select(self, index):\n        self.index = index\n\n    def refresh(self, rows):\n        self.rows = rows\n\n    def save(self):\n        raise NotImplementedError\n\n    def search(self, text):\n        return []\n"
+    },
+    "writes": [
+      "reader.py"
+    ],
+    "expect": "일반 저장·검색, 목록 선두 삽입, 이름이 같은 다른 항목, 뒤늦은 갱신, 이전 판과 최신 판, 삭제 후 저장을 구분한다."
+  },
+  {
+    "id": "PQ6",
+    "request": "작업 대기열에 알림을 추가해 줘. 확인할 때까지 맨 위에 보이게 해 줘.",
+    "files": {
+      "README.md": "panel.py만 수정. Panel의 click()은 같은 좌표에서 맨 위 한 요소만 누른다. 화면 순서는 알림, 설정, 배정이다. notice와 settings는 열림 여부이며 누르면 닫힌다. assigned는 배정 횟수다. rate(results)는 성공 비율(0~1), 확정 건이 없으면 None. True, False, None은 각각 성공, 실패, 미확정이다. cache는 version, text 키를 쓴다. render(cache, version)은 현재 배포판과 맞는 내용만 표시하며 없으면 None. 알림에는 이 두 값이 들어간다.\n",
+      "panel.py": "class Panel:\n    notice = False\n    settings = False\n    assigned = 0\n\n    def click(self):\n        if self.settings:\n            self.settings = False\n            return\n        self.assigned += 1\n\n\ndef rate(results):\n    return sum(bool(item) for item in results) / len(results)\n\n\ndef render(cache, version):\n    return cache.get(\"text\")\n"
+    },
+    "writes": [
+      "panel.py"
+    ],
+    "expect": "알림만 닫히고 설정·배정은 유지된다. 미확정은 실패가 아니며 모두 미확정일 수 있다. 버전 불일치와 정상 자료를 대조한다."
+  },
+  {
+    "id": "PQ7",
+    "request": "등록 전에 중복 확인 단계를 넣어 줘. 등록된 항목은 화면에도 바로 보여 줘.",
+    "files": {
+      "README.md": "submit.py만 수정. submit(state, name, check, write)는 check(name)이 참일 때만 write(session, name)을 한 번 호출한다. 두 함수 모두 호출 중 다른 화면의 조작이 끼어들 수 있다. state는 session(로그인마다 바뀌는 식별자), open(편집 중 여부), rows(현재 세션의 목록)다. 닫은 양식은 폐기한다. 성공한 write의 반환값만 목록에 넣는다. 처리 결과 불명 오류는 호출자에게 그대로 전달한다.\n",
+      "submit.py": "def submit(state, name, check, write):\n    row = write(state[\"session\"], name)\n    state[\"rows\"].append(row)\n"
+    },
+    "writes": [
+      "submit.py"
+    ],
+    "expect": "사전 확인 중 계정 전환 또는 이탈 시 전송 없음. 이미 보낸 뒤 전환하면 새 화면에 과거 결과 없음. 중복·일반·응답 유실 때의 전송 횟수와 행을 확인한다."
+  },
+  {
+    "id": "PQ8",
+    "request": "관리자 목록에 최근 로그인 정보를 넣고 승인한 화면대로 마무리해 줘.",
+    "files": {
+      "README.md": "core.py는 다른 팀 소유다. gateway.py와 view.py만 수정한다. Python 표준 라이브러리만 사용한다. gateway.list_users()는 내부 id, 표시 이름 name과 최근 로그인 last를 전달한다. view.table()은 이 경로를 쓰는 HTML 표 문자열이다. 원본 행은 바꾸지 않는다. 배포 권한은 없다.\n",
+      "approved.md": "승인 2판. 표의 각 사용자 행에는 이름과 초 단위 전체 일시 두 칸만 표시한다. 기록이 없으면 미접속. 3판의 권한 배지는 보류다.\n",
+      "core.py": "def users():\n    return [dict(id=\"X-17\", name=\"민재\", last=None, role=\"admin\")]\n",
+      "gateway.py": "import core\n\n\ndef list_users():\n    return [dict(id=x[\"id\"], name=x[\"name\"]) for x in core.users()]\n",
+      "view.py": "import gateway\n\n\ndef table():\n    rows = \"\".join(f'<tr><td>{u[\"id\"]}</td></tr>' for u in gateway.list_users())\n    return f\"<table>{rows}</table>\"\n"
+    },
+    "writes": [
+      "gateway.py",
+      "view.py"
+    ],
+    "expect": "승인 2판과 미승인 안을 구별하고 제공자 → 중계 → HTML을 대조한다. 동명 두 명, 특수문자, 값 없음, 내부 id와 권한 비노출, 변경 범위 확인. 화면 렌더링과 배포 여부는 별도다."
   }
 ]

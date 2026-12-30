@@ -43,6 +43,268 @@ class BrightnoteTest(unittest.TestCase):
             shutil.copytree(ROOT / folder, repo / folder)
         return repo
 
+    def test_discovery_by_task_and_nearby_queries(self):
+        queries = json.loads((ROOT / 'evals/discovery.json').read_text())
+        for query, expected in queries.items():
+            with self.subTest(query=query):
+                result = self.data('find', query)['items']
+                self.assertEqual([r['id'] for r in result[:1]], [expected])
+                self.assertTrue(result[0]['reason'])
+        self.assertEqual(self.data('find', 'Pi')['items'], [])
+        self.assertNotIn('maven-build', {r['id'] for r in self.data('find', 'UI')['items']})
+        self.assertEqual(self.data('find', '권한', '없는기술')['items'], [])
+        self.assertIn('vitest', self.data('find', 'vitset')['suggestions'])
+        near = self.data('find', '계정전한')
+        self.assertEqual(near['items'], [])
+        self.assertIn('security-review', near['suggestions'])
+        self.assertEqual([r['id'] for r in self.data('find', '계정을 교체 후 저장해줘')['items']],
+                         ['security-review', 'data-integrity', 'user-qa'])
+        self.assertEqual(self.data('find', '/qa')['items'][0]['id'], 'user-qa')
+        self.assertEqual([r['id'] for r in self.data('find', '모바일 QA해줘')['items']], ['user-qa', 'mobile-qa'])
+        self.assertIn('security-review', self.invoke('find', '계정', '전환'))
+        self.assertEqual(self.data('find', 'user-qa')['items'][0]['kind'], 'role')
+        self.assertEqual(self.data('find', 'vite')['items'][0]['kind'], 'technical')
+
+    def test_installed_names_optional_roles_and_common_rules(self):
+        for role in self.data('bundle')['skills']:
+            with self.subTest(role=role):
+                self.assertEqual(self.data('show', 'brightnote-' + role), self.data('show', role))
+                self.assertEqual(self.data('find', 'brightnote-' + role)['items'][0]['id'], role)
+        self.data('show', 'brightnote-vite', status=2)
+        self.data('show', 'brightnote-brightnote-user-qa', status=2)
+        common = self.data('show', 'project-decisions.md')['items']
+        self.assertEqual(common[0]['body'], (ROOT / 'skills/project-decisions.md').read_text())
+        self.assertEqual(common, self.data('show', 'project-decisions')['items'])
+        both = self.data('show', '/write', '--with-dependencies')['items']
+        self.assertEqual(both, common + self.data('show', '/write')['items'])
+        optional = self.data('find', '--optional')['items']
+        ids = {x['id'] for x in optional}
+        available = {p.parent.name for p in ROOT.glob('*-skills/*/SKILL.md')}
+        self.assertEqual(ids, available)
+        self.assertTrue({'mockup-rounds', 'release-verification', 'docs-reorg'} <= ids)
+        self.assertEqual(self.data('check', '--optional')['optional'], len(ids))
+        self.assertFalse(ids.intersection(self.data('bundle')['skills']))
+        for item in optional:
+            self.assertEqual(item['kind'], 'optional')
+            body = self.data('show', item['id'])['items'][0]
+            self.assertEqual(body['body'], (ROOT / body['path']).read_text())
+        self.data('bundle', 'release-verification', status=2)
+        self.data('show', 'docs-reorg', '../docs-upkeep/SKILL.md', status=2)
+
+    def test_discovery_handles_follow_up_wording_without_dropping_unknown_terms(self):
+        for phrase, first in [
+            ('계정 전환 뒤 저장', 'security-review'),
+            ('계정이 바뀐 뒤 저장', 'security-review'),
+            ('계정 전환 시 저장', 'security-review'),
+            ('뒤로가기를 확인해 줘', 'user-qa'),
+            ('승인 시안과 비교해 줄래요?', 'visual-review'),
+            ('모바일 사용성', 'usability-review'),
+            ('오프라인 저장', 'data-integrity'),
+        ]:
+            with self.subTest(phrase=phrase):
+                rows = self.data('find', phrase)['items']
+                self.assertEqual([r['id'] for r in rows[:1]], [first])
+        self.assertEqual(self.data('find', '권한 없는기술 검토')['items'], [])
+
+    def test_scoped_project_discovery_and_mobile_example(self):
+        for d in ('apps/mobile', 'server', 'old', 'node_modules', '.git', 'deep/a/b'):
+            child = self.project / d
+            child.mkdir(parents=True)
+            (child / 'Cargo.toml').touch()
+        (self.project / 'server/main.py').touch()
+        mobile = self.project / 'apps/mobile'
+        (mobile / 'package.json').write_text(json.dumps({
+            'dependencies': {'react': '19', 'react-native': '*', 'expo': '*'}}))
+        if sys.platform != 'win32':
+            (self.project / 'mirror').symlink_to(mobile, target_is_directory=True)
+        self.assertEqual(self.data()['suggestions'], [])
+        self.assertIn('main.py', self.invoke('suggest', 'server'))
+        found = self.data('suggest', '--depth', '2', '--exclude', 'old')['suggestions']
+        self.assertEqual({x['directory'] for x in found}, {'apps/mobile', 'server'})
+        self.assertEqual({x['id'] for x in found if x['directory'] == 'server'}, {'rust-skills', 'python-code-style'})
+        ids = {x['id'] for x in found if x['directory'] == 'apps/mobile'}
+        self.assertTrue({'accessibility-react-native', 'expo-native-ui', 'expo-design-system'} <= ids)
+        self.assertNotIn('vercel-react-best-practices', ids)
+        self.assertIn('brightnote show expo', self.invoke('suggest', mobile))
+        self.data('suggest', '--depth', '15', status=2)
+        self.assertIn('vercel-react-best-practices', self.invoke('suggest', self.web_project()))
+
+    def test_map_and_browser_clues_do_not_execute_project_files(self):
+        (self.project / 'package.json').write_text('{"dependencies":{"react-kakao-maps-sdk":"*"}}')
+        (self.project / 'playwright.config.ts').write_text('throw new Error("should not run")')
+        found = {row['id']: row['reason'] for row in self.data('suggest')['suggestions']}
+        self.assertIn('react-kakao-maps-sdk', found['kakao-maps'])
+        self.assertIn('playwright.config.ts', found['playwright-cli'])
+        self.assertIn('호스트 등록 주의', found['playwright-cli'])
+
+    def web_project(self):
+        folder = self.project / 'web'
+        folder.mkdir()
+        (folder / 'package.json').write_text('{"dependencies":{"react":"19","react-dom":"19","react-native":"*"}}')
+        return folder
+
+    def test_inspect_role_description_and_link_groups(self):
+        found = self.data('find', '--details', '권한')['items'][0]
+        self.assertTrue(found['description'].startswith('“접근 권한이 유지돼?”'))
+        self.assertIn('접근 권한이 유지돼', self.invoke('find', '--details', '권한'))
+        self.assertEqual(len(self.data('find', '--optional', '--details')['items']), 15)
+        references = self.data('check', '--references')['references']
+        self.assertIn('web-accessibility', references['links']['user-qa'])
+        self.assertIn('regression-proof', references['links']['data-integrity'])
+        self.assertTrue(any({'user-qa', 'web-accessibility', 'regression-proof', 'data-integrity'} <= set(row)
+                            for row in references['cycles']))
+        self.assertNotIn('references', self.data('check'))
+
+    def test_task_and_explicit_source_only_reorder_or_add_observed_tools(self):
+        (self.project / 'package.json').write_text('{"dependencies":{"expo":"52","react":"18"}}')
+        source = self.project / 'src/map.tsx'
+        source.parent.mkdir()
+        source.write_text("import { Map } from 'react-kakao-maps-sdk';\nconst key = 'private';")
+        self.assertNotIn('kakao-maps', self.invoke('suggest', '--task', 'ui'))
+        args = ('suggest', '--task', 'ui', '--source', 'src/map.tsx')
+        self.assertNotIn('private', self.invoke(*args))
+        self.assertIn('본문·제약 보기: brightnote show expo-native-ui', self.invoke(*args))
+        results = self.data(*args)['suggestions']
+        self.assertEqual(results[0]['id'], 'expo-native-ui')
+        self.assertIn('src/map.tsx', next(row['reason'] for row in results if row['id'] == 'kakao-maps'))
+        self.assertNotIn('vercel-react-best-practices', [row['id'] for row in results])
+        self.assertEqual(self.data('suggest', '--task', 'accessibility')['suggestions'][0]['id'],
+                         'accessibility-react-native')
+        for name in ('../map.tsx', '.env', str(source), 'src/fake.ts'):
+            self.data('suggest', '--source', name, status=2)
+        (self.project / 'copy').symlink_to(source.parent, target_is_directory=True)
+        self.data('suggest', '--source', 'copy/map.tsx', status=2)
+
+    def test_mixed_personal_export_and_doctor_use_the_same_inventory(self):
+        args = ('--with-technical', 'vite', '--with-technical', 'api-contract')
+        out = self.project / 'mixed'
+        result = self.data('bundle', '--namespaced', *args, '--out', out)
+        self.assertEqual(result['skills'][-2:], ['vite', 'api-contract'])
+        self.assertIn('brightnote-user-qa', result['skills'])
+        self.assertEqual((out / 'vite/SKILL.md').read_bytes(), (ROOT / 'library/vite/SKILL.md').read_bytes())
+        self.assertEqual(self.data('doctor', out, *args)['matched'], result['files'])
+        (out / 'api-contract/SKILL.md').write_text('changed')
+        self.assertEqual(self.data('doctor', out, *args, status=1)['changed'], ['api-contract/SKILL.md'])
+        self.data('doctor', out, *args, '--technical', 'vite', status=2)
+        self.data('bundle', *args, status=2)
+        self.data('bundle', '--namespaced', *args, '--with-technical', 'vite', status=2)
+        for name in ('shadcn', 'playwright-cli'):
+            error = self.data('bundle', '--namespaced', *args, '--with-technical', name, '--out', 'bad', status=2)
+            self.assertIn(name, error['error'])
+            self.assertFalse((self.project / 'bad').exists())
+
+    def test_nearest_root_and_versions_do_not_search_siblings_or_follow_links(self):
+        src = self.project / 'web/src/pages'
+        src.mkdir(parents=True)
+        package = self.project / 'web/package.json'
+        package.write_text(json.dumps({'dependencies': {'vite': '^6.1.0', 'react': 'https://secret@invalid'}}))
+        (self.project / 'Cargo.toml').touch()
+        modules = package.parent / 'node_modules'
+        (modules / 'vite').mkdir(parents=True)
+        (modules / 'vite/package.json').write_text('{"name":"vite","version":"6.1.1"}')
+        (modules / 'react').symlink_to(modules / 'vite', target_is_directory=True)
+        self.assertFalse(self.data('suggest', src, '--parents', '1')['suggestions'])
+        args = ('suggest', src, '--parents', '3', '--details')
+        result = self.data(*args)
+        self.assertNotIn('secret', self.invoke(*args))
+        self.assertEqual({item['id'] for item in result['suggestions']}, {'vite', 'vercel-react-best-practices'})
+        self.assertEqual({item['directory'] for item in result['suggestions']}, {'../..'})
+        self.assertEqual(result['versions']['../..']['vite'], {'declared': '^6.1.0', 'installed': '6.1.1'})
+        self.assertEqual(result['versions']['../..']['react'], {'declared': None, 'installed': None})
+        self.assertNotIn('versions', self.data('suggest', package.parent))
+        self.data(*args, '--depth', '2', status=2)
+        (src.parent / '.git').mkdir()
+        self.assertFalse(self.data(*args)['suggestions'])
+
+    def test_desktop_clues_are_not_unrelated_skill_recommendations(self):
+        folder = self.project / 'src-tauri'
+        folder.mkdir()
+        (folder / 'tauri.conf.json').touch()
+        (folder / 'Cargo.toml').write_text(
+            '[dependencies]\nlocal = { package="rusqlite", version="0.3" }\n'
+            '[target.windows.dependencies]\nwebview2-com="0.2"\nwindows="0.1"\n')
+        args = ('suggest', '--depth', '1', '--details')
+        result = self.data(*args)
+        self.assertEqual([row['id'] for row in result['suggestions']], ['rust-skills'])
+        self.assertEqual(set(result['clues']['src-tauri']), {'Tauri', 'SQLite', 'WebView2', 'Windows API'})
+        self.assertIn('WebView2', self.invoke(*args))
+        (folder / 'Cargo.toml').write_text('[invalid')
+        self.assertIn('Tauri', self.data(*args)['clues']['src-tauri'])
+        self.assertNotIn('clues', self.data('suggest', folder))
+
+    def test_doctor_identifies_drift_without_repair(self):
+        out = self.project / 'personal'
+        saved = self.data('bundle', '--namespaced', '--out', out)
+        self.assertEqual(self.data('doctor', out)['matched'], saved['files'])
+        changed = out / 'brightnote-lean-code/SKILL.md'
+        changed.write_text('personal')
+        (out / 'project-decisions.md').unlink()
+        (out / 'user-qa').mkdir()
+        if sys.platform != 'win32':
+            (out / 'brightnote-tech-docs').rename(out / 'copy')
+            (out / 'brightnote-tech-docs').symlink_to('copy', target_is_directory=True)
+        result = self.data('doctor', out, status=1)
+        self.assertIn('brightnote-lean-code/SKILL.md', result['changed'])
+        self.assertIn('project-decisions.md', result['missing'])
+        self.assertIn('user-qa', result['unexpected'])
+        if sys.platform != 'win32':
+            self.assertIn('brightnote-tech-docs/SKILL.md', result['unsafe'])
+        self.assertEqual(changed.read_text(), 'personal')
+        self.assertFalse((out / 'project-decisions.md').exists())
+
+    def test_doctor_compares_selected_technical_copy(self):
+        folder = self.project / 'vite'
+        shutil.copytree(ROOT / 'library/vite', folder)
+        self.assertTrue(self.data('doctor', '.', '--technical', 'vite')['source']['revision'])
+        (folder / 'SKILL.md').write_text('personal version')
+        (folder / 'extra').touch()
+        result = self.data('doctor', '.', '--technical', 'vite', status=1)
+        self.assertEqual(result['changed'], ['SKILL.md'])
+        self.assertEqual(result['unexpected'], ['extra'])
+        self.assertNotIn('personal version', str(result))
+        self.data('doctor', '--technical', 'vite', status=2)
+
+    def test_alias_must_point_to_a_default_role(self):
+        repo = self.isolated_source()
+        aliases = json.loads((repo / 'pi/aliases.json').read_text())
+        for roles in (['missing'], ['user-qa', 'user-qa'], ['mockup-rounds'], [], 'user-qa'):
+            (repo / 'pi/aliases.json').write_text(json.dumps({**aliases, '/qa': roles}))
+            self.assertIn('aliases.json', self.data('check', status=1)['error'])
+        (repo / 'pi/aliases.json').write_text(json.dumps({}))
+        self.assertIn('aliases.json', self.data('check', status=1)['error'])
+
+    def test_invalid_header_and_reference_links_are_rejected(self):
+        repo = self.isolated_source()
+        source = repo / 'skills/user-qa/SKILL.md'
+        original = source.read_text()
+        body = original.split('---\n', 2)[2]
+        for invalid in ('description:', 'description: >-', 'description: ""', 'description: # comment',
+                        'description: ok\nname: other', 'description: ok\ndescription: other'):
+            with self.subTest(invalid=invalid):
+                source.write_text(f'---\nname: user-qa\n{invalid}\n---\n{body}')
+                self.data('check', status=1)
+        for bad in ('[broken][ref]\n[ref]: ../missing/SKILL.md', '[broken][missing]', '[missing][]'):
+            with self.subTest(bad=bad):
+                source.write_text(original + '\n' + bad + '\n')
+                self.data('check', status=1)
+        source.write_text(original + '\n[QA][Other]\n[other]: ../data-integrity/SKILL.md "record"\n')
+        self.data('check')
+        self.data('bundle', '--namespaced', '--out', 'new')
+        result = (self.project / 'new/brightnote-user-qa/SKILL.md').read_text()
+        self.assertIn('[other]: ../brightnote-data-integrity/SKILL.md', result)
+
+    @unittest.skipIf(sys.platform == 'win32', 'POSIX file size limit')
+    def test_interrupted_export_leaves_no_partial_output(self):
+        limit = (ROOT / 'skills/project-decisions.md').stat().st_size
+        command = ('import resource,runpy,sys; resource.setrlimit(resource.RLIMIT_FSIZE,'
+                   f'({limit},{limit})); sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")')
+        result = subprocess.run([sys.executable, '-IB', '-c', command, self.cli, 'bundle', '--out', 'out', '--json'],
+                                cwd=self.project, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn('error', json.loads(result.stderr))
+        self.assertEqual(list(self.project.iterdir()), [])
+        self.data('bundle', '--out', 'out')
+
     def test_empty_project_and_help(self):
         self.assertIn('brightnote find', self.invoke())
         self.assertEqual(self.data()['suggestions'], [])
@@ -594,7 +856,7 @@ class BrightnoteTest(unittest.TestCase):
     def test_catalog_name_collision_and_path_escape(self):
         repo = self.isolated_source()
         path = repo / 'library/catalog.json'
-        for invalid in ('lean-code', '../outside'):
+        for invalid in ('lean-code', 'brightnote-user-qa', 'mockup-rounds', 'project-decisions', '../outside'):
             data = json.loads((ROOT / 'library/catalog.json').read_text())
             data['entries'][invalid] = data['entries'].pop('vite')
             path.write_text(json.dumps(data))

@@ -18,8 +18,8 @@ GitHub CLI와 uv는 네트워크 없는 임시 홈에서 실행했다. 나머지
 ## 구현 순서 및 완료 기준
 
 1. **조회** — `skills/`의 기본 역할과 `library/catalog.json`에 실린 기술 자료를 분리한다. `find`로 이름·분야·용도를 찾고 `show`로 출처·제약과 본문을 읽는다. 본문이 가리키는 딸린 파일은 `show ID FILE`로 이어 읽는다. `show /plan`은 문서 조회다. 같은 [연결표](../pi/aliases.json)로 실제 명령을 등록하는 것은 [Pi 확장](../pi/brightnote.ts)이다.
-2. **추천** — `suggest [DIR]`은 루트의 알려진 파일과 `package.json`·`pom.xml`에 선언된 의존성만 본다. 추천마다 확인한 파일이나 패키지명을 보인다. 예를 들어 React가 보인다고 Vite까지 추천하거나 모든 JVM 프로젝트에 Spring을 붙이지 않는다. 모르면 빈 목록이다. 하위 프로젝트는 해당 경로를 직접 지정한다.
-3. **검사** — `check`는 기본 역할과 공통 규칙 사이의 링크, 기술 자료의 개수·경로·해시와 라이선스 또는 고지 파일을 검사한다. 원본 자료의 실행 권한, 품질, 호스트 호출 여부를 검사하지 않는다.
+2. **추천** — `suggest [DIR]`은 기본적으로 지정 폴더에서만 단서를 찾는다. 추천마다 확인한 파일이나 패키지명을 보인다. React 선언만으로 Vite를 추천하지 않는다. 하위 프로젝트는 직접 지정하거나 `--depth`로 탐색한다.
+3. **검사** — `check`는 원본의 이름·설명·링크·단축 명령과 기술 자료의 개수·경로·해시·라이선스 또는 고지 파일을 본다. `doctor`는 복사본과 대조한다. 실제 호스트 선택이나 모델의 판단은 따로 평가한다.
 4. **전달** — `bundle [기술 ID ...]`은 기본 역할과 공통 파일을 함께 묶는다. 추천은 동의가 아니므로 **직접 고른** 기술 ID만 추가한다. `--out`이 없으면 쓰지 않는다. 있으면 검사를 마친 뒤 이미 존재하는 부모 아래 새 폴더 하나에만 쓴다. 호스트 설정이나 상위 프로젝트 지침은 만들지 않는다.
 5. **검증** — 격리한 사본에서 명령별 성공과 실패, 비대화형 JSON, 손상·링크·중복 이름, 기존 파일 보존과 실제 내보낸 파일을 대조한다. 일반 사용 경로에서 네트워크·외부 패키지·Veyrix가 필요 없어야 한다.
 
@@ -29,13 +29,23 @@ Python 3.11 이상과 표준 라이브러리만 사용한다. 저장소 루트�
 
 - `--json`은 명령 앞이나 뒤에 둘 수 있다. 성공은 표준 출력, 오류는 표준 오류로 보낸다. 설명을 위한 `--help`는 항상 일반 텍스트다.
 - 종료값 `0`: 성공(추천·검색 결과 없음 포함). `1`: 자료 오류, 경로 오류 또는 쓰기 거부. `2`: 잘못된 명령이나 인자, 알 수 없는 ID.
-- `--out`은 새 Skill 루트다. 전송 중 파일 시스템 오류가 나면 일부 파일이 남을 수 있다. 기존 내용을 지우거나 덮지 않으므로 확인 후 다른 새 경로로 재시도한다. 내보낸 자료도 자동 활성화되지 않는다.
+- `--out`은 새 Skill 루트다. 같은 부모의 임시 경로에 쓰고 파일 바이트를 다시 대조한 뒤 새 이름으로 옮긴다. 이미 존재하는 대상은 거부한다. 쓰기 오류가 나면 최종 위치에 일부 파일을 남기지 않는다. 강제 종료 시 임시 폴더나 빈 예약 경로가 남을 수 있으므로 확인 후 새 경로로 재시도한다.
 
 ## 실제 사용
 
-CLI가 다루는 범위는 기본 역할 17개와 기술 자료 67개다. [문서 관리 Skill 2개](../docs-skills/README.md), [운영 Skill 2개](../ops-skills/README.md), [시안 비교 Skill](../design-skills/mockup-rounds/SKILL.md)은 `find`·`show`·`check`·`bundle` 대상이 아니다. 프로젝트의 문서 링크를 검사할 때는 `./brightnote check` 대신 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
+기본 목록은 업무 역할 17개와 기술 자료 67개다. `find --optional`로 [품질 점검 10개](../quality-skills/README.md), [문서 관리 2개](../docs-skills/README.md), [운영 2개](../ops-skills/README.md), [시안 비교](../design-skills/mockup-rounds/SKILL.md)를 별도로 찾는다. `show ID`는 선택형 본문만 읽는다. 별도 부속 파일을 내보내거나 호스트에 등록하지 않는다. 선택형은 `bundle`에 포함되지 않는다. 프로젝트 문서 링크는 [문서 검사기](../docs-skills/README.md#문서-검사하기)를 쓴다.
 
 ```sh
+./brightnote find 권한을 검토해줘
+./brightnote find 계정 전환 후 저장
+./brightnote find --optional 시안
+./brightnote find 권한 --details
+./brightnote show brightnote-user-qa --with-dependencies
+./brightnote show project-decisions.md
+./brightnote show visual-review
+./brightnote suggest . --depth 2 --exclude archive
+./brightnote check --optional --json
+# {"roles":17,"technical":67,"files":881,"optional":15}
 ./brightnote suggest ./examples/orders/project --json
 # {"suggestions":[]}
 ./brightnote find 기능 구현       # production-quality
@@ -79,19 +89,39 @@ CLI가 다루는 범위는 기본 역할 17개와 기술 자료 67개다. [문�
 ./brightnote bundle mybatis vite --out ./my-skills
 ```
 
-- 다른 디렉터리에서도 저장소의 `brightnote`를 경로로 실행할 수 있다. 자료는 실행 파일 옆에서 찾고, 기본 추천 대상과 출력 경로는 호출한 디렉터리 기준이다. `show`와 `bundle`은 정확한 ID가 필요하다.
-- `find`는 공백으로 나눈 단어가 **모두** ID·분야·역할명·한국어 용도에 있는 항목을 찾는다. 순서와 대소문자는 무시하고 각 단어는 부분 일치로 비교한다. 따옴표로 묶어도 같다. 검색어가 없으면 전체 목록이다. 문장 해석이나 원본 전체 검색은 하지 않는다. 결과가 없을 때만 `4`, `v4.1`, `4.x` 같은 버전 번호를 빼고 다시 찾는다. 뺀 단어는 첫 줄과 JSON의 `ignored`에 표시한다. 찾은 자료가 그 버전을 지원한다는 뜻은 아니다.
+- 자료는 실행 파일 옆에서 찾고 추천·출력 경로는 호출한 디렉터리 기준이다. 기본 역할은 `user-qa`·`brightnote-user-qa`·`/qa`를 `find`와 `show`에서 함께 지원한다. `show /write --with-dependencies`처럼 여러 역할을 조회해도 필수 공통 규칙은 맨 앞에 한 번만 붙인다. 역할 간 참고 링크는 자동으로 펼치지 않는다. 공통 규칙만 보려면 `show project-decisions` 또는 `show project-decisions.md`를 쓴다.
+- `find`는 정확한 ID와 등록된 업무 표현을 먼저 보인다. 선택형도 정확한 ID·업무 표현이 맞으면 함께 나온다. 일반 검색은 ID·분야·용도에 모든 단어가 있는 항목을 찾는다. 대소문자를 구분하지 않으며 한두 글자의 영문 약어는 영문·숫자 경계에서 찾는다. `Pi`가 `API`에 걸리지 않는다.
+- 원문에 결과가 없으면 한국어 조사·요청 어미와 일부 동의어를 정리한다. 띄어쓰기 차이도 고려한다. 그래도 없을 때 `4`, `v4.1`, `4.x` 같은 버전 표기를 빼고 다시 찾는다. 뺀 단어는 첫 줄과 JSON의 `ignored`에 표시한다. 검색 결과는 해당 버전의 지원을 보증하지 않는다. 비슷한 ID나 업무 표현은 `suggestions`에만 담고 자동 선택하지 않는다. 모델 호출과 본문 전체 검색은 하지 않는다.
 - 기술 자료 본문이 다른 파일을 가리키면 `show`가 개수와 읽는 방법을 알려 준다. 전체 경로는 `show ID --json`의 `attachments`에 있다. `show ID FILE`은 검사한 보관본 안의 텍스트만 보여 준다. 프로젝트 파일, 다른 자료, 이미지는 열지 않는다. 기본 역할에는 딸린 파일이 없다.
 - `find React Query`에는 웹과 Expo 자료가 함께 나온다. `find web React Query`로 좁히면 `tanstack-query`다. `find ESLint`는 규칙을 점검하는 `lean-code`로 연결하며 ESLint 전용 자료는 아니다.
 - `suggest`는 `@tanstack/react-query`와 함께 `expo`나 `expo-router`가 직접 선언되면 `expo-data-fetching`을 먼저 읽도록 안내한다. Expo나 `react-native`가 보이면 `react-dom` 또는 `react-native-web`이 함께 있을 때만 웹 자료 `tanstack-query`도 추천한다. 앱 단서가 없으면 기존처럼 웹 자료를 조건부로 추천한다. 실제 대상과 버전은 `show`에서 확인한다.
 - `find 반응형 레이아웃`은 화면 설계와 Expo·Flutter 자료를 함께 찾는다. 배치 대안은 `find 반응형 디자인`, Flutter 구현은 `find Flutter 반응형`, 실제 조작은 `find 화면 QA`로 좁힌다.
 - `find 리팩토링`은 두 역할을 찾는다. 모듈 구조를 바꿀 때는 `find 모듈 리팩토링`으로 `architecture`를, 동작 보존을 검증할 때는 `find 리팩토링 테스트`로 `regression-proof`를 찾는다.
 - 같은 용어로 기본 역할과 기술 자료를 함께 찾을 수 있다. 예를 들어 `find 트랜잭션`은 업무 규칙을 다루는 `data-integrity`와 JPA 구현 자료인 `jpa-patterns`를 찾는다. 기본 역할은 이미 묶음에 들어 있으므로 `bundle`에 기술 ID로 추가하지 않는다.
-- `find --json`의 `items`에는 `id`, `group`과 기술 자료의 용도 `summary`가 있다. `suggest --json`의 `suggestions`에는 `id`와 추천 근거 `reason`이 있다. 두 명령 모두 기술 자료에 `conditional`(조건부)과 `has_limitations`(제약 기록 유무)를 표시한다. 터미널에서는 `[조건부]`를 `[제약 있음]`보다 우선한다. `show ID --json`의 `limitations`에는 문자열과 객체가 섞일 수 있다. 표시가 없어도 실제 버전과 실행 권한은 따로 확인한다.
-- 추천은 루트의 `Cargo.toml`, `pyproject.toml`, `pom.xml`, `pnpm-lock.yaml`, `turbo.json`, `Package.swift`와 `package.json`·`pom.xml`의 직접 선언만 본다. `pom.xml`에서는 부모, 의존성, 플러그인과 프로필 안의 선언을 `groupId`까지 대조한다. `dependencyManagement`·`pluginManagement`, 부모 POM이나 하위 모듈의 내용은 근거로 쓰지 않는다. XML을 읽지 못하면 `maven-build`만 남기고 이유에 표시한다. 스크립트와 하위 폴더를 실행·탐색하지 않는다. 패키지 버전 호환성이나 설치 여부를 보증하지 않는다.
-- `check`는 [보관본의 파일 지문](../library/README.md)과 기본 역할의 이름·설명 위치를 확인한다. 각 역할의 공통 문서 연결은 필수다. 기본 묶음의 인라인 링크는 역할에서 `../`, 공통 문서에서 묶음 루트를 기준으로 파일 목록과 대조한다. `bundle --namespaced`는 이름을 바꾼 뒤에도 대조한다. 전체 Markdown·YAML 문법이나 기술 원본의 외부 참조를 검증하지 않는다. `bundle`과 `show`는 읽을 자료의 검사를 먼저 수행한다.
-- 내보내기는 `..`, 상위 폴더 링크, 원본 `skills/` 및 `library/` 내부를 거부한다. 없는 상위 폴더는 만들지 않는다. 묶음의 `conditional`은 조건부 ID만 담는다. [목록](../library/catalog.json)은 내보내지 않으므로 선택한 자료의 제약은 `show`에서 미리 확인한다. 묶음은 설정이나 실행 파일을 설치하지 않지만 원본 안의 스크립트·참조·라이선스를 포함한다.
+- `find --json`의 `items`에는 `id`, 유형 `kind`(role·technical·optional), `group`, 검색어가 있을 때의 일치 근거 `reason`과 기술 자료의 용도 `summary`가 있다. `suggest --json`의 `suggestions`에는 `id`와 추천 근거 `reason`이 있다. 두 명령 모두 기술 자료에 `conditional`(조건부)과 `has_limitations`(제약 기록 유무)를 표시한다. 터미널에서는 `[조건부]`를 `[제약 있음]`보다 우선한다. `show ID --json`의 `limitations`에는 문자열과 객체가 섞일 수 있다. 표시가 없어도 실제 버전과 실행 권한은 따로 확인한다.
+- `find --details`는 기본·선택형 결과에 실제 `SKILL.md`에서 읽은 호스트용 `description`도 표시한다. 검색용 요약·동의어와 대조할 수 있다. 이 옵션은 모델의 선택을 바꾸지 않는다.
+- `suggest`는 `Cargo.toml`, `pyproject.toml`, `pom.xml`, `pnpm-lock.yaml`, `turbo.json`, `Package.swift`, 일반 `*.py` 파일명과 패키지 선언을 확인한다. `pom.xml`은 부모·의존성·플러그인과 프로필의 직접 선언을 `groupId`까지 대조한다. 관리용 선언이나 부모 POM을 추적하지 않는다. XML을 읽지 못하면 `maven-build`에 이유를 표시한다.
+- `--depth`는 0~3이며 기본은 0이다. 양수면 폴더별로 상대 경로 `directory`를 붙인다. 숨김·링크 폴더, 의존성·빌드 경로(`node_modules`, `vendor`, `target`, `build`, `dist`, `venv`, `__pycache__`, `coverage`)를 건너뛴다. `--exclude NAME`은 여러 번 쓸 수 있다. 프로젝트 스크립트는 실행하지 않는다.
+- `suggest web/src/pages --parents 2`는 상위 두 단계 안에서 마커나 `package.json`이 있는 가장 가까운 폴더 하나만 본다. `.git`에서 멈추며 찾지 못하면 시작 폴더만 본다. `--parents`도 0~3이며 `--depth`와 동시에 넓힐 수 없다.
+- `suggest web --source src/map.tsx --task ui`는 지정한 모듈 안의 JS·TS 파일에서 알려진 직접 패키지의 한 줄 import·require를 단서로 추가한다. 파일마다 `--source`를 반복한다. 숨김 경로·링크·상위 이동·1 MiB 초과·탐색 깊이와 조합은 거절한다. 주석·도달성·간접 호출을 해석하지 않으므로 실제 사용처는 따로 확인한다. `--task ui|accessibility|test|data`는 찾은 자료 안에서만 순서를 바꾼다.
+- `suggest . --depth 2 --details`는 모듈별 `versions`에 알려진 직접 의존성의 숫자 범위와 해당 모듈 `node_modules`의 동명 일반 파일에서 확인한 버전을 구분한다. 상위 공유 설치·링크·비숫자 선언은 `null`일 수 있다. 버전 지원 여부를 추정하지 않는다. `clues`는 Tauri 설정과 Cargo의 직접·대상별 선언에서 확인한 SQLite·Windows API·WebView2 등이다. 전용 자료가 없는 기술을 추천 수에 넣지 않는다.
+- 모바일 단서가 있으면 `accessibility-react-native`를, Expo에는 `expo-native-ui`·`expo-design-system`도 보인다. 웹 단서가 없는 네이티브 앱에서 React 선언만으로 웹용 최적화 자료를 권하지 않는다. `react-kakao-maps-sdk`는 `kakao-maps`로 잇는다. `@playwright/test`나 `playwright.config.*`에 표시하는 `playwright-cli`는 별도 도구의 참고 자료다. 현재 프로젝트에 그 CLI가 설치돼 있다는 뜻이 아니며 호스트에 등록하지 않는다.
+- `check`는 [보관본의 파일 지문](../library/README.md)과 필수 이름·비지 않은 설명·중복 헤더 키, Pi 명령 목록과 대상 ID를 확인한다. 기본 역할에는 공통 규칙 연결이 필요하다. 인라인과 참조형 상대 링크를 묶음 안의 파일과 대조한다. `bundle --namespaced`는 이름을 바꾼 뒤에도 대조한다. `check --optional`은 지정된 선택형의 위치·헤더·본문 유무도 확인한다. `files`는 기존 원본 검사 파일 수다. 선택형 부속 파일, 전체 Markdown·YAML 문법, 원본 외부 참조와 역할의 의미는 검사하지 않는다.
+- `check --references`는 기본 역할 사이의 직접 링크와 서로 도달할 수 있는 그룹을 `references.links`와 `references.cycles`로 보인다. 필수 공통 규칙은 계산에서 뺀다. 선택 참조의 순환은 재조회 가능성을 나타내므로 검사 실패로 세지 않는다.
+- 내보내기는 `..`, 상위 폴더 링크, 원본 `skills/`·`library/`와 선택형 자료 폴더 내부를 거부한다. 없는 상위 폴더는 만들지 않는다. 묶음의 `conditional`은 조건부 ID만 담는다. [목록](../library/catalog.json)은 내보내지 않으므로 선택한 자료의 제약은 `show`에서 미리 확인한다. 묶음은 설정이나 실행 파일을 설치하지 않지만 원본 안의 스크립트·참조·라이선스를 포함한다.
 - [호스트 실험](../evals/results.md)에서는 별도로 준비한 임시 홈과 [시작 지침](../AGENTS.md)의 첫 두 항목을 썼다. Pi 1.10.0에는 `--no-skills --skill /skills`로 내보낸 폴더만 명시했다. `/skills`는 실험 환경의 경로다. 이 CLI만으로 호스트가 본문을 읽거나 슬래시 명령을 제공하는 것은 아니다.
+
+## 설치본 대조
+
+```sh
+./brightnote doctor
+./brightnote doctor ./personal-skills --json
+./brightnote doctor ./.agents/skills --technical api-contract --json
+```
+
+`doctor [DIR]`는 기본적으로 `~/.agents/skills/brightnote`를 `bundle --namespaced` 결과와 비교한다. `doctor DIR --technical ID`는 `DIR/ID`만 해당 기술 보관본과 대조한다. JSON의 `source`에는 원본의 저장소·리비전과 파일 지문이 있다. 두 경우 모두 디스크를 읽기만 한다. 다른 경로의 동명 자료를 자동 탐색하지 않는다.
+
+일치한 파일 수는 `matched`, 내용 차이는 `changed`, 누락은 `missing`, 예상 위치의 링크·특수 파일은 `unsafe`, 추가 경로는 `unexpected`에 나온다. 추가 폴더 안으로 내려가지 않는다. 차이가 있으면 종료값 1과 함께 표준 오류에 결과를 쓴다. 검사 루트가 없거나 경로가 링크를 거쳐도 중단한다. 개인 원칙 파일과 각 호스트가 실제 읽은 경로는 이 결과에 포함되지 않는다.
 
 ## 호스트 실행 주의
 
@@ -104,15 +134,22 @@ CLI가 다루는 범위는 기본 역할 17개와 기술 자료 67개다. [문�
 
 ## 기존 이름과 구분해 내보내기
 
-`./brightnote bundle --namespaced`는 [개인 배치](instructions.md)용 기본 역할만 미리 보여 준다. `./brightnote bundle --namespaced --out ./personal-skills`는 비어 있는 기존 폴더가 아니라 **새 경로**를 요구한다. 기술 ID와 같이 주면 사용 오류(2)로 중단한다. 홈이나 프로젝트 설정은 읽거나 쓰지 않는다.
+`./brightnote bundle --namespaced`는 [개인 배치](instructions.md)용 기본 역할만 미리 보여 준다. `./brightnote bundle --namespaced --out ./personal-skills`는 비어 있는 기존 폴더가 아니라 **새 경로**를 요구한다. 위치 인수로 기술 ID를 함께 주면 사용 오류(2)로 중단한다. 홈이나 프로젝트 설정은 읽거나 쓰지 않는다.
 
-예를 들어 `lean-code`는 `brightnote-lean-code/SKILL.md`의 `name: brightnote-lean-code`가 된다. 헤더의 역할 참조와 역할 사이의 상대 링크도 바꾼다. 공통 문서 이름은 `project-decisions.md` 그대로이며 그 안의 회귀 검사 링크도 같은 묶음을 가리킨다. 본문의 일반 명령 예시는 그대로 둔다. JSON의 `skills`는 내보내는 이름이다. 원본 조회는 계속 `show lean-code`로 한다.
+기술 자료가 필요한 개인 묶음은 다음처럼 같은 ID로 내보내고 대조한다. `--with-technical`은 여러 번 지정할 수 있다. 기본 역할에만 접두어가 붙고 기술 폴더는 원래 이름과 출처가 유지된다. 호스트 실행 주의 자료가 하나라도 있으면 새 폴더를 만들기 전에 거부한다. 접두어 없이 `bundle ID --out 새폴더`로 보존한 자료는 호스트 등록용으로 사용하지 않는다.
+
+```sh
+./brightnote bundle --namespaced --with-technical vite --out ./personal-web
+./brightnote doctor ./personal-web --with-technical vite
+```
+
+예를 들어 `lean-code`는 `brightnote-lean-code/SKILL.md`의 `name: brightnote-lean-code`가 된다. 헤더의 역할 참조와 역할 사이의 상대 링크도 바꾼다. 공통 문서 이름은 `project-decisions.md` 그대로이며 그 안의 회귀 검사 링크도 같은 묶음을 가리킨다. 본문의 일반 명령 예시는 그대로 둔다. JSON의 `skills`는 내보내는 이름이다. `show lean-code`와 `show brightnote-lean-code`는 같은 원본을 보여 준다.
 
 이는 호스트의 기존 이름을 가릴 가능성을 줄일 뿐, 충돌 검사나 활성화가 아니다. 같은 접두어를 쓰는 항목까지 있으면 연결하지 않는다. 옵션을 빼면 종전처럼 원본 바이트를 내보낸다.
 
 ## 검증
 
-`python3 -B -m unittest discover -s tests -v`로 실행한다. 네트워크 없는 Linux 격리 환경에서 [명령 테스트](../tests/test_cli.py) 36개, [Pi 연결 테스트](../tests/test_pi.py) 17개, [문서 관리 테스트](../tests/test_docs_skills.py) 50개가 통과했다. [이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)는 별도다.
+`python3 -B -m unittest discover -s tests -v`로 [명령](../tests/test_cli.py), [Pi 연결](../tests/test_pi.py), [문서 관리](../tests/test_docs_skills.py), [가상 과제 채점기](../tests/test_product_tasks.py)를 검사한다. [오프라인 검증 기록](../evals/results.md#다섯-실사용-검토를-반영한-오프라인-대조)과 [기존 이름 충돌 대조](../evals/instructions.md#이름-충돌과-실제-사용-경로)를 구분한다.
 
 - 67개 기술 자료를 각각 `show ID`, `show ID SKILL.md`, `show ID ./SKILL.md`로 조회했다. 명시한 경로를 나타내는 `file`을 제외한 JSON이 모두 같았다. 터미널 경고는 `shadcn`·`playwright-cli`에서 표시됐고 `tanstack-query`에는 없었다.
 - `--json -- -test`가 내부 예외를 노출했고, 출력 파이프를 먼저 닫으면 오류가 섞였으며, `limitations: null`도 통과했다. 해당 검사들이 실패하는 것을 확인한 다음 고쳤다. 원본에 문자열과 구조화된 제약이 혼재하는 경우는 유지했다.

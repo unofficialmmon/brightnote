@@ -69,7 +69,7 @@ def ops_description(header):
 
 class OperationsSkillTest(unittest.TestCase):
     def assert_skill_content(self, name):
-        # 기본 묶음 밖의 폴더라 brightnote check가 검사하지 않는다.
+        # check --optional의 형식 검사에 더해 선택 단서를 확인한다.
         # 핵심 문구가 남았는지만 본다. 판단이 맞는지는 evals의 입력으로 확인한다.
         path = opt_in_dir(name) / 'SKILL.md'
         _, header, body = path.read_text().split('---', 2)
@@ -154,7 +154,7 @@ class PiTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, stderr)
             return events, stderr
 
-    def session(self, prompt, *options, personal=False):
+    def session(self, prompt, *options, personal=False, personal_root=None):
         activation = [] if personal else ['--no-extensions', '--no-skills', '-e', ROOT / 'pi/brightnote.ts']
         requests = [{'type': 'get_state'}, {'type': 'get_commands'}, {'type': 'prompt', 'message': prompt}]
         events, stderr = self._rpc_events([
@@ -164,6 +164,7 @@ class PiTest(unittest.TestCase):
         ], {
             'HOME': str(self.home), 'PI_CODING_AGENT_DIR': str(self.agent),
             'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8', 'PI_OFFLINE': '1',
+            **({'BRIGHTNOTE_SKILLS_DIR': str(personal_root)} if personal_root is not None else {}),
         }, requests)
         self.assertFalse([e for e in events if e['type'] == 'extension_error' or e.get('success') is False])
         replies = {e['command']: e['data'] for e in events if e['type'] == 'response'}
@@ -259,6 +260,23 @@ class PiTest(unittest.TestCase):
             self.assert_ops_description(name, natural['system'])
             self.assertNotIn(path.read_text().split('---', 2)[2].strip(), natural['system'])
 
+    def test_quality_skills_are_opt_in_and_expand_only_the_chosen_body(self):
+        root = ROOT / 'quality-skills'
+        paths = {f.parent.name: f for f in root.glob('*/SKILL.md')}
+        self.assertEqual(len(paths), 10)
+        commands, natural, warning = self.session(QUESTION, '--skill', root)
+        self.assertEqual(warning, '')
+        for name, path in paths.items():
+            self.assertEqual(Path(commands['skill:' + name]['sourceInfo']['path']).resolve(), path)
+            self.assertNotIn(path.read_text().split('---', 2)[2].strip(), natural['system'])
+        question = '승인한 시안과 현재 캡처를 비교해 줘.'
+        _, direct, warning = self.session('/skill:visual-review ' + question, '--skill', root)
+        self.assertEqual(warning, '')
+        self.assertTrue(direct['prompt'].endswith(question))
+        for name, path in paths.items():
+            body = path.read_text().split('---', 2)[2].strip()
+            self.assertEqual(direct['prompt'].count(body), int(name == 'visual-review'))
+
     def test_roles_without_aliases_use_native_skill_commands(self):
         for personal in (False, True):
             root = self.personal() if personal else ROOT / 'skills'
@@ -332,6 +350,21 @@ class PiTest(unittest.TestCase):
         self.assertIn('handoff', commands)
         self.assertIn('/review', warning)
         self.assertIn('/plan', warning)
+
+    def test_custom_root_requires_loaded_roles_and_an_exact_absolute_path(self):
+        folder = self.personal().rename(self.home / '팀 묶음')
+        args = ('--no-skills', '--skill', folder)
+        commands, snapshot, _ = self.session('/qa 주문', *args, personal=True, personal_root=folder)
+        self.assertIn('qa', commands)
+        self.assertIn('brightnote-user-qa', snapshot['prompt'])
+        alias = self.home / 'alias'
+        alias.symlink_to(folder, target_is_directory=True)
+        for root, options in ((folder, ('--no-skills',)), (alias, args), ('../팀 묶음', args), ('', args)):
+            with self.subTest(root=root, options=options):
+                commands, _, warning = self.session('점검', *options, personal=True, personal_root=root)
+                self.assertNotIn('qa', commands)
+                self.assertNotIn('skill:user-qa', commands)
+                self.assertIn('/qa', warning)
 
     def test_personal_disabled_skills_are_not_reactivated(self):
         self.personal()
